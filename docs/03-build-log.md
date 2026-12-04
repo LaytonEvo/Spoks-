@@ -590,3 +590,9 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - QA (high): f9_e2h's care tips are electric-trolley/clubs only, so push-trolley buyers got the heading and no tips. The e2h
   step (all three hardware paths) now has `when: any(has_electric_trolley, has_clubs, has_used_clubs)`; no template changed.
   F9 must be re-approved on New flows (pushes the definition, switched off).
+- 4 Dec: "Test as a customer" on each flow's page (New flows to approve › flow). Pick membership, basket/order value, contents,
+  days to dispatch, first name (and "ordered before" for F1): `journey.py` walks the flow's own steps and conditions (order age
+  grows through the waits) and lists that customer's emails; "Send me these emails" renders each one here with their details
+  (builder.render) and test-sends it via the separate draft_<key> template to a staff address, subject "[Test · who]". Live
+  templates and flows untouched. The old "every email" send stays as a link. Checked: F3 paths by value/membership, F9 push-only
+  skips the care email, members don't enter F1.

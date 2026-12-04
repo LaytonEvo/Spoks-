@@ -450,9 +450,7 @@ async function renderDraft() {
       <div class="fix-actions">
         <button type="button" class="btn${canPush ? "" : "-line"}" data-evo-approve="${esc(b.key)}">${canPush ? "Approve: put it on Evoflows (switched off)" : "Re-upload this version (switched off; only if Evoflows lost it)"}</button>
         <button type="button" class="btn-line" data-evo-validate="${esc(b.key)}">Check with Evoflows</button>${lastPush(b)}</div>
-      <div class="fix-actions"><input id="evo-test-to" type="email" placeholder="you@evolutiongolf.co.uk" style="min-width:260px">
-        <button type="button" class="btn-line" data-evo-tests="${esc(b.key)}">Send me a test of every email</button>
-        <span class="muted">Staff addresses only. Uses Evoflows' example ${b.trigger && b.trigger.includes("order") ? "order" : "basket"}.</span></div>
+      ${jtPanel(b)}
       <pre id="evo-result" class="muted" style="white-space:pre-wrap;max-height:260px;overflow:auto"></pre>
       ${b.status === "off" ? `<details class="fix-steps"><summary>Before it goes live</summary><ol><li>Check the test emails.</li><li>Agree the hour with Luke.</li>${(b.replaces || []).map((r) => `<li>At that hour, switch off “${esc(r)}” in Klaviyo.</li>`).join("")}<li>Luke switches it on in Evoflows; watch the first people go through on its Performance page.</li></ol></details>` : ""}
     </div>
@@ -465,6 +463,63 @@ async function renderDraft() {
       </aside></div>`;
   if (state.pvId) showInPane(state.pvId);
 }
+// ---------- test as one customer: only the emails they'd get, rendered with their details ----------
+const JT = { c: { membership: "non", value: 129, contents: ["electric"], first_name: true, order_age_days: 1, ordered_before: false }, res: null, flow: null, t: null };
+function jtPanel(b) {
+  if (JT.flow !== b.key) { JT.flow = b.key; JT.res = null; }
+  const order = b.trigger_type ? b.trigger_type.startsWith("order") : /order/i.test(b.trigger || "");
+  const opt = (k, l) => `<option value="${k}" ${JT.c.membership === k ? "selected" : ""}>${l}</option>`;
+  const box = (k, l) => `<label class="small" style="white-space:nowrap"><input type="checkbox" data-jt-has="${k}" ${JT.c.contents.includes(k) ? "checked" : ""}> ${l}</label>`;
+  setTimeout(jtLoad, 0);
+  return `<div class="panel" style="margin:16px 0;background:#fff" id="jt">
+    <h3 style="margin-top:0">Test as a customer</h3>
+    <p class="muted small" style="margin-top:0">Pick who they are: you'll see exactly which of this flow's emails they'd get, and can send just those to yourself, filled in with their details. The live emails aren't touched.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+      <label>Membership <select data-jt="membership">${opt("non", "Not a member")}${opt("free", "Free member")}${opt("annual", "Annual member")}</select></label>
+      <label>${order ? "Order" : "Basket"} value (£) <input data-jt="value" type="number" min="0" step="1" value="${JT.c.value}" style="width:110px"></label>
+      ${order ? `<label>Days from order to dispatch <input data-jt="order_age_days" type="number" min="0" max="60" value="${JT.c.order_age_days}" style="width:80px"></label>` : ""}
+      <label class="small"><input type="checkbox" data-jt="first_name" ${JT.c.first_name ? "checked" : ""}> We have their first name</label>
+      ${b.key === "f1_welcome" ? `<label class="small"><input type="checkbox" data-jt="ordered_before" ${JT.c.ordered_before ? "checked" : ""}> Has ordered before</label>` : ""}
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px"><span class="small muted">In the ${order ? "order" : "basket"}:</span>
+      ${box("electric", "Electric trolley")}${box("push", "Push trolley")}${box("clubs", "New clubs")}${box("used", "Used clubs")}${box("shoes", "Shoes")}${box("other", "Something else")}</div>
+    <div id="jt-list" style="margin-top:12px"><p class="muted small">Working it out…</p></div>
+    <div class="fix-actions"><input id="evo-test-to" type="email" placeholder="you@evolutiongolf.co.uk" style="min-width:260px" aria-label="Send tests to">
+      <button type="button" class="btn" id="jt-send">Send me these emails</button>
+      <button type="button" class="link-btn small" data-evo-tests="${esc(b.key)}">or every email in the flow (Evoflows' example customer)</button></div>
+    <p class="muted small">Staff addresses only. Each test's subject starts with [Test · who they are].</p></div>`;
+}
+async function jtLoad() {
+  const el = $("#jt-list"); if (!el || !JT.flow) return;
+  try {
+    JT.res = await api(`/api/evoflows/journey/${encodeURIComponent(JT.flow)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: JT.c }) });
+    const r = JT.res, n = new Set(r.emails.map((e) => e.template)).size;
+    el.innerHTML = !r.enters ? `<p class="flag medium">This customer wouldn't enter the flow (its entry rule leaves them out).</p>`
+      : !r.emails.length ? `<p class="flag medium">They'd enter, but no email reaches them.</p>`
+      : `<p class="small"><b>${esc(r.label)}</b> gets ${r.emails.length} email${r.emails.length === 1 ? "" : "s"}${n < r.emails.length ? ` (${n} different)` : ""}:</p>
+         <ol class="small" style="margin:4px 0 0">${r.emails.map((e) => `<li>Day ${e.day} · ${esc(e.name)} <span class="muted">(${esc(e.template)})</span></li>`).join("")}</ol>`;
+    const btn = $("#jt-send"); if (btn) { btn.disabled = !r.emails.length; btn.textContent = r.emails.length ? `Send me ${n === 1 ? "this email" : `these ${n} emails`}` : "Nothing to send"; }
+  } catch (err) { el.innerHTML = `<p class="flag medium">${esc(err.message)}</p>`; }
+}
+function jtRead() {
+  const box = $("#jt"); if (!box) return;
+  box.querySelectorAll("[data-jt]").forEach((i) => { const k = i.dataset.jt; JT.c[k] = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value; });
+  JT.c.contents = [...box.querySelectorAll("[data-jt-has]")].filter((i) => i.checked).map((i) => i.dataset.jtHas);
+  clearTimeout(JT.t); JT.t = setTimeout(jtLoad, 250);
+}
+document.addEventListener("input", (e) => { if (e.target.closest("#jt") && (e.target.dataset.jt || e.target.dataset.jtHas)) jtRead(); });
+document.addEventListener("change", (e) => { if (e.target.closest("#jt") && (e.target.dataset.jt || e.target.dataset.jtHas)) jtRead(); });
+document.addEventListener("click", async (e) => {
+  if (e.target.id !== "jt-send") return;
+  const out = $("#evo-result"), to = ($("#evo-test-to").value || "").trim();
+  if (!/@evolutiongolf\.co\.uk$/i.test(to)) { out.textContent = "Enter an @evolutiongolf.co.uk address."; return; }
+  e.target.disabled = true; out.textContent = "Sending…";
+  try {
+    const r = await api(`/api/evoflows/journey/${encodeURIComponent(JT.flow)}/send`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: JT.c, to }) });
+    out.textContent = `Sent as: ${r.label}\n` + r.sent.map((x) => `${x.status < 400 ? "✓" : "✗"} ${x.name} (${x.template})${x.error ? "  " + x.error : ""}`).join("\n");
+  } catch (err) { out.textContent = err.message; }
+  e.target.disabled = false;
+});
 const fmtResults = (r) => (r.results || []).map((x) => `${x.status < 400 ? "✓" : "✗"} ${x.call} (${x.status})${x.status >= 400 || (x.response && x.response.problems && x.response.problems.length) ? "\n   " + JSON.stringify(x.response) : ""}`).join("\n");
 document.addEventListener("click", async (e) => {
   const ap = e.target.closest("[data-evo-approve]"), va = e.target.closest("[data-evo-validate]"), te = e.target.closest("[data-evo-tests]");

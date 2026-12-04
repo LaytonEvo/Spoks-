@@ -112,7 +112,7 @@ def role(name):
 # ---------------- what each role can do (checked on every change request) ----------------
 # Anyone signed in may read (GET) and use these: previews, the readability check, comments, refresh.
 OPEN = [r"^/api/refresh$", r"^/builder/[\w-]+/preview$", r"^/design/preview$", r"^/api/design/check$",
-        r"^/api/agents/design/[\w-]+/preview$", r"^/api/builder/[\w-]+/comments(/[\w-]+/resolve)?$", r"^/api/notes/[\w-]+$"]
+        r"^/api/agents/design/[\w-]+/preview$", r"^/api/evoflows/journey/[\w-]+$", r"^/api/builder/[\w-]+/comments(/[\w-]+/resolve)?$", r"^/api/notes/[\w-]+$"]
 # Approving, publishing, pushing and decisions: approvers and admins only.
 APPROVE = [r"^/api/drafts/[\w-]+/approve$", r"^/api/evoflows/(push|approve|webhook)", r"^/api/builder/[\w-]+/(approve|publish)/",
            r"^/api/builder/[\w-]+/restore-build$", r"^/api/abtests/[\w-]+/", r"^/api/agents/(decide|action|dismiss|context)$",

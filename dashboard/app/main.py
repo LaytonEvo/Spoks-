@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 
-from . import abtest, agents, rollout, users, assistant, design_agent, builder, sources, config, design, media, digest, drafts, evoflows, evosnap, fixes, review, snapshot
+from . import abtest, agents, journey, rollout, users, assistant, design_agent, builder, sources, config, design, media, digest, drafts, evoflows, evosnap, fixes, review, snapshot
 
 security = HTTPBasic(auto_error=False)
 STATIC = config.BASE_DIR / "app" / "static"
@@ -452,7 +452,7 @@ def api_evoflows_builds(user=Depends(auth)):
         f = evo.get(key) or {}
         last = next((l for l in log if l.get("push") == f"approve {key}"), None)
         out.append({"key": key, **meta, "status": f.get("status", "unknown"), "version": f.get("version"),
-                    "differs": f.get("differs", False), "emails_differ": f.get("emails_differ", []), "trigger": f.get("trigger"), "flow_filter": f.get("flow_filter"),
+                    "differs": f.get("differs", False), "emails_differ": f.get("emails_differ", []), "trigger": f.get("trigger"), "trigger_type": (abtest.definition(key).get("trigger") or {}).get("type"), "flow_filter": f.get("flow_filter"),
                     "exit": f.get("exit"), "reentry_text": f.get("reentry_text"), "consent": f.get("consent"),
                     "steps": f.get("steps", []), "last_push": last})
     return {"enabled": evoflows.enabled(), "builds": out, "user": user}
@@ -474,6 +474,26 @@ def api_evoflows_approve(key: str, user=Depends(auth)):
     threading.Thread(target=evosnap.build, daemon=True).start()
     agents.qa_soon(f"flow {key} approved")
     return res
+
+
+@app.post("/api/evoflows/journey/{flow}")
+async def api_journey(flow: str, request: Request, user=Depends(auth)):
+    """Which emails one customer would get from this flow (nothing is sent)."""
+    if flow not in evoflows.manifest()["flows"]:
+        raise HTTPException(404)
+    return journey.path(flow, (await request.json()).get("customer"))
+
+
+@app.post("/api/evoflows/journey/{flow}/send")
+async def api_journey_send(flow: str, request: Request, user=Depends(auth)):
+    """Send just that customer's emails to a staff inbox, rendered with their details (live templates untouched)."""
+    if flow not in evoflows.manifest()["flows"]:
+        raise HTTPException(404)
+    b = await request.json()
+    try:
+        return journey.send(flow, b.get("customer"), str(b.get("to", "")).strip(), user)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/evoflows/test/{key}")
