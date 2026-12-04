@@ -491,7 +491,7 @@ async def api_journey_send(flow: str, request: Request, user=Depends(auth)):
         raise HTTPException(404)
     b = await request.json()
     try:
-        return journey.send(flow, b.get("customer"), str(b.get("to", "")).strip(), user)
+        return journey.send(flow, b.get("customer"), str(b.get("to", "")).strip(), user, bool(b.get("drafts")))
     except ValueError as e:
         raise HTTPException(400, str(e))
 

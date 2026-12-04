@@ -485,6 +485,7 @@ function jtPanel(b) {
       ${box("electric", "Electric trolley")}${box("push", "Push trolley")}${box("clubs", "New clubs")}${box("used", "Used clubs")}${box("shoes", "Shoes")}${box("other", "Something else")}</div>
     <div id="jt-list" style="margin-top:12px"><p class="muted small">Working it out…</p></div>
     <div class="fix-actions"><input id="evo-test-to" type="email" placeholder="you@evolutiongolf.co.uk" style="min-width:260px" aria-label="Send tests to">
+      <label class="small"><input type="checkbox" id="jt-drafts" ${JT.drafts ? "checked" : ""}> Use drafts waiting to be published</label>
       <button type="button" class="btn" id="jt-send">Send me these emails</button>
       <button type="button" class="link-btn small" data-evo-tests="${esc(b.key)}">or every email in the flow (Evoflows' example customer)</button></div>
     <p class="muted small">Staff addresses only. Each test's subject starts with [Test · who they are].</p></div>`;
@@ -507,6 +508,7 @@ function jtRead() {
   JT.c.contents = [...box.querySelectorAll("[data-jt-has]")].filter((i) => i.checked).map((i) => i.dataset.jtHas);
   clearTimeout(JT.t); JT.t = setTimeout(jtLoad, 250);
 }
+document.addEventListener("change", (e) => { if (e.target.id === "jt-drafts") JT.drafts = e.target.checked; });
 document.addEventListener("input", (e) => { if (e.target.closest("#jt") && (e.target.dataset.jt || e.target.dataset.jtHas)) jtRead(); });
 document.addEventListener("change", (e) => { if (e.target.closest("#jt") && (e.target.dataset.jt || e.target.dataset.jtHas)) jtRead(); });
 document.addEventListener("click", async (e) => {
@@ -515,8 +517,8 @@ document.addEventListener("click", async (e) => {
   if (!/@evolutiongolf\.co\.uk$/i.test(to)) { out.textContent = "Enter an @evolutiongolf.co.uk address."; return; }
   e.target.disabled = true; out.textContent = "Sending…";
   try {
-    const r = await api(`/api/evoflows/journey/${encodeURIComponent(JT.flow)}/send`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: JT.c, to }) });
-    out.textContent = `Sent as: ${r.label}\n` + r.sent.map((x) => `${x.status < 400 ? "✓" : "✗"} ${x.name} (${x.template})${x.error ? "  " + x.error : ""}`).join("\n");
+    const r = await api(`/api/evoflows/journey/${encodeURIComponent(JT.flow)}/send`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ customer: JT.c, to, drafts: JT.drafts }) });
+    out.textContent = `Sent as: ${r.label}${JT.drafts ? " (drafts where there are any)" : ""}\n` + r.sent.map((x) => `${x.status < 400 ? "✓" : "✗"} ${x.name} (${x.template})${x.error ? "  " + x.error : ""}`).join("\n");
   } catch (err) { out.textContent = err.message; }
   e.target.disabled = false;
 });

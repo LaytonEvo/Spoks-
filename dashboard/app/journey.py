@@ -129,7 +129,18 @@ def _data(c):
     return d
 
 
-def send(flow, customer, to, who):
+def _version(key, drafts):
+    """What to test: the email's open draft (waiting to be published) when asked and there is one, else what's live."""
+    if drafts:
+        open_ = [x for x in builder._load(key)["versions"] if x["status"] in ("draft", "approved")]
+        if open_:
+            v = max(open_, key=lambda x: x["n"])
+            return {**builder.live(key), **{k: v[k] for k in ("subject", "preview_text", "from_name")}, "html_t": builder._ht(v),
+                    "overrides": v.get("overrides") or {}, "draft_n": v["n"]}
+    return builder.live(key)
+
+
+def send(flow, customer, to, who, drafts=False):
     if not str(to).lower().endswith("@evolutiongolf.co.uk"):
         raise ValueError("Test sends go to @evolutiongolf.co.uk addresses only.")
     p = path(flow, customer)
@@ -142,7 +153,7 @@ def send(flow, customer, to, who):
             continue
         seen.add(e["template"])
         key = e["template"]
-        v = builder.live(key)
+        v = _version(key, drafts)
         html = builder.render(design.render(v["html_t"], design.merge(design.brand(), v.get("overrides") or {})), data)
         subject = f"[Test · {p['label']}] " + builder.render(v["subject"], data)
         tkey = f"draft_{key}"
@@ -151,7 +162,8 @@ def send(flow, customer, to, who):
                                                             "from_name": v["from_name"]})
         if st < 400:
             st, r = evoflows._call("POST", f"/templates/{tkey}/test", {"to": to, "sample": evoflows.sample_for(key)})
-        res.append({"template": key, "name": e["name"], "status": st, "error": None if st < 400 else str(r)[:200]})
+        res.append({"template": key, "name": e["name"] + (f" (draft v{v['draft_n']})" if v.get("draft_n") else ""), "status": st,
+                    "error": None if st < 400 else str(r)[:200]})
     evoflows._log({"at": builder._now(), "by": who, "push": f"journey test {flow} ({p['label']}) → {to}",
                    "status": max(x["status"] for x in res)})
     return {**p, "sent": res}
