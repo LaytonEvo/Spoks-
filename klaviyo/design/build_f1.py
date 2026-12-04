@@ -313,7 +313,7 @@ BENEFITS = [("10% off monthly", "Your first order, then one order every month af
             ("Daily member deals", "Instant daily deals and exclusive member deals in your portal, plus 48 hours' early access to new kit."),
             ("Monthly prize draw", "Entered automatically every month.")]
 FINE = ("Renews at £36 a year. We'll remind you before it does, and you can cancel any time from your account. "
-        "Member discounts can't be combined with other codes.")
+        "Member discounts can't be combined with other offers.")
 
 
 def membership_dark(ctx, heading, cta="Become a member, £36 a year"):

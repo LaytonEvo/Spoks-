@@ -983,6 +983,14 @@ async def review_correct(key: str, request: Request, who=Depends(review_auth)):
         raise HTTPException(400, str(e))
 
 
+@app.post("/review/rebuild/{name}")
+def review_rebuild(name: str, who=Depends(review_auth)):
+    """Drafts from the rebuilt approved build for a Layton-approved restructure (never published here)."""
+    if name not in rollout.REBUILDS:
+        raise HTTPException(404)
+    return rollout.from_build(name, f"{who}, for Layton")
+
+
 @app.post("/review/request-fix")
 async def review_request_fix(request: Request, who=Depends(review_auth)):
     b = await request.json()

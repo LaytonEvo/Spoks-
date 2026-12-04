@@ -112,25 +112,25 @@
   "f3_e1m": {
    "name": "F3 E1 Members · Your 10% can go on this",
    "subject": "Your 10% can go on this order",
-   "preview_text": "If you haven't used this month's 10% yet, it can go on this basket.",
+   "preview_text": "Your basket's saved. If this month's 10% is still unused, it can go on it.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2m": {
    "name": "F3 E2 Members · Quick checks",
    "subject": "A few quick checks before you buy",
-   "preview_text": "A few quick checks before you buy. Your 10% can still go on it.",
+   "preview_text": "A few quick checks before you buy, and your 10% if it's unused.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e1hi": {
    "name": "F3 E1 £300+ · Join and save 10%",
    "subject": "Your basket's saved{{ if .Tx.Data.first_name }}, {{ .Tx.Data.first_name }}{{ end }}",
-   "preview_text": "Join before you check out and 10% comes off this basket. Then 10% off one order every month.",
+   "preview_text": "It's ready when you are. Join first and 10% comes off it.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2hi": {
    "name": "F3 E2 £300+ · Quick checks",
    "subject": "How to be sure it's the right one",
-   "preview_text": "A few quick checks before you buy. Then 10% off this order with membership.",
+   "preview_text": "A few quick checks before you buy, and how to take 10% off it.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e3h": {

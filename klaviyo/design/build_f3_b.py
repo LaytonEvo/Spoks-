@@ -201,8 +201,8 @@ def trust():
     t = TRUSTPILOT
     return (f'<tr><td class="px" align="center" bgcolor="{WHITE}" style="padding:20px 48px 40px;text-align:center;">'
             f'<p style="margin:0 0 4px;font:15px/18px {SANS};letter-spacing:2px;color:{STARS};">&#9733;&#9733;&#9733;&#9733;&#9733;</p>'
-            f'<p style="margin:0;font:13px/20px {SANS};color:{MUTED};"><strong style="font-weight:600;color:{HEAD};">{t["score"]} out of 5</strong> on '
-            f'<a href="{t["url"]}" style="color:{MUTED};">Trustpilot</a> from {t["count"]} reviews</p></td></tr>')
+            f'<p style="margin:0;font:13px/20px {SANS};color:{MUTED};"><strong style="font-weight:600;color:{HEAD};">Read our reviews</strong> on '
+            f'<a href="{t["url"]}" style="color:{MUTED};">Trustpilot</a></p></td></tr>')  # no fixed figures (Layton, 18 Nov 2026)
 
 
 TRUST_ITEMS = ["Free delivery over £50", "Advice from golfers", "Custom fitting"]

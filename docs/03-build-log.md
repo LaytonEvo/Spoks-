@@ -596,3 +596,13 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   (builder.render) and test-sends it via the separate draft_<key> template to a staff address, subject "[Test · who]". Live
   templates and flows untouched. The old "every email" send stays as a link. Checked: F3 paths by value/membership, F9 push-only
   skips the care email, members don't enter F1.
+
+## 4 Dec 2026: F3 clarity rewrite (Layton: "go ahead"; join page returns to the basket; Free 5% is a code in the portal)
+- Reviewer agent's report (scratchpad f3review/REVIEW.md), vetted: its "/cart link" finding was my test data (live links use
+  .Tx.Data.recovery_url) and signed-off claims it flagged were kept. build_f3.py: "Back to my basket" is the one button in every
+  email, straight under the product; membership is one stone panel under it ("Join first, then check out"); f3_e2hi keeps the
+  full membership feature with a text link; 'Good to know' has no members-only returns line for non-members, and "Right choice?"
+  + "Price?" become one "Questions?" row; Free members get "Your 5% works on this basket. Your code is in your member portal.";
+  E3 from Alex has a proper basket link, price match and phone. Published fixes carried into source (Trustpilot line without
+  figures in b.trust; "other offers" in FINE; F3 E1 without the trust line). Live-vs-rebuilt text compared: every difference
+  intended. Go parse/execute checked for every F3 email. Drafts via POST /review/rebuild/f3_clarity.

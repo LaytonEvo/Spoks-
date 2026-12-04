@@ -142,3 +142,35 @@ def correct(key, pairs, note, who):
     agents._record(key, [{"id": f"correction:{key}:{n}", "detail": f"Reviewer correction: {note}"}], "drafted", who,
                    (f"Draft v{n} saved, built on v{v.get('n', 0)}. " + " ".join(c["errors"] + c["warnings"]))[:500], n, done)
     return {"key": key, "n": n, "based_on": v.get("n", 0), "edits": done, "errors": c["errors"], "warnings": c["warnings"]}
+
+
+REBUILDS = {"f3_clarity": (["f3_e1m", "f3_e2m", "f3_e1hi", "f3_e2hi", "f3_e3h", "f3_e1lo", "f3_e2lo", "f3_e3lo"],
+                           "F3 clarity rewrite (Layton, 4 Dec 2026): Back to my basket is the one button; membership as one panel under it")}
+
+
+def from_build(name, who):
+    """A restructured email can't be a word swap: draft each one from the rebuilt approved build (the repo), for Layton to publish.
+    The rebuild already carries the published fixes; compare before publishing."""
+    from . import agents
+    keys, note = REBUILDS[name]
+    out = []
+    for key in keys:
+        b = builder.base(key)
+        cur = builder.live(key)
+        overrides = cur.get("overrides") or {}
+        html = design.render(b["html_t"], design.merge(design.brand(), overrides))
+        with builder._lock:
+            rec = builder._load(key)
+            n = max([x["n"] for x in rec["versions"]] + [0]) + 1
+            for x in rec["versions"]:
+                if x["status"] in ("draft", "approved"):
+                    x["status"] = "replaced"
+            rec["versions"].append({"n": n, "status": "draft", "subject": b["subject"], "preview_text": b["preview_text"],
+                                    "from_name": b["from_name"], "html_t": b["html_t"], "overrides": overrides, "html": html, "by": who,
+                                    "at": builder._now(), "note": note[:300]})
+            builder._save(key, rec)
+        c = builder.checks(html, b["subject"])
+        agents._record(key, [{"id": f"rebuild:{name}:{key}", "detail": note}], "drafted", who,
+                       (f"Draft v{n} saved from the rebuilt email. " + " ".join(c["errors"] + c["warnings"]))[:500], n, [{"before": "", "text": note}])
+        out.append({"key": key, "n": n, "errors": c["errors"], "warnings": c["warnings"]})
+    return out
