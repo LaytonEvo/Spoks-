@@ -122,7 +122,7 @@ def _data(c):
     f = _flags(c)
     total = f"{c['value']:.2f}"
     d = builder.sample(c["membership"], c["first_name"])
-    item = dict(builder.SAMPLE_ITEM, price=f"£{total}")
+    item = dict(builder.SAMPLE_ITEM, price=total, line_total=total)  # the template adds the £
     d.update(f, items=[item], total=total, recovery_url="https://evolutiongolf.co.uk/cart", link_qs="",
              unsubscribe_url="{{ .Tx.Data.unsubscribe_url }}",  # left for Evoflows: it requires the token in every template
              order={**d["order"], "total": c["value"], "age_days": c["order_age_days"]})
