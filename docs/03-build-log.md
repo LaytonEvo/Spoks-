@@ -585,3 +585,8 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   "…on Trustpilot from 611 reviews"; now "★★★★★ Read our reviews on Trustpilot", no figures. Full text diff of every open draft vs
   live checked. Left for Layton: f2_fe1 and f2_pe5 carry [CONFIRM] (publishing blocked until answered); F9's annual-member line
   now has four different wordings across f9_e1e/e1en/e1h/e1hn.
+
+## 4 Dec 2026: F9 E2 (care) skips push-trolley-only orders (Layton: "fix 9 now")
+- QA (high): f9_e2h's care tips are electric-trolley/clubs only, so push-trolley buyers got the heading and no tips. The e2h
+  step (all three hardware paths) now has `when: any(has_electric_trolley, has_clubs, has_used_clubs)`; no template changed.
+  F9 must be re-approved on New flows (pushes the definition, switched off).

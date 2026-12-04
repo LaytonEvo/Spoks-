@@ -276,14 +276,19 @@ def f9_flow():
              "steps": [E9("rem", f"rem{tag}")] + after(f"{tag}r")},
             {"id": f"r{tag}_skip", "steps": after(f"{tag}s")}]}
 
+    # E2 "Looking after your new kit": its care tips are for electric trolleys and clubs, so a push-trolley-only order skips it
+    # (Layton, 4 Dec 2026; QA found push-trolley buyers got the heading and no tips)
+    care = {"any": [{"field": "flags.has_electric_trolley", "eq": True}, {"field": "flags.has_clubs", "eq": True},
+                    {"field": "flags.has_used_clubs", "eq": True}]}
+    E2 = lambda i: {**E9("e2h", i), "when": care}
     hardware = [{"id": "hm", "type": "split", "branches": [
         {"id": "hm_member", "when": member,
-         "steps": [E9("e1hn", "h1m"), W("h4m", days=4, at="17:30"), E9("e2h", "h2m"), review("hm", "rvh", 10, 24)]},
+         "steps": [E9("e1hn", "h1m"), W("h4m", days=4, at="17:30"), E2("h2m"), review("hm", "rvh", 10, 24)]},
         {"id": "hm_offer", "when": {"field": "order.age_days", "lte": 10},
-         "steps": [E9("e1h", "h1o"), W("h4o", days=4, at="17:30"), E9("e2h", "h2o"), W("h3o", days=3, at="09:30"),
+         "steps": [E9("e1h", "h1o"), W("h4o", days=4, at="17:30"), E2("h2o"), W("h3o", days=3, at="09:30"),
                    reminder_then("h", lambda t: [review(t, "rvh", 7, 21)])]},
         {"id": "hm_old",
-         "steps": [E9("e1hn", "h1n"), W("h4n", days=4, at="17:30"), E9("e2h", "h2n"), review("hn", "rvh", 10, 24)]}]}]
+         "steps": [E9("e1hn", "h1n"), W("h4n", days=4, at="17:30"), E2("h2n"), review("hn", "rvh", 10, 24)]}]}]
     other = [{"id": "em", "type": "split", "branches": [
         {"id": "em_member", "when": member, "steps": [E9("e1en", "e1m"), W("ewm", days=10, at="09:30"), E9("rve", "rvm")]},
         {"id": "em_offer", "when": {"field": "order.age_days", "lte": 10},

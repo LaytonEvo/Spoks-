@@ -74,7 +74,23 @@
           {
            "id": "h2m",
            "type": "email",
-           "template": "f9_e2h"
+           "template": "f9_e2h",
+           "when": {
+            "any": [
+             {
+              "field": "flags.has_electric_trolley",
+              "eq": true
+             },
+             {
+              "field": "flags.has_clubs",
+              "eq": true
+             },
+             {
+              "field": "flags.has_used_clubs",
+              "eq": true
+             }
+            ]
+           }
           },
           {
            "id": "thm",
@@ -147,7 +163,23 @@
           {
            "id": "h2o",
            "type": "email",
-           "template": "f9_e2h"
+           "template": "f9_e2h",
+           "when": {
+            "any": [
+             {
+              "field": "flags.has_electric_trolley",
+              "eq": true
+             },
+             {
+              "field": "flags.has_clubs",
+              "eq": true
+             },
+             {
+              "field": "flags.has_used_clubs",
+              "eq": true
+             }
+            ]
+           }
           },
           {
            "id": "h3o",
@@ -305,7 +337,23 @@
           {
            "id": "h2n",
            "type": "email",
-           "template": "f9_e2h"
+           "template": "f9_e2h",
+           "when": {
+            "any": [
+             {
+              "field": "flags.has_electric_trolley",
+              "eq": true
+             },
+             {
+              "field": "flags.has_clubs",
+              "eq": true
+             },
+             {
+              "field": "flags.has_used_clubs",
+              "eq": true
+             }
+            ]
+           }
           },
           {
            "id": "thn",
