@@ -607,3 +607,4 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   figures in b.trust; "other offers" in FINE; F3 E1 without the trust line). Live-vs-rebuilt text compared: every difference
   intended. Go parse/execute checked for every F3 email. Drafts via POST /review/rebuild/f3_clarity.
 - 4 Dec: Test as a customer can send the open drafts (tick 'Use drafts waiting to be published'), to try the F3 rewrite before publishing. F2 Free E1 [CONFIRM] answered: 'Your 5% code is in your member portal.'
+- 4 Dec: flow pages show 'draft vN waiting to publish' on each email card and a Live / Draft switch on the preview panel (/render/{key}?draft=1), so unpublished changes are visible there (Layton couldn't see the F3 rewrite on the flow page).

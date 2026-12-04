@@ -87,6 +87,10 @@ function renderSidebar() {
   html += `<div class="nav-tech"><p class="group-label">Technical</p>${TECH.filter((k) => k !== "team" || (state.status || {}).role === "admin").map(pageLink).join("")}</div>`;
   nav.innerHTML = html;
 }
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pvdraft]"); if (!b) return;
+  state.pvDraft = b.dataset.pvdraft === "1"; const fr = $("#pane-frame"); if (fr) fr.removeAttribute("src"); showInPane(state.pvId);
+});
 document.addEventListener("toggle", (e) => {
   if (e.target.classList && e.target.classList.contains("nav-group")) { try { localStorage.setItem(`eg-${e.target.id}-open`, e.target.open ? "1" : "0"); } catch (err) { /* ignore */ } }
 }, true);
@@ -263,7 +267,7 @@ function msgCard(m) {
       ${m.status && m.status !== "live" ? pill(m.status) : ""}${(m.photos || []).map((k) => `<span class="photo-chip">Photo ${esc(k)}</span>`).join("")}${m.from_label && m.kind === "email" ? `<span class="msg-from">from ${esc(m.from_label)}</span>` : ""}</div>
     ${body}${m.only_if ? `<p class="msg-cond">Only if: ${esc(m.only_if)}</p>` : ""}${m.cap_note ? `<p class="msg-cond">${esc(m.cap_note)}</p>` : ""}
     ${m.draft ? "" : metricRow(m) + messageTrend(m) + abTable(m)}${flagList(flags, true)}
-    ${m.kind === "email" ? `<div class="msg-actions"><button type="button" class="link-btn" data-preview="${esc(m.message_id)}">Preview email →</button>${m.platform === "evoflows" && !state.draftId ? `<a class="link-btn" href="#edit/${esc(m.message_id)}">Edit email</a>` : ""}${m.edited ? `<span class="photo-chip">edited ${esc(m.edited)}</span>` : ""}</div>` : ""}
+    ${m.kind === "email" ? `<div class="msg-actions"><button type="button" class="link-btn" data-preview="${esc(m.message_id)}">Preview email →</button>${m.platform === "evoflows" && !state.draftId ? `<a class="link-btn" href="#edit/${esc(m.message_id)}">Edit email</a>` : ""}${m.edited ? `<span class="photo-chip">edited ${esc(m.edited)}</span>` : ""}${m.platform === "evoflows" && pendingN(m.message_id) ? `<span class="photo-chip" style="border-color:#B7791F;color:#7A4E0F">draft v${pendingN(m.message_id)} waiting to publish</span>` : ""}</div>` : ""}
   </article>`;
 }
 function pathName(steps, fallback) {
@@ -316,6 +320,7 @@ function renderSteps(steps) {
 }
 
 function renderFlow() {
+  if (!state.pendingAt) { loadPending().then(() => { if (state.flowId) renderFlow(); }); }
   const f = state.snap.flows.find((x) => x.id === state.flowId);
   if (!f) { state.flowId = null; return renderOverview(); }
   const t = totals(f), evo = isEvo(f);
@@ -355,7 +360,7 @@ async function renderTab(f) {
     if (!emails.some((m) => m.message_id === state.pvId)) state.pvId = emails[0] ? emails[0].message_id : null;
     el.innerHTML = `<div class="journey-wrap"><div class="journey">${renderSteps(f.steps)}</div>
       <aside class="pane" aria-label="Email preview">${state.pvId ? `
-        <div class="pane-head"><div><p class="eyebrow" id="pane-name"></p><h3 id="pane-subject"></h3></div>
+        <div class="pane-head"><div><p class="eyebrow" id="pane-name"></p><h3 id="pane-subject"></h3><div id="pane-draft"></div></div>
           <div class="seg seg-light" id="pane-width"><button type="button" data-w="600">Desktop</button><button type="button" data-w="375">Phone</button></div></div>
         <p class="sample-note" id="pane-note"></p>
         <div class="frame-wrap"><iframe id="pane-frame" title="Email preview" sandbox=""></iframe></div>` : `<p class="muted" style="padding:16px">No emails in this flow.</p>`}
@@ -420,8 +425,15 @@ function previewNote(m) {
     ? "Klaviyo won’t fill in this template without a real customer, so it shows the default text instead. Product details stay blank, and every version of any conditional section appears."
     : "Rendered with an example basket and the name “Sam”, not a real customer.";
 }
+// drafts waiting to be published, so flow pages can show them next to the live email
+async function loadPending() {
+  if (state.pendingAt && Date.now() - state.pendingAt < 20000) return;
+  try { const rows = (await api("/api/emails")).emails; state.pending = Object.fromEntries(rows.filter((r) => r.pending).map((r) => [r.key, r.pending_n])); state.pendingAt = Date.now(); }
+  catch (e) { state.pending = state.pending || {}; state.pendingAt = Date.now(); }
+}
+const pendingN = (id) => (state.pending || {})[id];
 function previewSrc(m, messageId) {
-  if (!m.preview_url) return `/render/${encodeURIComponent(messageId)}`;
+  if (!m.preview_url) return `/render/${encodeURIComponent(messageId)}${state.pvDraft && pendingN(messageId) ? "?draft=1" : ""}`;
   return m.preview_url + (draftState.photos && (m.photos || []).length ? "?photos=1" : "");
 }
 function showInPane(messageId) {
@@ -432,6 +444,8 @@ function showInPane(messageId) {
   $("#pane-name").textContent = m.name;
   $("#pane-subject").textContent = m.subject || "(no subject)";
   $("#pane-note").textContent = previewNote(m);
+  const dn = pendingN(messageId), sw = $("#pane-draft");
+  if (sw) sw.innerHTML = dn ? `<div class="seg seg-light"><button type="button" data-pvdraft="0" aria-pressed="${!state.pvDraft}">Live</button><button type="button" data-pvdraft="1" aria-pressed="${!!state.pvDraft}">Draft v${dn}</button></div>` : "";
   document.querySelectorAll("#pane-width button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === state.pvWidth)));
   const fr = $("#pane-frame");
   fr.style.width = state.pvWidth + "px";

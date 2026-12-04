@@ -432,6 +432,7 @@ async function renderDrafts() {
     ${pushed.length ? pushed.map(card).join("") : `<p class="muted">Nothing pushed yet.</p>`}`;
 }
 async function renderDraft() {
+  await loadPending();
   draftState.data = await api("/api/evoflows/builds");
   const b = draftState.data.builds.find((x) => x.key === state.draftId);
   if (!b) { location.hash = "#drafts"; return; }
@@ -456,7 +457,7 @@ async function renderDraft() {
     </div>
     <div class="journey-wrap"><div class="journey">${renderSteps(b.steps)}</div>
       <aside class="pane" aria-label="Email preview">${state.pvId ? `
-        <div class="pane-head"><div><p class="eyebrow" id="pane-name"></p><h3 id="pane-subject"></h3></div>
+        <div class="pane-head"><div><p class="eyebrow" id="pane-name"></p><h3 id="pane-subject"></h3><div id="pane-draft"></div></div>
           <div class="seg seg-light" id="pane-width"><button type="button" data-w="600">Desktop</button><button type="button" data-w="375">Phone</button></div></div>
         <p class="sample-note" id="pane-note"></p>
         <div class="frame-wrap"><iframe id="pane-frame" title="Email preview" sandbox=""></iframe></div>` : `<p class="muted" style="padding:16px">No emails in this flow.</p>`}

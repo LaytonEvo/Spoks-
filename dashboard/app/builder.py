@@ -384,6 +384,7 @@ def emails():
         out.append({"key": key, "name": cur["name"], "subject": cur["subject"], "flow": flow_of.get(key) or flow_of.get(variants().get(key, "")),
                     "custom": key in customs(), "variant": key in variants(), "published_n": rec.get("published"),
                     "pending": latest["status"] if latest and latest["status"] in ("draft", "approved") else None,
+                    "pending_n": latest["n"] if latest and latest["status"] in ("draft", "approved") else None,
                     "edited_at": latest["at"] if latest else None, "comments": sum(1 for c in comments(key) if not c.get("resolved"))})
     return out
 

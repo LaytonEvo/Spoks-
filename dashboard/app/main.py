@@ -168,8 +168,13 @@ def api_refresh(user=Depends(auth)):
 
 
 @app.get("/render/{message_id}", response_class=HTMLResponse)
-def render(message_id: str, user=Depends(auth)):
+def render(message_id: str, draft: int = 0, user=Depends(auth)):
     evo = evoflows.OUT / "previews" / f"{_check_id(message_id)}.html"
+    if draft and evo.exists():  # the draft waiting to be published (flow pages' Live / Draft switch)
+        rec = builder._load(message_id)
+        open_ = [v for v in rec["versions"] if v["status"] in ("draft", "approved")]
+        if open_:
+            return HTMLResponse(builder.preview(message_id, max(v["n"] for v in open_)), headers={"Content-Security-Policy": "script-src 'none'"})
     if evo.exists() and builder.live(message_id).get("status") == "published":  # edited in the builder
         return HTMLResponse(builder.preview(message_id), headers={"Content-Security-Policy": "script-src 'none'"})
     if evo.exists():  # Evoflows templates: the approved build's preview (sample basket, the name "Sam")
