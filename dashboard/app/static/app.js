@@ -195,10 +195,10 @@ function renderOverview() {
   const rows = list.map((f) => {
     const t = totals(f), r = rated.get(f.id);
     const cell = (k, v) => `<td class="${r.tone[k] || ""}${r.low ? " low" : ""}">${v}</td>`;
-    const na = `<td class="muted" title="Evoflows doesn't track opens or clicks yet">n/a</td>`;
+    const na = `<td class="muted" title="Not reported by Evoflows for this flow yet">n/a</td>`;
     return `<tr data-id="${esc(f.id)}"><td>${platformTag(f)} <span class="fname">${esc(f.name)}</span> ${pill(f.status)}${f.replaced_by ? `<div class="muted small">Being replaced by ${esc(f.replaced_by.name)}</div>` : ""}</td>
       <td class="verdict-cell"><span class="verdict ${r.verdict.tone}" title="${esc(r.verdict.why)}">${esc(r.verdict.label)}</span></td>
-      ${cell("recipients", n(t.recipients))}${isEvo(f) ? na + na : cell("open_rate", pct(t.open_rate)) + cell("click_rate", pct(t.click_rate))}${cell("conversions", n(t.conversions))}
+      ${cell("recipients", n(t.recipients))}${isEvo(f) && t.open_rate == null ? na : cell("open_rate", pct(t.open_rate))}${isEvo(f) && t.click_rate == null ? na : cell("click_rate", pct(t.click_rate))}${cell("conversions", n(t.conversions))}
       ${cell("revenue", gbp(t.revenue))}${cell("rps", t.recipients ? gbp(t.revenue_per_recipient, 2) : "–")}${trendCell(f)}${cell("unsubscribe_rate", pct(t.unsubscribe_rate))}<td>${dots(counts(f))}</td></tr>`;
   }).join("");
   const head = COLS.map((c) => {
@@ -229,7 +229,7 @@ function renderOverview() {
     <div class="panel table-wrap"><table class="flows">
       <thead><tr>${head}<th>Checks</th></tr></thead>
       <tbody>${rows || `<tr><td colspan="11" class="muted">No flows match.</td></tr>`}</tbody></table></div>
-    <p class="muted" style="margin-top:10px">“Typical flow” is the median of your own flows with ${MIN_SENDS}+ sends in this period, not an industry figure. Well above means at least 1.25× the median; well below means 0.75× or less. Post-purchase flows (triggered by an order or delivery) are judged on clicks, not revenue. Revenue trend compares the last ${TF_WEEKS[state.tf] || 13} full weeks with the ${TF_WEEKS[state.tf] || 13} before. Sends count every email and SMS delivered, not unique people. Revenue: on Evoflows, orders placed after one of the flow's emails; on Klaviyo, what Klaviyo attributes from Placed Order. Evoflows doesn't track opens or clicks yet, so those show as n/a and Evoflows flows triggered by an order can't be benchmarked until it does.</p>`;
+    <p class="muted" style="margin-top:10px">“Typical flow” is the median of your own flows with ${MIN_SENDS}+ sends in this period, not an industry figure. Well above means at least 1.25× the median; well below means 0.75× or less. Post-purchase flows (triggered by an order or delivery) are judged on clicks, not revenue. Revenue trend compares the last ${TF_WEEKS[state.tf] || 13} full weeks with the ${TF_WEEKS[state.tf] || 13} before. Sends count every email and SMS delivered, not unique people. Revenue: on Evoflows, orders placed after one of the flow's emails; on Klaviyo, what Klaviyo attributes from Placed Order. Opens and clicks on Evoflows are counted from when Luke switched tracking on (Dec 2026), so earlier sends have none; n/a means Evoflows hasn't reported them for that flow. Opens are approximate everywhere: Apple Mail and some privacy tools open emails automatically.</p>`;
 }
 
 // ---------- flow view ----------

@@ -126,7 +126,7 @@ def steps_from(defn_steps, manifest, step_metrics):
                     sent = st.get("sent") or 0
                     rev = st.get("revenue_after") or 0
                     m["metrics"][tf] = {"recipients": sent, "conversions": st.get("converted_after") or 0, "conversion_value": rev,
-                                        "revenue_per_recipient": rev / sent if sent else None, "open_rate": None, "click_rate": None,
+                                        "revenue_per_recipient": rev / sent if sent else None, **_engagement(st, sent),
                                         **_rates(sent, st.get("unsubscribed") or 0, st.get("bounced") or 0),
                                         "skipped": st.get("skipped") or 0, "errors": st.get("errors") or 0}
             out.append(m)
@@ -202,6 +202,23 @@ def _manifest():
         return {"flows": {}, "templates": {}}
 
 
+def _engagement(t, sent):
+    """Opens and clicks, now Evoflows tracks them (Luke, Dec 2026): its own rates when given, else counts over sends.
+    Absent fields stay None ("n/a"), never 0."""
+    def rate(rk, counts):
+        if t.get(rk) is not None:
+            v = t[rk]
+            return v / 100 if isinstance(v, (int, float)) and v > 1 else v
+        for ck in counts:
+            if t.get(ck) is not None and sent:
+                return t[ck] / sent
+        return None
+    return {"open_rate": rate("open_rate", ("unique_opens", "opened", "opens", "unique_opened")),
+            "click_rate": rate("click_rate", ("unique_clicks", "clicked", "clicks", "unique_clicked")),
+            "opens": next((t[k] for k in ("unique_opens", "opened", "opens") if t.get(k) is not None), None),
+            "clicks": next((t[k] for k in ("unique_clicks", "clicked", "clicks") if t.get(k) is not None), None)}
+
+
 def _emails_differ(keys):
     """Templates whose html on Evoflows isn't what Approve would push now (tracking query strings ignored)."""
     import hashlib
@@ -257,7 +274,7 @@ def build():
                     sent = t.get("sent") or 0
                     rev = t.get("revenue") or 0
                     totals[tf] = {"recipients": sent, "revenue": rev, "conversions": t.get("converted_after_email") or 0,
-                                  "revenue_per_recipient": rev / sent if sent else None, "open_rate": None, "click_rate": None,
+                                  "revenue_per_recipient": rev / sent if sent else None, **_engagement(t, sent),
                                   "conversion_rate": t.get("conversion_rate") if sent else None,
                                   "unsubscribe_rate": t.get("unsubscribe_rate") if sent else None,
                                   "bounce_rate": t.get("bounce_rate") if sent else None,

@@ -996,6 +996,14 @@ def review_rebuild(name: str, who=Depends(review_auth)):
     return rollout.from_build(name, f"{who}, for Layton")
 
 
+@app.get("/review/evoflows/metrics/{flow}")
+def review_evo_metrics(flow: str, period: str = "30d", who=Depends(review_auth)):
+    """Evoflows' raw metrics for one flow (read-only), to check field names against what the dashboard reads."""
+    if flow not in evoflows.manifest()["flows"] or period not in ("30d", "90d", "365d"):
+        raise HTTPException(404)
+    return evoflows._get(f"/metrics?flow={flow}&period={period}&by=step", fresh=True)
+
+
 @app.post("/review/request-fix")
 async def review_request_fix(request: Request, who=Depends(review_auth)):
     b = await request.json()

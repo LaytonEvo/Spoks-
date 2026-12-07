@@ -584,6 +584,12 @@ document.addEventListener("change", (e) => {
 // ---------- Evoflows: the engine replacing Klaviyo flows (read metrics/runs; push built drafts, never enable) ----------
 let evoState = { period: "30d", runsFor: null };
 const evoRate = (v) => (v == null ? "–" : pct(v));
+// opens / clicks from Evoflows (tracking added Dec 2026): its rate fields, else counts over sends
+function evoEng(t) {
+  const r = (rate, counts) => { if (t[rate] != null) return t[rate] > 1 ? t[rate] / 100 : t[rate]; const k = counts.find((c) => t[c] != null); return k && t.sent ? t[k] / t.sent : null; };
+  const o = r("open_rate", ["unique_opens", "opened", "opens", "unique_opened"]), c = r("click_rate", ["unique_clicks", "clicked", "clicks", "unique_clicked"]);
+  return o == null && c == null ? `<span class="muted" title="Not reported by Evoflows for this flow yet">n/a</span>` : `${evoRate(o)} / ${evoRate(c)}`;
+}
 async function renderEvoflows(fresh = false) {
   $("#main").innerHTML = `<p class="muted">Loading Evoflows…</p>`;
   let d;
@@ -597,10 +603,10 @@ async function renderEvoflows(fresh = false) {
       <td>${n(t.enrolled)}</td><td>${n(t.active)}</td><td>${n(t.sent)}</td><td>${n(t.finished)}</td>
       <td>${n(t.converted_after_email)}</td><td>${gbp(t.revenue)}</td><td>${n(t.refused_no_consent)}</td><td>${n(t.unsubscribed)}</td>
       <td>${evoRate(t.conversion_rate)}</td><td>${evoRate(t.unsubscribe_rate)}</td><td>${evoRate(t.bounce_rate)}</td>
-      <td class="muted" title="Evoflows v1 doesn't track opens or clicks yet">n/a</td></tr>${m && m.error ? `<tr><td colspan="14" class="flag high">${esc(m.error)}</td></tr>` : ""}`;
+      <td>${evoEng(t)}</td></tr>${m && m.error ? `<tr><td colspan="14" class="flag high">${esc(m.error)}</td></tr>` : ""}`;
   }).join("");
   $("#main").innerHTML = `<p class="eyebrow">Evoflows</p><h1>Engine and events</h1>
-    <p class="muted">Every flow on the engine, including Luke's staff tests, straight from Evoflows. Opens and clicks aren't tracked in v1, so they show as n/a, not zero. New flows are approved and pushed from <a href="#drafts">New flows to approve</a>; nothing here can switch a flow on.</p>
+    <p class="muted">Every flow on the engine, including Luke's staff tests, straight from Evoflows. Opens and clicks count from when tracking was switched on (Dec 2026); n/a means Evoflows hasn't reported them for that flow. New flows are approved and pushed from <a href="#drafts">New flows to approve</a>; nothing here can switch a flow on.</p>
     <div class="summary-actions">${["30d", "90d", "365d"].map((p) => `<button type="button" class="btn ${evoState.period === p ? "" : "secondary"}" data-evo-period="${p}">${p}</button>`).join(" ")}
       <button type="button" class="btn secondary" id="evo-refresh">Refresh</button></div>
     <table class="mini"><thead><tr><th>Flow</th><th></th><th>Enrolled</th><th>Active</th><th>Sent</th><th>Finished</th><th>Converted after email</th><th>Revenue</th><th>Refused (no consent)</th><th>Unsubscribed</th><th>Conversion</th><th>Unsub rate</th><th>Bounce rate</th><th>Opens / clicks</th></tr></thead>
