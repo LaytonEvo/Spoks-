@@ -198,7 +198,7 @@ function renderOverview() {
     const na = `<td class="muted" title="Not reported by Evoflows for this flow yet">n/a</td>`;
     return `<tr data-id="${esc(f.id)}"><td>${platformTag(f)} <span class="fname">${esc(f.name)}</span> ${pill(f.status)}${f.replaced_by ? `<div class="muted small">Being replaced by ${esc(f.replaced_by.name)}</div>` : ""}</td>
       <td class="verdict-cell"><span class="verdict ${r.verdict.tone}" title="${esc(r.verdict.why)}">${esc(r.verdict.label)}</span></td>
-      ${cell("recipients", n(t.recipients))}${isEvo(f) && t.open_rate == null ? na : cell("open_rate", pct(t.open_rate))}${isEvo(f) && t.click_rate == null ? na : cell("click_rate", pct(t.click_rate))}${cell("conversions", n(t.conversions))}
+      ${cell("recipients", n(t.recipients))}${isEvo(f) && t.open_rate == null ? na : cell("open_rate", pct(t.open_rate) + (isEvo(f) && t.tracked_sends != null && t.tracked_sends < MIN_SENDS ? `<div class="muted small">${n(t.tracked_sends)} tracked</div>` : ""))}${isEvo(f) && t.click_rate == null ? na : cell("click_rate", pct(t.click_rate))}${cell("conversions", n(t.conversions))}
       ${cell("revenue", gbp(t.revenue))}${cell("rps", t.recipients ? gbp(t.revenue_per_recipient, 2) : "–")}${trendCell(f)}${cell("unsubscribe_rate", pct(t.unsubscribe_rate))}<td>${dots(counts(f))}</td></tr>`;
   }).join("");
   const head = COLS.map((c) => {

@@ -203,20 +203,16 @@ def _manifest():
 
 
 def _engagement(t, sent):
-    """Opens and clicks, now Evoflows tracks them (Luke, Dec 2026): its own rates when given, else counts over sends.
-    Absent fields stay None ("n/a"), never 0."""
-    def rate(rk, counts):
+    """Opens and clicks (Evoflows tracks them from Dec 2026). Only sends made since tracking started count, so a rate is
+    Evoflows' own open_rate/click_rate, or opened over open_tracked_sent; never opened over all sends. Absent = None (n/a)."""
+    def rate(rk, num, den):
         if t.get(rk) is not None:
-            v = t[rk]
-            return v / 100 if isinstance(v, (int, float)) and v > 1 else v
-        for ck in counts:
-            if t.get(ck) is not None and sent:
-                return t[ck] / sent
+            return t[rk]
+        if t.get(num) is not None and t.get(den):
+            return t[num] / t[den]
         return None
-    return {"open_rate": rate("open_rate", ("unique_opens", "opened", "opens", "unique_opened")),
-            "click_rate": rate("click_rate", ("unique_clicks", "clicked", "clicks", "unique_clicked")),
-            "opens": next((t[k] for k in ("unique_opens", "opened", "opens") if t.get(k) is not None), None),
-            "clicks": next((t[k] for k in ("unique_clicks", "clicked", "clicks") if t.get(k) is not None), None)}
+    return {"open_rate": rate("open_rate", "opened", "open_tracked_sent"), "click_rate": rate("click_rate", "clicked", "click_tracked_sent"),
+            "opens": t.get("opened"), "clicks": t.get("clicked"), "tracked_sends": t.get("open_tracked_sent")}
 
 
 def _emails_differ(keys):

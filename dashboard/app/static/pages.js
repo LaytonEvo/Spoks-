@@ -584,11 +584,10 @@ document.addEventListener("change", (e) => {
 // ---------- Evoflows: the engine replacing Klaviyo flows (read metrics/runs; push built drafts, never enable) ----------
 let evoState = { period: "30d", runsFor: null };
 const evoRate = (v) => (v == null ? "–" : pct(v));
-// opens / clicks from Evoflows (tracking added Dec 2026): its rate fields, else counts over sends
+// opens / clicks from Evoflows (tracking from Dec 2026): only sends since tracking started count
 function evoEng(t) {
-  const r = (rate, counts) => { if (t[rate] != null) return t[rate] > 1 ? t[rate] / 100 : t[rate]; const k = counts.find((c) => t[c] != null); return k && t.sent ? t[k] / t.sent : null; };
-  const o = r("open_rate", ["unique_opens", "opened", "opens", "unique_opened"]), c = r("click_rate", ["unique_clicks", "clicked", "clicks", "unique_clicked"]);
-  return o == null && c == null ? `<span class="muted" title="Not reported by Evoflows for this flow yet">n/a</span>` : `${evoRate(o)} / ${evoRate(c)}`;
+  if (t.open_rate == null && t.click_rate == null) return `<span class="muted" title="Not reported by Evoflows for this flow yet">n/a</span>`;
+  return `<span title="From ${n(t.open_tracked_sent || 0)} tracked sends (sends since tracking started)">${evoRate(t.open_rate)} / ${evoRate(t.click_rate)}</span>${t.open_tracked_sent != null && t.open_tracked_sent < 50 ? `<br><span class="muted small">${n(t.open_tracked_sent)} tracked</span>` : ""}`;
 }
 async function renderEvoflows(fresh = false) {
   $("#main").innerHTML = `<p class="muted">Loading Evoflows…</p>`;
