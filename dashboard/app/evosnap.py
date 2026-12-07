@@ -284,7 +284,11 @@ def build():
                     rows = [(r, d) for r, d in rows if d]
                     weekly = {"weeks": [d for _, d in rows], "recipients": [r.get("sent") or 0 for r, _ in rows],
                               "conversion_value": [r.get("revenue") or 0 for r, _ in rows],
-                              "conversions": [r.get("converted_after_email") or 0 for r, _ in rows]}
+                              "conversions": [r.get("converted_after_email") or 0 for r, _ in rows],
+                              # opens/clicks (tracked sends only; absent before tracking): named as Compare reads them
+                              "opens_unique": [r.get("opened") or 0 for r, _ in rows], "clicks_unique": [r.get("clicked") or 0 for r, _ in rows],
+                              "open_tracked": [r.get("open_tracked_sent") or 0 for r, _ in rows],
+                              "click_tracked": [r.get("click_tracked_sent") or 0 for r, _ in rows]}
                 except evoflows.EvoflowsError as e:
                     log.warning("Evoflows weekly %s: %s", key, str(e)[:200])
             trig = defn.get("trigger") or {}

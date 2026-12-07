@@ -95,6 +95,14 @@ def build(snap=None):
         summary["totals"] = {"revenue": tot_rev, "revenue_avg4": tot_prev, "sends": tot_sends, "sends_avg4": tot_prev_sends}
         summary["flows"].sort(key=lambda x: abs(x["revenue"] - x["revenue_avg4"]), reverse=True)
 
+    # opens and clicks on Evoflows (tracked from Dec 2026), last 30 days, live flows with tracked sends
+    summary["engagement"] = []
+    for f in live:
+        t = (f.get("totals") or {}).get("last_30_days") or {}
+        if f.get("platform") == "evoflows" and t.get("tracked_sends"):
+            summary["engagement"].append({"id": f["id"], "name": f["name"], "open_rate": t.get("open_rate"), "click_rate": t.get("click_rate"),
+                                          "tracked": t["tracked_sends"]})
+
     state = _load_state()
     seen = set(state.get("flags") or [])
     highs = list(_highs(snap))
@@ -154,6 +162,11 @@ def to_slack(s, base_url=""):
             lines += [f"• {link(x['id'], x['name'])}: {_gbp(x['revenue'])} ({_change(x['revenue'], x['revenue_avg4'])} vs 4-week average)" for x in movers]
     else:
         lines.append("Weekly figures aren't available yet.")
+    if s.get("engagement"):
+        lines.append("\n*Opens and clicks (Evoflows, last 30 days)*")
+        lines += [f"• {link(x['id'], x['name'])}: opens {x['open_rate'] * 100:.0f}%, clicks {(x['click_rate'] or 0) * 100:.1f}% "
+                  f"from {x['tracked']:,.0f} tracked sends" + (" (too few to judge)" if x["tracked"] < 50 else "")
+                  for x in s["engagement"] if x.get("open_rate") is not None]
     if s["stopped"]:
         lines.append("\n*Stopped sending*")
         lines += [f"• {link(x['id'], x['name'])} (averaged {x['sends_avg4']:.0f} sends a week before)" for x in s["stopped"]]

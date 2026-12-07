@@ -162,8 +162,12 @@ function stats(msgs, a, b, weekly) {
   const sends = S(all, "recipients"), del = S(all, "delivered"), rev = S(all, "conversion_value");
   return {
     sends, orders: S(all, "conversions"), revenue: rev, rps: sends ? rev / sends : null,
-    open_rate: S(em, "delivered") ? S(em, "opens_unique") / S(em, "delivered") : null,
-    click_rate: del ? S(all, "clicks_unique") / del : null, unsub_rate: del ? S(all, "unsubscribe_uniques") / del : null,
+    // Evoflows: only tracked sends count (tracking from Dec 2026); Klaviyo: delivered
+    open_rate: weekly ? (S(all, "open_tracked") ? S(all, "opens_unique") / S(all, "open_tracked") : null)
+      : S(em, "delivered") ? S(em, "opens_unique") / S(em, "delivered") : null,
+    click_rate: weekly ? (S(all, "click_tracked") ? S(all, "clicks_unique") / S(all, "click_tracked") : null)
+      : del ? S(all, "clicks_unique") / del : null,
+    unsub_rate: del ? S(all, "unsubscribe_uniques") / del : null,
   };
 }
 
@@ -215,7 +219,7 @@ async function renderCompare() {
       <div class="panel" style="margin-top:14px">${lines({ name: "A", color: SERIES.now, values: pick(aw, aRange) }, { name: "B", color: SERIES.before, values: pick(bw, bRange) }, lab, { title: "Revenue per week" })}</div>`;
   }
   $("#main").innerHTML = `<p class="eyebrow">Compare</p><h1>Before and after</h1>
-    <p class="muted" style="max-width:80ch">Pick a new flow on Evoflows (A) and the Klaviyo flow it replaces (B). Evoflows doesn't track opens or clicks yet, so those rows stay blank for it, and its revenue counts orders after one of its emails. Once A has started sending, A's weeks since launch are set against the same number of weeks of B just before launch, so both cover similar conditions.</p>
+    <p class="muted" style="max-width:80ch">Pick a new flow on Evoflows (A) and the Klaviyo flow it replaces (B). Evoflows' opens and clicks only count from when tracking started (Dec 2026), so they stay blank for weeks before that, and its revenue counts orders after one of its emails. Opens are approximate on both: some mail apps open emails automatically. Once A has started sending, A's weeks since launch are set against the same number of weeks of B just before launch, so both cover similar conditions.</p>
     ${presets.length ? `<div class="presets">${presets.map((p) => p.a && p.b ? `<button type="button" class="btn-soft" data-preset="${esc(p.a)}|${esc(p.b)}">${esc(p.label)}</button>` : `<span class="muted">${esc(p.label)}: can't find “${esc(p.missing)}”</span>`).join("")}</div>` : ""}
     <div class="pickers"><label>A (new) ${sel("cmp-a", state.cmp.a)}</label><label>B (old / before) ${sel("cmp-b", state.cmp.b)}</label></div>${body}`;
 }
@@ -322,6 +326,9 @@ async function renderSummary() {
       <div class="panel"><h3>Top actions</h3>${s.actions.length ? `<ol>${s.actions.map((a) => `<li>${link(a.flow_id, a.flow)}${a.message ? ` · ${esc(a.message)}` : ""}: ${esc(a.text)}</li>`).join("")}</ol>` : `<p class="muted">Nothing urgent.</p>`}</div>
       <div class="panel"><h3>Biggest moves</h3>${s.has_weeks && s.flows.length ? `<table class="mini"><thead><tr><th>Flow</th><th>Last week</th><th>4-week avg</th><th></th></tr></thead><tbody>
         ${s.flows.slice(0, 8).map((x) => `<tr><td>${link(x.id, x.name)}</td><td>${gbp(x.revenue)}</td><td>${gbp(x.revenue_avg4)}</td><td>${vsAvg(x.revenue, x.revenue_avg4)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">–</p>`}</div>
+      <div class="panel"><h3>Opens and clicks <span class="muted small">(Evoflows, last 30 days)</span></h3>${(s.engagement || []).length ? `<table class="mini"><thead><tr><th>Flow</th><th>Open rate</th><th>Click rate</th><th>Tracked sends</th></tr></thead><tbody>
+        ${s.engagement.map((x) => `<tr><td>${link(x.id, x.name)}</td><td>${pct(x.open_rate)}</td><td>${pct(x.click_rate)}</td><td>${n(x.tracked)}${x.tracked < 50 ? ' <span class="muted small">(too few to judge)</span>' : ""}</td></tr>`).join("")}</tbody></table>
+        <p class="muted small">Counted from when tracking started (Dec 2026). Opens are approximate: some mail apps open emails automatically.</p>` : `<p class="muted">No tracked sends yet.</p>`}</div>
       <div class="panel"><h3>Stopped sending</h3>${s.stopped.length ? `<ul>${s.stopped.map((x) => `<li>${link(x.id, x.name)}: averaged ${n(x.sends_avg4)} sends a week, none last week</li>`).join("")}</ul>` : `<p class="muted">No live flow stopped last week.</p>`}</div>
       <div class="panel"><h3>Newly flagged</h3>${s.first_run ? `<p class="muted">Tracked from the first summary posted, so everything counts as known until then.</p>` : s.new_flags.length ? `<ul>${s.new_flags.map((x) => `<li>${link(x.flow_id, x.flow)}${x.message ? ` · ${esc(x.message)}` : ""}: ${esc(x.text)}</li>`).join("")}</ul>` : `<p class="muted">Nothing new since the last summary.</p>`}</div>
     </div>`;

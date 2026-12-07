@@ -237,7 +237,7 @@ function metricRow(m) {
   const s = mstats(m);
   if (!s) return `<div class="metrics"><div class="metric"><div class="l">Performance</div><div class="v">No sends in this period</div></div></div>`;
   const cells = [["Sends", n(s.recipients)]];
-  if (m.platform === "evoflows") cells.push(["Orders after", n(s.conversions)], ["Revenue", gbp(s.conversion_value)], ["Per send", gbp(s.revenue_per_recipient, 2)],
+  if (m.platform === "evoflows") cells.push(...(s.opens != null ? [["Opens", n(s.opens)], ["Clicks", n(s.clicks)]] : []), ["Orders after", n(s.conversions)], ["Revenue", gbp(s.conversion_value)], ["Per send", gbp(s.revenue_per_recipient, 2)],
     ["Unsub rate", pct(s.unsubscribe_rate), (s.unsubscribe_rate || 0) > 0.005], ["Bounce rate", pct(s.bounce_rate), (s.bounce_rate || 0) > 0.02]);
   else {
     if (m.kind === "email") cells.push(["Open rate", pct(s.open_rate)]);
@@ -328,7 +328,10 @@ function renderFlow() {
   const ev = (state.status && state.status.evoflows) || {};
   const kpi = (l, v, sub = "") => `<div class="kpi"><div class="label">${l}</div><div class="value">${v}</div>${sub ? `<div class="kpi-sub">${sub}</div>` : ""}</div>`;
   const kpis = evo
-    ? kpi("People entered", n(t.enrolled), t.active ? `${n(t.active)} in it now` : "") + kpi("Sends", n(t.recipients)) + kpi("Orders after an email", n(t.conversions))
+    ? kpi("People entered", n(t.enrolled), t.active ? `${n(t.active)} in it now` : "") + kpi("Sends", n(t.recipients))
+      + (t.open_rate != null ? kpi("Open rate", pct(t.open_rate), `${n(t.tracked_sends)} tracked sends${t.tracked_sends < MIN_SENDS ? ", too few to judge" : ""}`)
+        + kpi("Click rate", pct(t.click_rate), `${n(t.clicks)} click${t.clicks === 1 ? "" : "s"}`) : "")
+      + kpi("Orders after an email", n(t.conversions))
       + kpi("Revenue", gbp(t.revenue)) + kpi("Revenue per send", t.recipients ? gbp(t.revenue_per_recipient, 2) : "–") + kpi("Unsubscribe rate", pct(t.unsubscribe_rate), t.recipients ? `bounces ${pct(t.bounce_rate)}` : "")
     : kpi("Sends", n(t.recipients)) + kpi("Open rate (email)", pct(t.open_rate)) + kpi("Click rate", pct(t.click_rate)) + kpi("Orders", n(t.conversions))
       + kpi("Revenue", gbp(t.revenue)) + kpi("Revenue per send", t.recipients ? gbp(t.revenue_per_recipient, 2) : "–");

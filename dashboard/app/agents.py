@@ -42,7 +42,7 @@ DEFAULT_CONTEXT = """Evolution Golf is moving its email flows from Klaviyo to Ev
 - F3 passed Luke's staff test on 13 Oct; go-live date not set. Before go-live: Luke confirms Klaviyo unsubscribes/bounces are
   blocked in Evoflows (requirements item 1); Layton approves F3 in the dashboard, decides the 16-hour gap and accepts the
   dropped day-2 SMS; Klaviyo's "NEW: Abandoned Checkout (category-routed)" is switched off at the same moment.
-- Evoflows reports sends, orders and revenue, not opens or clicks yet (Luke's next phase).
+- Evoflows reports sends, orders and revenue, and opens and clicks since Dec 2026 (only sends made after tracking started count: judge rates only past 50 tracked sends; per-email rates aren't available yet).
 - F6 Back in stock, F12 Winback, F13 Sunset wait on Evoflows features (requirements items 10, 11, 13, 14, 15).
 - Only Luke switches flows on. Layton approves and publishes changes in the dashboard."""
 
@@ -945,7 +945,8 @@ def _flow_numbers():
         w = f.get("weekly") or {}
         out.append({"flow": f["name"], "key": f["id"], "status": f.get("status"), "enabled_at": f.get("enabled_at"),
                     "differs_from_build": f.get("differs"),
-                    "last_30_days": {k: (t.get("last_30_days") or {}).get(k) for k in ("recipients", "conversions", "revenue", "unsubscribe_rate", "bounce_rate", "complained", "errors", "refused_no_consent")},
+                    "last_30_days": {k: (t.get("last_30_days") or {}).get(k) for k in ("recipients", "conversions", "revenue", "unsubscribe_rate", "bounce_rate", "complained", "errors", "refused_no_consent",
+                                                                                               "open_rate", "click_rate", "opens", "clicks", "tracked_sends")},
                     "last_90_days": {k: (t.get("last_90_days") or {}).get(k) for k in ("recipients", "conversions", "revenue")},
                     "weekly_last_8": {"weeks": (w.get("weeks") or [])[-8:], "sends": (w.get("recipients") or [])[-8:],
                                       "revenue": [round(x, 2) for x in (w.get("conversion_value") or [])[-8:]]}})
