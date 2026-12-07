@@ -997,11 +997,11 @@ def review_rebuild(name: str, who=Depends(review_auth)):
 
 
 @app.get("/review/evoflows/metrics/{flow}")
-def review_evo_metrics(flow: str, period: str = "30d", who=Depends(review_auth)):
+def review_evo_metrics(flow: str, period: str = "30d", by: str = "step", who=Depends(review_auth)):
     """Evoflows' raw metrics for one flow (read-only), to check field names against what the dashboard reads."""
-    if flow not in evoflows.manifest()["flows"] or period not in ("30d", "90d", "365d"):
+    if flow not in evoflows.manifest()["flows"] or period not in ("30d", "90d", "365d") or by not in ("step", "week"):
         raise HTTPException(404)
-    return evoflows._get(f"/metrics?flow={flow}&period={period}&by=step", fresh=True)
+    return evoflows._get(f"/metrics?flow={flow}&period={period}&by={by}", fresh=True)
 
 
 @app.post("/review/request-fix")
