@@ -99,7 +99,7 @@ def apply(name, who):
                                     "from_name": v["from_name"], "html_t": ht, "overrides": overrides, "html": html, "by": who,
                                     "at": builder._now(), "note": ROLLOUTS[name][:300]})
             builder._save(key, rec)
-        c = builder.checks(html, v["subject"])
+        c = builder.checks(html, v["subject"], key)
         kept = f" Built on v{row['based_on']} ({row['based_status']}), so its changes are included." if row["based_on"] else ""
         agents._record(key, [{"id": f"rollout:{name}:{key}", "detail": ROLLOUTS[name]}], "drafted", who,
                        (f"Draft v{n} saved.{kept} " + " ".join(c["warnings"] + c["errors"]))[:500], n,
@@ -143,7 +143,7 @@ def correct(key, pairs, note, who):
                                 "from_name": v["from_name"], "html_t": ht, "overrides": overrides, "html": html, "by": who,
                                 "at": builder._now(), "note": f"Reviewer correction: {note}"[:300]})
         builder._save(key, rec)
-    c = builder.checks(html, subject)
+    c = builder.checks(html, subject, key)
     agents._record(key, [{"id": f"correction:{key}:{n}", "detail": f"Reviewer correction: {note}"}], "drafted", who,
                    (f"Draft v{n} saved, built on v{v.get('n', 0)}. " + " ".join(c["errors"] + c["warnings"]))[:500], n, done)
     return {"key": key, "n": n, "based_on": v.get("n", 0), "edits": done, "errors": c["errors"], "warnings": c["warnings"]}
@@ -176,7 +176,7 @@ def from_build(name, who):
                                     "from_name": b["from_name"], "html_t": b["html_t"], "overrides": overrides, "html": html, "by": who,
                                     "at": builder._now(), "note": note[:300]})
             builder._save(key, rec)
-        c = builder.checks(html, b["subject"])
+        c = builder.checks(html, b["subject"], key)
         agents._record(key, [{"id": f"rebuild:{name}:{key}", "detail": note}], "drafted", who,
                        (f"Draft v{n} saved from the rebuilt email. " + " ".join(c["errors"] + c["warnings"]))[:500], n, [{"before": "", "text": note}])
         out.append({"key": key, "n": n, "errors": c["errors"], "warnings": c["warnings"]})

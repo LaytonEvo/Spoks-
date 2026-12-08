@@ -648,3 +648,30 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   - f3_e2hi v8: the same headline, subject "Any questions before you buy?", lede "We're happy to help you choose."
   - Both drafts still need Layton to approve and publish them.
 - build_f3.py was updated to match, so a rebuild doesn't bring the old wording back.
+
+## 8 Dec 2026: F8 Order confirmation built for Evoflows (not pushed, off)
+
+- `klaviyo/design/build_f8.py` writes one transactional email. It uses Evoflows' Go tags directly; `ORDER_FIELDS` lists what it reads.
+- It covers everything Klaviyo's "Order Confirmation - Standard" (T2FKw4, live) had: order number, items with variant and
+  customisations, subtotal, delivery, total, both addresses and a View your order button.
+- It adds:
+  - discount and "Includes VAT of £x";
+  - payment;
+  - what happens next (same-day dispatch before 1pm, tracking emailed on dispatch; Click & Collect: email when ready);
+  - custom-built clubs, 7–14 working days (shown only when the order has custom clubs; new flag `has_custom_clubs`);
+  - returns: 30 days from delivery, with the custom and personalised exception.
+  All of these come from the store's own Shipping and Refund policies, read on 8 Dec.
+- One "Join free" line, for non-members only. It has no unsubscribe link, no UTMs and no other marketing (pack §3.8).
+- Flow `f8_order_confirmation`: `order_placed` with `order.source` = web, every order, sent straight away,
+  `"consent": "transactional"` (not in FLOW_API v1 yet).
+- Dashboard: `builder.TRANSACTIONAL` (f8_ only) skips the unsubscribe requirement and blocks any unsubscribe link instead.
+  The agents' checks do the same. The preview renderer gained `eq` and sample order data.
+- Go-verified across three orders: delivery with free shipping and a member; Click & Collect with custom clubs, a discount
+  and customisations; a bare order with no address.
+- Questions for Luke:
+  1. A transactional send: no consent check, no injected unsubscribe, no quiet hours.
+  2. The order fields in `ORDER_FIELDS`: addresses, money as strings, VAT, payment, status URL, pickup.
+  3. Push the new flag `has_custom_clubs`.
+- Questions for Layton: is Shopify's own order confirmation on? If so, keep one. Switch Klaviyo's T2FKw4 off in the
+  same hour F8 goes on. Not built: the pack's Christmas cut-off block (no confirmed dates). Note: the privacy policy still
+  shows the old Kingsbury House address.

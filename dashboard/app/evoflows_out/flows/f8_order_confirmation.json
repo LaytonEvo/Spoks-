@@ -1,0 +1,25 @@
+{
+ "key": "f8_order_confirmation",
+ "name": "F8 Order confirmation",
+ "version": 1,
+ "description": "Every web order, straight away: items, totals, VAT, addresses, what happens next, returns. Transactional.",
+ "trigger": {
+  "type": "order_placed",
+  "when": {
+   "field": "order.source",
+   "eq": "web"
+  }
+ },
+ "entry": {
+  "one_active_per_contact": false
+ },
+ "consent": "transactional",
+ "steps": [
+  {
+   "id": "e1",
+   "type": "email",
+   "template": "f8_e1",
+   "max_per_contact_hours": 0
+  }
+ ]
+}

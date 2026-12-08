@@ -1,0 +1,67 @@
+{
+ "id": "f8-order-confirmation",
+ "title": "F8 Order confirmation",
+ "evoflows_only": true,
+ "summary": "Every web order gets this straight away: the order number, what they bought (with customisations), subtotal, delivery, total and VAT, a View your order button, addresses and payment, then what happens next and returns, taken from the shop's own shipping and returns policies. Transactional, so it goes whatever their marketing consent; the only marketing is one Join free line for non-members.",
+ "replaces": "Replaces Klaviyo's live “Order Confirmation - Standard”. Switch that off in the same hour this goes on, so nobody gets two.",
+ "outline": [
+  "Starts: an order placed on the website. Every order, no waits, no filters.",
+  "One email: Order #… confirmed"
+ ],
+ "after": [
+  "Luke: the order fields this email reads, and a transactional send (no consent check, no unsubscribe link, no quiet hours).",
+  "Check whether Shopify's own order confirmation is on. If it is, customers already get two; decide which to keep.",
+  "Place a test order and check one confirmation arrives with the right items, totals and address."
+ ],
+ "templates": [
+  {
+   "key": "e1",
+   "file": "f8-order-confirmation/e1.html",
+   "template_name": "EG · F8 · Order confirmation",
+   "name": "Order confirmation",
+   "subject": "Order {{ .Tx.Data.order.name }} confirmed",
+   "preview": "Thanks for your order. Here's what you bought and what happens next.",
+   "when": "Every web order · straight away",
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f8-order-confirmation/e1.preview.html"
+  }
+ ],
+ "flow": {
+  "name": "EG · F8 Order confirmation",
+  "definition": {
+   "triggers": [
+    {
+     "type": "metric",
+     "id": "PLACED_ORDER",
+     "trigger_filter": null
+    }
+   ],
+   "profile_filter": null,
+   "entry_action_id": "e1",
+   "actions": [
+    {
+     "temporary_id": "e1",
+     "type": "send-email",
+     "links": {
+      "next": null
+     },
+     "data": {
+      "status": "draft",
+      "message": {
+       "from_email": "info@evolutiongolf.co.uk",
+       "from_label": "⛳ Evolution Golf",
+       "reply_to_email": "info@evolutiongolf.co.uk",
+       "subject_line": "Order {{ .Tx.Data.order.name }} confirmed",
+       "preview_text": "Thanks for your order. Here's what you bought and what happens next.",
+       "template_ref": "e1",
+       "smart_sending_enabled": false,
+       "transactional": false,
+       "add_tracking_params": true,
+       "name": "F8 Order confirmation"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -17,6 +17,7 @@ import build_f1 as f1  # noqa: E402
 import build_f2 as f2  # noqa: E402
 import build_f3 as f3  # noqa: E402
 import build_f4 as f4  # noqa: E402
+import build_f8 as f8  # noqa: E402
 import build_f9 as f9  # noqa: E402
 import build_f12 as f12  # noqa: E402
 import build_f13 as f13  # noqa: E402
@@ -299,6 +300,29 @@ def f4_pack():
     }
 
 
+def f8_pack():
+    """F8 Order confirmation (8 Dec 2026), Evoflows only. Transactional: every web order, no consent filter, no unsubscribe link."""
+    pid, m = "f8-order-confirmation", meta(f8.EMAILS)
+    return pid, {
+        "id": pid, "title": "F8 Order confirmation", "evoflows_only": True,
+        "summary": "Every web order gets this straight away: the order number, what they bought (with customisations), subtotal, "
+                   "delivery, total and VAT, a View your order button, addresses and payment, then what happens next and returns, "
+                   "taken from the shop's own shipping and returns policies. Transactional, so it goes whatever their marketing consent; "
+                   "the only marketing is one Join free line for non-members.",
+        "replaces": "Replaces Klaviyo's live “Order Confirmation - Standard”. Switch that off in the same hour this goes on, so nobody gets two.",
+        "outline": ["Starts: an order placed on the website. Every order, no waits, no filters.",
+                    "One email: Order #… confirmed"],
+        "after": ["Luke: the order fields this email reads, and a transactional send (no consent check, no unsubscribe link, no quiet hours).",
+                  "Check whether Shopify's own order confirmation is on. If it is, customers already get two; decide which to keep.",
+                  "Place a test order and check one confirmation arrives with the right items, totals and address."],
+        "templates": templates(pid, f8.EMAILS, "EG · F8", ROOT / "design" / "f8"),
+        "flow": {"name": "EG · F8 Order confirmation", "definition": {
+            "triggers": [{"type": "metric", "id": "PLACED_ORDER", "trigger_filter": None}],
+            "profile_filter": None, "entry_action_id": "e1",
+            "actions": [email("e1", "e1", "F8 Order confirmation", m["e1"]["subject"], m["e1"]["preview"], None, smart=False)]}},
+    }
+
+
 def f9_pack():
     pid, m = "f9-after-delivery-v3", meta(f9.EMAILS)
     E = lambda tid, key, nxt, sender=BRAND: email(tid, key, f"F9 {m[key]['name']}", m[key]["subject"], m[key]["preview"], nxt, sender)
@@ -505,7 +529,7 @@ if __name__ == "__main__":
     for _, pk in packs[1:3]:
         add_photos(pk, f2.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
     add_photos(packs[4][1], f9.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
-    packs.append(f4_pack())
+    packs += [f4_pack(), f8_pack()]
     for pid, pk in packs:
         check(pk)
         (OUT / f"{pid}.json").write_text(json.dumps(pk, indent=1, ensure_ascii=False))

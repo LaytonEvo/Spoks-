@@ -44,6 +44,25 @@
     "f4_e2m"
    ]
   },
+  "f8_order_confirmation": {
+   "programme": "F8",
+   "pack": "f8-order-confirmation",
+   "replaces": [
+    "Order Confirmation - Standard"
+   ],
+   "deviations": [
+    "Built for Evoflows only (Klaviyo ends Dec 2026).",
+    "Needs a transactional send on Evoflows (no consent check, no unsubscribe link).",
+    "Needs order fields Evoflows doesn't send yet (addresses, totals, VAT, status link).",
+    "Pack's Christmas cut-off block not built (no confirmed dates)."
+   ],
+   "name": "F8 Order confirmation",
+   "summary": "Every web order, straight away: items, totals, VAT, addresses, what happens next, returns. Transactional.",
+   "pack_title": "F8 Order confirmation",
+   "templates": [
+    "f8_e1"
+   ]
+  },
   "f9_after_delivery": {
    "programme": "F9",
    "pack": "f9-after-delivery-v3",
@@ -206,6 +225,12 @@
    "name": "F4 E2 Under £300 · 5% off, free",
    "subject": "5% off your basket with free membership",
    "preview_text": "Free membership takes 5% off everything, this basket included.",
+   "from_name": "⛳ Evolution Golf"
+  },
+  "f8_e1": {
+   "name": "F8 Order confirmation",
+   "subject": "Order {{ .Tx.Data.order.name }} confirmed",
+   "preview_text": "Thanks for your order. Here's what you bought and what happens next.",
    "from_name": "⛳ Evolution Golf"
   },
   "f9_e1h": {

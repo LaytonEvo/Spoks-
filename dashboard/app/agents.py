@@ -112,9 +112,12 @@ def _email_checks(key, out, urls, imgs):
         F("high", "content", "subject", "The subject line is empty.", "Add a subject line in the editor.")
     if not preview.strip():
         F("medium", "content", "preview", "No preview text: inboxes show the first words of the email instead.", "Add preview text.")
-    if ".Tx.Data.unsubscribe_url" not in html:
+    tx = builder.transactional(key)  # order confirmation: no unsubscribe or preferences link by design
+    if tx and "unsubscribe" in html.lower():
+        F("high", "compliance", "transactional", "A transactional email carries an unsubscribe link.", "Remove it: it goes to every customer.")
+    if not tx and ".Tx.Data.unsubscribe_url" not in html:
         F("high", "compliance", "unsubscribe", "No unsubscribe link (PECR).", "Put the brand footer back (it carries the link).")
-    if ".Tx.Data.preferences_url" not in html:
+    if not tx and ".Tx.Data.preferences_url" not in html:
         F("medium", "compliance", "preferences", "No manage-preferences link.", "Use the brand footer.")
     if ADDRESS not in html:
         F("medium", "compliance", "address", "The company address isn't in the footer.", "Use the brand footer.")
@@ -163,7 +166,7 @@ def _email_checks(key, out, urls, imgs):
                 F("high", "rendering", "leftover", f"Template code shows to customers ({aud}{'' if named else ', no first name'}).", "Open it in the editor.")
             if not named and re.search(r"\b(Hi|Hello|Dear|Thanks)\s*,", _text(r)):
                 F("medium", "rendering", "greeting", "Without a first name the greeting reads “Hi ,”.", "Wrap the name in its condition.")
-            if "Unsubscribe" not in _text(r):
+            if not tx and "Unsubscribe" not in _text(r):
                 F("high", "compliance", "unsubscribe_visible", f"No visible “Unsubscribe” for {aud} customers.", "Check the footer's conditions.")
             for u in HREF.findall(r):
                 u = htmllib.unescape(LINK_QS.sub("", u))

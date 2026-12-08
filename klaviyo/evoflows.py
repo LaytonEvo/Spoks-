@@ -79,7 +79,8 @@ SHOES_H = ["mens-golf-shoes", "mens-spiked-golf-shoes", "mens-spikeless-golf-sho
 # Electric only (Layton, 18 Nov 2026: battery advice mustn't go to push-trolley buyers). Checked against Shopify 18 Nov.
 ELECTRIC_H = ["electric-trolleys", "gps-electric-trolleys", "remote-electric-trolleys", "motocaddy-electric-trolleys",
               "motocaddy-electric-golf-trolleys", "powakaddy-electric-trolleys"]
-FLAGS = {"has_trolley": {"collections": TROLLEY_H}, "has_motocaddy_trolley": {"collections": MOTO_H},
+CUSTOM_CLUBS_H = ["custom-clubs", "mens-custom-fitted-golf-clubs"]  # F8: custom-built clubs take 7-14 working days (Shipping policy)
+FLAGS = {"has_trolley": {"collections": TROLLEY_H}, "has_custom_clubs": {"collections": CUSTOM_CLUBS_H}, "has_motocaddy_trolley": {"collections": MOTO_H},
          "has_electric_trolley": {"collections": ELECTRIC_H},
          "has_clubs": {"collections": CLUBS_H}, "has_used_clubs": {"collections": USED_H}, "has_shoes": {"collections": SHOES_H}}
 
@@ -243,6 +244,7 @@ def _renewal(key, text):
     return text
 
 
+GO_NATIVE = ("f8",)  # templates written in Go tags (no Klaviyo translation)
 CART = "https://evolutiongolf.co.uk/cart"
 
 
@@ -252,6 +254,16 @@ def _cart_link(key, html):
     if not key.startswith("f4_"):
         return html
     return html.replace("{{ .Tx.Data.recovery_url }}", '{{ or .Tx.Data.recovery_url "%s" }}' % CART)
+
+
+def _go_only(key, html):
+    """F8 is written in Evoflows' Go tags directly and is transactional: no Klaviyo tags, and no unsubscribe link."""
+    for k, v in IMAGES.items():
+        html = html.replace(k, v)
+    assert not re.search(r"\{%|\{\{ (?:event|person|item)\b", html), f"{key}: Klaviyo tag left"
+    assert "unsubscribe" not in html.lower(), f"{key}: a transactional email carries no unsubscribe link"
+    assert "cdn.klaviyomail.com" not in html and "cloudfront.net" not in html, f"{key}: Klaviyo-hosted image"
+    return html
 
 
 def pack_templates(pack, prefix, skip=()):
@@ -267,6 +279,10 @@ def pack_templates(pack, prefix, skip=()):
             pv_html = pv_html.replace(k, v)
         PREVIEWS[f"{prefix}_{t['key']}"] = pv_html
         k = f"{prefix}_{t['key']}"
+        if prefix in GO_NATIVE:
+            out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": t["subject"], "preview_text": t["preview"],
+                      "html": _go_only(k, html), "from_name": t["sender"]}
+            continue
         out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": _renewal(k, translate(t["subject"])),
                                        "preview_text": _renewal(k, translate(t["preview"])), "html": _cart_link(k, _renewal(k, _electric_only(k, translate(html)))),
                                        "from_name": t["sender"]}  # always explicit: "⛳ Evolution Golf" or "Alex at Evolution Golf"
@@ -331,6 +347,19 @@ def f4_flow():
         "steps": [{"id": "hw", "type": "split", "branches": [
             {"id": "hardware", "when": hardware, "steps": [W("w3h", hours=3)] + rest("h")},
             {"id": "everything", "steps": [W("w1h", hours=1)] + rest("e")}]}],
+    }
+
+
+def f8_flow():
+    """F8 Order confirmation (8 Dec 2026). Transactional (pack §3.8): every web order, straight away, no UTMs, smart sending off.
+    "consent": "transactional" is not in FLOW_API v1: Luke to add (no consent check, no unsubscribe injected, no quiet hours)."""
+    return {
+        "key": "f8_order_confirmation", "name": "F8 Order confirmation", "version": 1,
+        "description": "Every web order, straight away: items, totals, VAT, addresses, what happens next, returns. Transactional.",
+        "trigger": {"type": "order_placed", "when": {"field": "order.source", "eq": "web"}},
+        "entry": {"one_active_per_contact": False},
+        "consent": "transactional",
+        "steps": [{**E("f8", "e1"), "max_per_contact_hours": 0}],
     }
 
 
@@ -481,6 +510,11 @@ FLOW_META = {
                                "Needs Evoflows cart events (phase 2), which wait on the cookie pop-up fix.",
                                "Pack's coded FALLBACK path not built (member pricing only).",
                                "Pack's 'free delivery over £30' updated to £50 (£10 for members)."]},
+    "f8_order_confirmation": {"programme": "F8", "pack": "f8-order-confirmation", "replaces": ["Order Confirmation - Standard"],
+                              "deviations": ["Built for Evoflows only (Klaviyo ends Dec 2026).",
+                                             "Needs a transactional send on Evoflows (no consent check, no unsubscribe link).",
+                                             "Needs order fields Evoflows doesn't send yet (addresses, totals, VAT, status link).",
+                                             "Pack's Christmas cut-off block not built (no confirmed dates)."]},
     "f9_after_delivery": {"programme": "F9", "pack": "f9-after-delivery-v3", "replaces": ["NEW: Post-Fulfillment"], "deviations": []},
     "f1_welcome": {"programme": "F1", "pack": "f1-welcome-v3", "replaces": ["1. SM: Welcome Sequence"],
                    "deviations": ["Welcome text after Email 1 dropped (no SMS channel).",
@@ -496,6 +530,7 @@ FLOW_META = {
 
 FLOWS = {"f3_checkout": (lambda: pack_templates("f3-checkout", "f3"), lambda: f3_flow()),
          "f4_cart": (lambda: pack_templates("f4-cart", "f4"), lambda: f4_flow()),
+         "f8_order_confirmation": (lambda: pack_templates("f8-order-confirmation", "f8"), lambda: f8_flow()),
          "f9_after_delivery": (lambda: pack_templates("f9-after-delivery-v3", "f9"), lambda: f9_flow()),
          "f1_welcome": (lambda: pack_templates("f1-welcome-v3", "f1", skip=("e2h", "e1b")), lambda: f1_flow()),
          "f2_free": (lambda: pack_templates("f2-free", "f2"), lambda: f2_free_flow()),

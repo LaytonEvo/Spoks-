@@ -17,6 +17,12 @@
    "cube-golf-push-trolleys"
   ]
  },
+ "has_custom_clubs": {
+  "collections": [
+   "custom-clubs",
+   "mens-custom-fitted-golf-clubs"
+  ]
+ },
  "has_motocaddy_trolley": {
   "collections": [
    "motocaddy-electric-trolleys",

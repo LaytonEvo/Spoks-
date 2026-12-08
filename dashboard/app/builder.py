@@ -215,13 +215,21 @@ SAMPLE_ITEM = {"title": "Motocaddy 2026 M1 DHC Standard Lithium Electric Golf Tr
                "image": "https://cdn.shopify.com/s/files/1/0499/9014/0061/files/2026M1DHCThumbnail.png"}
 
 
+SAMPLE_ADDRESS = {"name": "Sam Golfer", "address1": "12 Fairway Close", "address2": "", "city": "Ringwood", "zip": "BH24 1AA",
+                  "country": "United Kingdom"}
+
+
 def sample(audience="non", name=True):
     return {"first_name": "Sam" if name else "", "items": [SAMPLE_ITEM], "total": "799.00", "recovery_url": "#",
             "unsubscribe_url": "#", "preferences_url": "", "is_annual": audience == "annual",
             "is_free_member": audience == "free", "is_member": audience != "non", "has_trolley": True,
             "has_motocaddy_trolley": True, "has_electric_trolley": True, "has_hardware": True, "has_clubs": False, "has_used_clubs": False, "has_shoes": False,
-            "order": {"first_item": {"title": SAMPLE_ITEM["title"], "image": SAMPLE_ITEM["image"], "url": "#"}, "total": 799.0,
-                      "age_days": 4, "source": "web"}}
+            "has_custom_clubs": False,
+            "order": {"first_item": {"title": SAMPLE_ITEM["title"], "image": SAMPLE_ITEM["image"], "url": "#"}, "total": "799.00",
+                      "age_days": 4, "source": "web", "name": "#10482", "status_url": "#",
+                      "items": [{**SAMPLE_ITEM, "variant": "Black / 18 Hole", "properties": []}], "subtotal": "799.00", "shipping": "0.00",
+                      "tax": "133.17", "shipping_method": "Free Standard Delivery", "payment": "Visa ending 4242", "pickup": False,
+                      "shipping_address": SAMPLE_ADDRESS, "billing_address": SAMPLE_ADDRESS}}
 
 
 def _lookup(path, data, dot):
@@ -245,6 +253,9 @@ def _eval(expr, data, dot):
         return (lst[i] if i < len(lst) else {}).get(m.group(3))
     if e.startswith("not "):
         return not _eval(e[4:], data, dot)
+    m = re.fullmatch(r'eq (\.[\w.]+) "([^"]*)"', e)
+    if m:
+        return str(_lookup(m.group(1), data, dot)) == m.group(2)
     m = re.fullmatch(r"(or|and) (.+)", e)
     if m:
         vals = [_eval(p, data, dot) for p in re.findall(r"\([^()]*\)|\.[\w.]+", m.group(2))]
@@ -535,7 +546,7 @@ def doc(key):
             "versions": [{k: v.get(k) for k in ("n", "status", "subject", "by", "at", "note", "approved_by", "approved_at", "published_by", "published_at")}
                          for v in rec["versions"]][::-1],
             "library": [{**x, "segments": segments(x["html"])} for x in library()],
-            "checks": checks(_final(start), start["subject"])}
+            "checks": checks(_final(start), start["subject"], key)}
 
 
 def _doc_block(n, i, b):
@@ -566,11 +577,23 @@ def _source_raw(key, src):
     return blocks[i] if i < len(blocks) else None
 
 
-def checks(html, subject):
+# Transactional emails (F8 order confirmation, 8 Dec 2026): sent for every order whatever the marketing consent, so they carry
+# no unsubscribe link (pack §3.8). Only these keys skip the unsubscribe check.
+TRANSACTIONAL = ("f8_",)
+
+
+def transactional(key):
+    return bool(key) and key.startswith(TRANSACTIONAL)
+
+
+def checks(html, subject, key=None):
     errors, warnings = [], []
     if not (subject or "").strip():
         errors.append("The subject line is empty.")
-    if "{{ .Tx.Data.unsubscribe_url }}" not in html:
+    if transactional(key):
+        if "unsubscribe" in html.lower():
+            errors.append("A transactional email mustn't carry an unsubscribe link.")
+    elif "{{ .Tx.Data.unsubscribe_url }}" not in html:
         errors.append("The unsubscribe link is missing (the footer block can't be removed).")
     opens = len(re.findall(r"\{\{-?\s*(?:if|range|with)\b", html))
     ends = len(re.findall(r"\{\{-?\s*end\s*-?\}\}", html))
@@ -640,7 +663,7 @@ def save(key, body, who):
                                 "html_t": html_t, "overrides": overrides, "html": html, "by": who, "at": _now(),
                                 "note": str(body.get("note", ""))[:300]})
         _save(key, rec)
-    return {"n": n, "checks": checks(html, subject)}
+    return {"n": n, "checks": checks(html, subject, key)}
 
 
 def _tags(s):
@@ -659,7 +682,7 @@ def approve(key, n, who):
     with _lock:
         rec = _load(key)
         v = _version(rec, n)
-        c = checks(_final(v), v["subject"])
+        c = checks(_final(v), v["subject"], key)
         if c["errors"]:
             raise ValueError("Fix these first: " + " ".join(c["errors"]))
         if v["status"] not in ("draft", "superseded", "replaced"):
