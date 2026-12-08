@@ -41,10 +41,10 @@
   {
    "key": "e2m",
    "file": "f3-checkout/e2m.html",
-   "template_name": "EG · F3 · E2 Members · Quick checks",
-   "name": "E2 Members · Quick checks",
-   "subject": "A few quick checks before you buy",
-   "preview": "A few quick checks before you buy, and your 10% if it's unused.",
+   "template_name": "EG · F3 · E2 Members · Any questions?",
+   "name": "E2 Members · Any questions?",
+   "subject": "Any questions about your basket?",
+   "preview": "We're happy to help you choose. And if this month's 10% is unused, it can go on it.",
    "when": "Annual members · next day 09:30",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e2m.preview.html"
@@ -63,10 +63,10 @@
   {
    "key": "e2hi",
    "file": "f3-checkout/e2hi.html",
-   "template_name": "EG · F3 · E2 £300+ · Quick checks",
-   "name": "E2 £300+ · Quick checks",
-   "subject": "How to be sure it's the right one",
-   "preview": "A few quick checks before you buy, and how to take 10% off it.",
+   "template_name": "EG · F3 · E2 £300+ · Any questions?",
+   "name": "E2 £300+ · Any questions?",
+   "subject": "Any questions before you buy?",
+   "preview": "We're happy to help you choose, and here's how to take 10% off.",
    "when": "Non-members, basket £300+ · next day 09:30",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e2hi.preview.html"
@@ -277,13 +277,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "A few quick checks before you buy",
-       "preview_text": "A few quick checks before you buy, and your 10% if it's unused.",
+       "subject_line": "Any questions about your basket?",
+       "preview_text": "We're happy to help you choose. And if this month's 10% is unused, it can go on it.",
        "template_ref": "e2m",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F3 E2 Members · Quick checks"
+       "name": "F3 E2 Members · Any questions?"
       }
      }
     },
@@ -415,13 +415,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "How to be sure it's the right one",
-       "preview_text": "A few quick checks before you buy, and how to take 10% off it.",
+       "subject_line": "Any questions before you buy?",
+       "preview_text": "We're happy to help you choose, and here's how to take 10% off.",
        "template_ref": "e2hi",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F3 E2 £300+ · Quick checks"
+       "name": "F3 E2 £300+ · Any questions?"
       }
      }
     },

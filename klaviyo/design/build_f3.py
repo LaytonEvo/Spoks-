@@ -202,12 +202,12 @@ def e1m(ctx):
 
 
 def e2m(ctx):
-    body = (f2.intro("Before you buy", "A few quick checks", "", card=True)
+    body = (f2.intro("Your basket", "Any questions?", "", card=True)
             + basket_button(ctx, big=False)
             + member_note(ctx, "Your monthly 10%", "If this month's 10% is unused, it can go on this order. Your code is in your member portal.",
                           "Open my member portal", f2.PORTAL)
             + checks(ctx) + text_row("", "0 0 40px") + footer(ctx))
-    return f1.shell(ctx, body, "A few quick checks before you buy, and your 10% if it's unused.", members=True)
+    return f1.shell(ctx, body, "We're happy to help you choose. And if this month's 10% is unused, it can go on it.", members=True)
 
 
 # ---------------- Non-members, £300+ ----------------
@@ -222,13 +222,13 @@ def e2hi(ctx):
     """The one email with the full membership pitch, below the basket and the checks; membership is a text link, not a button."""
     lede = (f"Join before you check out and 10% comes off your {value(ctx)} basket. Then 10% off one order every month."
             + free_tier(ctx, " As a Free member you get 5% today; this doubles it."))
-    body = (intro("Before you buy", "A few quick checks", "Your basket's saved while you think it over.")
+    body = (intro("Your basket", "Any questions?", "We're happy to help you choose.")
             + basket_button(ctx, big=False) + checks(ctx)
             + feature("Evolution Golf Membership · £36 a year", "Join first and save 10% on this basket", lede, BENEFITS, None, None, FINE,
                       pad="40px 48px 0", card=True)
             + text_row(link("Join for £36 a year, then check out", URL["join"]), "16px 48px 0")
             + close(ctx))
-    return f1.shell(ctx, body, "A few quick checks before you buy, and how to take 10% off it.")
+    return f1.shell(ctx, body, "We're happy to help you choose, and here's how to take 10% off.")
 
 
 # ---------------- Non-members, under £300 ----------------
@@ -294,12 +294,12 @@ SAVED = "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{
 EMAILS = [
     dict(key="e1m", fn=e1m, name="E1 Members · Your 10% can go on this", timing="Annual members · 1 hour after checkout", sender=BR,
          subject="Your 10% can go on this order", preview="Your basket's saved. If this month's 10% is still unused, it can go on it.", slots=[]),
-    dict(key="e2m", fn=e2m, name="E2 Members · Quick checks", timing="Annual members · next day 09:30", sender=BR,
-         subject="A few quick checks before you buy", preview="A few quick checks before you buy, and your 10% if it's unused.", slots=[]),
+    dict(key="e2m", fn=e2m, name="E2 Members · Any questions?", timing="Annual members · next day 09:30", sender=BR,
+         subject="Any questions about your basket?", preview="We're happy to help you choose. And if this month's 10% is unused, it can go on it.", slots=[]),
     dict(key="e1hi", fn=e1hi, name="E1 £300+ · Join and save 10%", timing="Non-members, basket £300+ · 1 hour after checkout", sender=BR,
          subject=SAVED, preview="It's ready when you are. Join first and 10% comes off it.", slots=[]),
-    dict(key="e2hi", fn=e2hi, name="E2 £300+ · Quick checks", timing="Non-members, basket £300+ · next day 09:30", sender=BR,
-         subject="How to be sure it's the right one", preview="A few quick checks before you buy, and how to take 10% off it.", slots=[]),
+    dict(key="e2hi", fn=e2hi, name="E2 £300+ · Any questions?", timing="Non-members, basket £300+ · next day 09:30", sender=BR,
+         subject="Any questions before you buy?", preview="We're happy to help you choose, and here's how to take 10% off.", slots=[]),
     dict(key="e3h", fn=e3h, name="E3 £300+ · From Alex", timing="Non-members, basket £300+ · day 3, 09:30", sender=ALEX,
          subject="Want a second opinion on that?", preview="Tell me your course and how you play and I'll tell you if it's the right one.", slots=[]),
     dict(key="e1lo", fn=e1lo, name="E1 Under £300 · Join free, 5% off", timing="Non-members, under £300 · 1 hour after checkout", sender=BR,

@@ -638,3 +638,13 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   1. The cart event's type and fields (`cart.total`, `items[]` with title/qty/price/image, collections for the hardware flags).
   2. A `recovery_url` that rebuilds the basket (a Shopify cart permalink).
   3. An exit when the person starts a checkout.
+
+## 8 Dec 2026: "A few quick checks" removed (F3 and F4)
+
+- An agent reviewed the F4 copy. Layton's point: "a few quick checks" promises checks that only show for trolley baskets.
+- F4: the copy was rewritten before go-live. See commit 0496345.
+- F3 (Layton approved the change, 8 Dec): reviewer corrections saved as drafts in the builder.
+  - f3_e2m v8: "Any questions?" headline, subject "Any questions about your basket?", eyebrow "Your basket".
+  - f3_e2hi v8: the same headline, subject "Any questions before you buy?", lede "We're happy to help you choose."
+  - Both drafts still need Layton to approve and publish them.
+- build_f3.py was updated to match, so a rebuild doesn't bring the old wording back.
