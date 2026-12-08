@@ -620,3 +620,4 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - F2 Free and F2 Annual flows: exit on membership_cancelled; F2 Annual trigger tier "annual" only (portal never sends annual_pro).
 - correct() now also updates subject/preview text (F1 E4's "Your monthly 10%" is in the preview).
 - Test as a customer: F2 Annual can set "renews automatically"; event data (renews_on etc.) included in test renders.
+- 8 Dec: read-only go-live gate check (/review/golive/{flow}: templates and flow read back from Evoflows vs published/approved; drafts waiting) and first-day watch (/review/golive/{flow}/watch). Switching flows on stays with Luke/Layton in the Evoflows admin (an attempt to add an enable path here was refused by the session's permission system).

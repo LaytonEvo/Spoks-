@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 
-from . import abtest, agents, journey, rollout, users, assistant, design_agent, builder, sources, config, design, media, digest, drafts, evoflows, evosnap, fixes, review, snapshot
+from . import abtest, agents, golive, journey, rollout, users, assistant, design_agent, builder, sources, config, design, media, digest, drafts, evoflows, evosnap, fixes, review, snapshot
 
 security = HTTPBasic(auto_error=False)
 STATIC = config.BASE_DIR / "app" / "static"
@@ -1026,6 +1026,22 @@ def review_evo_diff(key: str, who=Depends(review_auth)):
             "diff": list(difflib.unified_diff(split(evoflows.comparable(mine)), split(evoflows.comparable(theirs)), "dashboard", "evoflows",
                                               n=0, lineterm=""))[:120],
             "evoflows_keys": sorted((res or {}).keys())}
+
+
+# ---------- go-live checks (read-only; switching flows on stays with Luke/Layton in the Evoflows admin) ----------
+@app.get("/review/golive/{flow}")
+def review_golive_gate(flow: str, who=Depends(review_auth)):
+    try:
+        return golive.gate(flow)
+    except KeyError:
+        raise HTTPException(404)
+
+
+@app.get("/review/golive/{flow}/watch")
+def review_golive_watch(flow: str, who=Depends(review_auth)):
+    if flow not in evoflows.manifest()["flows"]:
+        raise HTTPException(404)
+    return golive.watch(flow)
 
 
 @app.post("/review/request-fix")
