@@ -237,7 +237,8 @@ function metricRow(m) {
   const s = mstats(m);
   if (!s) return `<div class="metrics"><div class="metric"><div class="l">Performance</div><div class="v">No sends in this period</div></div></div>`;
   const cells = [["Sends", n(s.recipients)]];
-  if (m.platform === "evoflows") cells.push(...(s.opens != null ? [["Opens", n(s.opens)], ["Clicks", n(s.clicks)]] : []), ["Orders after", n(s.conversions)], ["Revenue", gbp(s.conversion_value)], ["Per send", gbp(s.revenue_per_recipient, 2)],
+  const er = (v, c) => (v == null ? "—" : pct(v)) + (s.tracked_sends != null && s.tracked_sends < MIN_SENDS && v != null ? `<div class="muted small">${n(s.tracked_sends)} tracked</div>` : "");
+  if (m.platform === "evoflows") cells.push(...(s.opens != null || s.open_rate != null ? [["Open rate", er(s.open_rate)], ["Click rate", er(s.click_rate)]] : []), ["Orders after", n(s.conversions)], ["Revenue", gbp(s.conversion_value)], ["Per send", gbp(s.revenue_per_recipient, 2)],
     ["Unsub rate", pct(s.unsubscribe_rate), (s.unsubscribe_rate || 0) > 0.005], ["Bounce rate", pct(s.bounce_rate), (s.bounce_rate || 0) > 0.02]);
   else {
     if (m.kind === "email") cells.push(["Open rate", pct(s.open_rate)]);
