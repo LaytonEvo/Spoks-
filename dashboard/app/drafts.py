@@ -74,7 +74,8 @@ def _hist(st, who, action, detail=""):
 
 def public(pid):
     pk, st = pack(pid), _state(pid)
-    out = {k: pk.get(k) for k in ("id", "title", "summary", "outline", "after", "replaces", "photo_briefs", "photo_rules")}
+    out = {k: pk.get(k) for k in ("id", "title", "summary", "outline", "after", "replaces", "photo_briefs", "photo_rules",
+                                     "evoflows_only")}
     out["flow_name"] = pk["flow"]["name"]
     out["emails"] = [{k: t.get(k) for k in ("key", "name", "subject", "preview", "when", "sender")} for t in pk["templates"]]
     for e in out["emails"]:
@@ -142,6 +143,8 @@ def approve(pid, who):
     pk = pack(pid)
     if not pk["flow"]["name"].startswith(PREFIX):
         raise ValueError(f"Only flows named “{PREFIX} …” can be created.")
+    if pk.get("evoflows_only"):  # built for Evoflows (Klaviyo ends Dec 2026): approve its emails in the builder instead
+        raise ValueError("This flow is built for Evoflows only. Approve its emails on the flow's page; nothing is created in Klaviyo.")
     if not config.KLAVIYO_WRITE_KEY or config.USE_FIXTURES:
         raise ValueError("The app has no Klaviyo write key, so it can't create anything.")
     with _lock:

@@ -23,6 +23,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "design"))
 import build_f3 as f3  # noqa: E402
+import build_f4 as f4  # noqa: E402,F401  (F4 shares F3's collection lists)
 import build_f9 as f9  # noqa: E402
 
 OUT = ROOT.parent / "dashboard" / "app" / "evoflows_out"  # shipped with the dashboard (Railway deploys dashboard/)
@@ -192,7 +193,7 @@ def _electric_only(key, html):
         html, n = re.subn(r"\{\{ if \.Tx\.Data\.has_motocaddy_trolley \}\}(\s*Your trolley and charger)",
                           r"{{ if (and .Tx.Data.has_motocaddy_trolley .Tx.Data.has_electric_trolley) }}\1", html)
         assert n == 1, key
-    if key in ("f3_e2hi", "f3_e2lo", "f3_e2m"):  # F3 E2 trolley checks: "Range." (battery) for electric trolleys only (Layton, 23 Nov)
+    if key in ("f3_e2hi", "f3_e2lo", "f3_e2m", "f4_e2hi", "f4_e2lo", "f4_e2m"):  # F3/F4 E2 trolley checks: "Range." (battery) for electric trolleys only (Layton, 23 Nov)
         r = html.index("<strong style=\"font-weight:600;color:#161816;\">Range.</strong>")
         start = html.rindex("<tr>", 0, r)
         end = html.index("</tr>", r) + len("</tr>")
@@ -242,6 +243,17 @@ def _renewal(key, text):
     return text
 
 
+CART = "https://evolutiongolf.co.uk/cart"
+
+
+def _cart_link(key, html):
+    """F4: the engine's link that rebuilds the basket, or the basket page if a cart event has none (Shopify keeps a basket in the
+    browser it was made in, so the plain /cart link only works there)."""
+    if not key.startswith("f4_"):
+        return html
+    return html.replace("{{ .Tx.Data.recovery_url }}", '{{ or .Tx.Data.recovery_url "%s" }}' % CART)
+
+
 def pack_templates(pack, prefix, skip=()):
     pk = json.loads((ROOT.parent / "dashboard/app/drafts" / f"{pack}.json").read_text())
     out = {}
@@ -256,7 +268,7 @@ def pack_templates(pack, prefix, skip=()):
         PREVIEWS[f"{prefix}_{t['key']}"] = pv_html
         k = f"{prefix}_{t['key']}"
         out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": _renewal(k, translate(t["subject"])),
-                                       "preview_text": _renewal(k, translate(t["preview"])), "html": _renewal(k, _electric_only(k, translate(html))),
+                                       "preview_text": _renewal(k, translate(t["preview"])), "html": _cart_link(k, _renewal(k, _electric_only(k, translate(html)))),
                                        "from_name": t["sender"]}  # always explicit: "⛳ Evolution Golf" or "Alex at Evolution Golf"
     return out
 
@@ -289,6 +301,36 @@ def f3_flow():
                  "steps": [E3("e1lo"), W("l1", days=1, at="09:30"), E3("e2lo"), W("l3", days=2, at="17:30"), E3("e3lo")]},
             ]},
         ],
+    }
+
+
+def f4_flow():
+    """F4 Cart abandonment (8 Dec 2026). Needs Evoflows' cart events (FLOW_API: cart_updated, phase 2, gated on the cookie
+    pop-up fix). E1 at 3 hours for hardware carts, 1 hour otherwise (pack §3.4); E2 next day 09:30 by membership and basket value."""
+    E4 = lambda k, i=None: E("f4", k, i)
+    hardware = {"any": [{"field": "flags.has_trolley", "eq": True}, {"field": "flags.has_clubs", "eq": True},
+                        {"field": "flags.has_used_clubs", "eq": True}]}
+
+    def rest(t):  # after the first wait: annual members, then non-members by basket value
+        return [{"id": f"mem{t}", "type": "split", "branches": [
+            {"id": f"annual{t}", "when": {"field": "flags.is_annual", "eq": True},
+             "steps": [E4("e1m", f"e1m{t}"), W(f"m1{t}", days=1, at="09:30"), E4("e2m", f"e2m{t}")]},
+            {"id": f"other{t}", "steps": [E4("e1", f"e1{t}"), W(f"d1{t}", days=1, at="09:30"), {"id": f"val{t}", "type": "split", "branches": [
+                {"id": f"big{t}", "when": {"field": "cart.total", "gte": 300}, "steps": [E4("e2hi", f"e2hi{t}")]},
+                {"id": f"small{t}", "steps": [E4("e2lo", f"e2lo{t}")]}]}]}]}]
+    return {
+        "key": "f4_cart", "name": "F4 Cart abandonment", "version": 1,
+        "description": "Baskets worth £30+ with no checkout started. E1 a plain reminder (3 hours for trolleys and clubs, 1 hour otherwise); "
+                       "E2 next day: annual members' 10%, join-and-save 10% on £300+, Free membership's 5% under £300. No codes.",
+        "trigger": {"type": "cart_updated", "when": {"field": "cart.total", "gte": 30}},
+        # F3 takes over once they start a checkout; ask Luke for the exit on checkout started (FLOW_API has no such field yet)
+        "entry": {"one_active_per_contact": True, "reentry_after_days": 7, "not_while_active_in": ["f3_checkout"]},
+        "consent": "soft_opt_in",
+        "send_window": {"timezone": "Europe/London", "quiet_hours": ["21:00", "08:00"]},
+        "utm": {"source": "evolutiongolf-email", "medium": "flow", "campaign": "f4-cart"},
+        "steps": [{"id": "hw", "type": "split", "branches": [
+            {"id": "hardware", "when": hardware, "steps": [W("w3h", hours=3)] + rest("h")},
+            {"id": "everything", "steps": [W("w1h", hours=1)] + rest("e")}]}],
     }
 
 
@@ -434,6 +476,11 @@ FLOW_META = {
     "f3_checkout": {"programme": "F3", "pack": "f3-checkout",
                     "replaces": ["NEW: Abandoned Checkout (category-routed)"],
                     "deviations": ["Day-2 text on all three paths dropped (no SMS channel)."]},
+    "f4_cart": {"programme": "F4", "pack": "f4-cart", "replaces": [],
+                "deviations": ["Built for Evoflows only (Klaviyo ends Dec 2026).",
+                               "Needs Evoflows cart events (phase 2), which wait on the cookie pop-up fix.",
+                               "Pack's coded FALLBACK path not built (member pricing only).",
+                               "Pack's 'free delivery over £30' updated to £50 (£10 for members)."]},
     "f9_after_delivery": {"programme": "F9", "pack": "f9-after-delivery-v3", "replaces": ["NEW: Post-Fulfillment"], "deviations": []},
     "f1_welcome": {"programme": "F1", "pack": "f1-welcome-v3", "replaces": ["1. SM: Welcome Sequence"],
                    "deviations": ["Welcome text after Email 1 dropped (no SMS channel).",
@@ -448,6 +495,7 @@ FLOW_META = {
 }
 
 FLOWS = {"f3_checkout": (lambda: pack_templates("f3-checkout", "f3"), lambda: f3_flow()),
+         "f4_cart": (lambda: pack_templates("f4-cart", "f4"), lambda: f4_flow()),
          "f9_after_delivery": (lambda: pack_templates("f9-after-delivery-v3", "f9"), lambda: f9_flow()),
          "f1_welcome": (lambda: pack_templates("f1-welcome-v3", "f1", skip=("e2h", "e1b")), lambda: f1_flow()),
          "f2_free": (lambda: pack_templates("f2-free", "f2"), lambda: f2_free_flow()),

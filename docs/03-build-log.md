@@ -621,3 +621,20 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - correct() now also updates subject/preview text (F1 E4's "Your monthly 10%" is in the preview).
 - Test as a customer: F2 Annual can set "renews automatically"; event data (renews_on etc.) included in test renders.
 - 8 Dec: read-only go-live gate check (/review/golive/{flow}: templates and flow read back from Evoflows vs published/approved; drafts waiting) and first-day watch (/review/golive/{flow}/watch). Switching flows on stays with Luke/Layton in the Evoflows admin (an attempt to add an enable path here was refused by the session's permission system).
+
+## 8 Dec 2026: F4 Cart abandonment built for Evoflows (not pushed, off)
+
+- `klaviyo/design/build_f4.py` writes 5 emails: E1 reminder (non-annual), E1 members, E2 members, E2 £300+ (join first, 10% off
+  this basket), E2 under £300 (Free membership 5%; Free members: "your 5% works on this basket"). It reuses F3's clarity pieces
+  (basket + "Back to my basket" button, Good to know, trolley/club checks only when the basket has them). No codes.
+- Flow `f4_cart` (`klaviyo/evoflows.py f4_flow`): trigger `cart_updated`, `cart.total` ≥ 30. E1 at 3 h for hardware (trolleys,
+  clubs, used clubs), 1 h otherwise. E2 next day 09:30 by annual / £300+ / under £300. Re-entry 7 days, not while in F3.
+- Basket link: `{{ or .Tx.Data.recovery_url "https://evolutiongolf.co.uk/cart" }}`.
+- Pack `f4-cart` is marked `evoflows_only`, and the Drafts page refuses to create it in Klaviyo.
+- Deviations: Evoflows only. The coded FALLBACK is not built. Delivery uses £50 (£10 for members), not the pack's £30.
+  The flow needs Evoflows cart events (phase 2, gated on the cookie pop-up fix).
+- Go-verified: the 5 templates × 3 baskets render, and the link and conditional sections are correct.
+- Open questions for Luke:
+  1. The cart event's type and fields (`cart.total`, `items[]` with title/qty/price/image, collections for the hardware flags).
+  2. A `recovery_url` that rebuilds the basket (a Shopify cart permalink).
+  3. An exit when the person starts a checkout.

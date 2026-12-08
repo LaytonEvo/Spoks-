@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "design"))
 import build_f1 as f1  # noqa: E402
 import build_f2 as f2  # noqa: E402
 import build_f3 as f3  # noqa: E402
+import build_f4 as f4  # noqa: E402
 import build_f9 as f9  # noqa: E402
 import build_f12 as f12  # noqa: E402
 import build_f13 as f13  # noqa: E402
@@ -262,6 +263,42 @@ def f3_pack():
     }
 
 
+def f4_pack():
+    """F4 Cart abandonment (8 Dec 2026). Built for Evoflows only (Klaviyo ends Dec 2026): the Klaviyo-shaped definition below is the
+    record of the logic for the Drafts page; the engine's flow is klaviyo/evoflows.py f4_flow()."""
+    pid, m = "f4-cart", meta(f4.EMAILS)
+    E = lambda tid, key, nxt: email(tid, key, f"F4 {m[key]['name']}", m[key]["subject"], m[key]["preview"], nxt)
+    annual = all_of(tier("equals", "AnnualMember"))
+    big = {"condition_groups": [{"conditions": [{"type": "profile-property", "property": "event.$value",
+                                                  "filter": {"type": "numeric", "operator": "greater-than-or-equal", "value": 300}}]}]}
+    actions = [split("mem", annual, "w1m", "w1"),
+               wait("w1m", 1, "hours", "e1m"), E("e1m", "e1m", "m1"), wait("m1", 1, "days", "e2m", at="09:30"), E("e2m", "e2m", None),
+               wait("w1", 1, "hours", "e1"), E("e1", "e1", "d1"), wait("d1", 1, "days", "big", at="09:30"),
+               split("big", big, "e2hi", "e2lo"), E("e2hi", "e2hi", None), E("e2lo", "e2lo", None)]
+    return pid, {
+        "id": pid, "title": "F4 Cart abandonment", "evoflows_only": True,
+        "summary": "Anyone who adds £30 or more to their basket and doesn't start a checkout. Email 1 is a plain reminder (3 hours for "
+                   "trolleys and clubs, 1 hour for everything else). Email 2 next morning is the membership route, as in F3: annual "
+                   "members' 10%, join-and-save 10% on £300+ baskets, the Free membership's 5% under £300. Trolley and club advice "
+                   "shows only when the basket has them. No discount codes.",
+        "replaces": "Replaces nothing that's live: Klaviyo's cart flows are off. Needs Evoflows' cart tracking (phase 2), which waits "
+                    "on the cookie pop-up fix.",
+        "outline": ["Starts: something worth £30 or more added to the basket, no checkout started. Leaves on starting a checkout "
+                    "(F3 takes over) or ordering.",
+                    "Email 1: 3 hours later for trolleys, clubs and used clubs; 1 hour for everything else",
+                    "Email 2: next day 09:30, three versions: annual members · £300+ basket · under £300"],
+        "after": ["Luke: cart events on Evoflows (cart_updated) with the basket items, total and a link that rebuilds the basket.",
+                  "Send yourself tests with a trolley basket, a clubs basket and a small basket.",
+                  "Agree the hour with Luke; he switches it on."],
+        "split_labels": {"mem": {"label": "Annual member?", "yes": "Annual member", "no": "Not an annual member"},
+                         "big": {"label": "Basket £300 or more?", "yes": "£300+", "no": "Under £300"}},
+        "templates": templates(pid, f4.EMAILS, "EG · F4", ROOT / "design" / "f4"),
+        "flow": {"name": "EG · F4 Cart abandonment", "definition": {
+            "triggers": [{"type": "metric", "id": "ADDED_TO_CART", "trigger_filter": None}],
+            "profile_filter": all_of(NO_BOUNCE), "entry_action_id": "mem", "actions": actions}},
+    }
+
+
 def f9_pack():
     pid, m = "f9-after-delivery-v3", meta(f9.EMAILS)
     E = lambda tid, key, nxt, sender=BRAND: email(tid, key, f"F9 {m[key]['name']}", m[key]["subject"], m[key]["preview"], nxt, sender)
@@ -468,6 +505,7 @@ if __name__ == "__main__":
     for _, pk in packs[1:3]:
         add_photos(pk, f2.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
     add_photos(packs[4][1], f9.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
+    packs.append(f4_pack())
     for pid, pk in packs:
         check(pk)
         (OUT / f"{pid}.json").write_text(json.dumps(pk, indent=1, ensure_ascii=False))

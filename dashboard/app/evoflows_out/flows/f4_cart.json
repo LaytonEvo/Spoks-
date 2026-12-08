@@ -1,0 +1,243 @@
+{
+ "key": "f4_cart",
+ "name": "F4 Cart abandonment",
+ "version": 1,
+ "description": "Baskets worth £30+ with no checkout started. E1 a plain reminder (3 hours for trolleys and clubs, 1 hour otherwise); E2 next day: annual members' 10%, join-and-save 10% on £300+, Free membership's 5% under £300. No codes.",
+ "trigger": {
+  "type": "cart_updated",
+  "when": {
+   "field": "cart.total",
+   "gte": 30
+  }
+ },
+ "entry": {
+  "one_active_per_contact": true,
+  "reentry_after_days": 7,
+  "not_while_active_in": [
+   "f3_checkout"
+  ]
+ },
+ "consent": "soft_opt_in",
+ "send_window": {
+  "timezone": "Europe/London",
+  "quiet_hours": [
+   "21:00",
+   "08:00"
+  ]
+ },
+ "utm": {
+  "source": "evolutiongolf-email",
+  "medium": "flow",
+  "campaign": "f4-cart"
+ },
+ "steps": [
+  {
+   "id": "hw",
+   "type": "split",
+   "branches": [
+    {
+     "id": "hardware",
+     "when": {
+      "any": [
+       {
+        "field": "flags.has_trolley",
+        "eq": true
+       },
+       {
+        "field": "flags.has_clubs",
+        "eq": true
+       },
+       {
+        "field": "flags.has_used_clubs",
+        "eq": true
+       }
+      ]
+     },
+     "steps": [
+      {
+       "id": "w3h",
+       "type": "wait",
+       "for": {
+        "hours": 3
+       }
+      },
+      {
+       "id": "memh",
+       "type": "split",
+       "branches": [
+        {
+         "id": "annualh",
+         "when": {
+          "field": "flags.is_annual",
+          "eq": true
+         },
+         "steps": [
+          {
+           "id": "e1mh",
+           "type": "email",
+           "template": "f4_e1m"
+          },
+          {
+           "id": "m1h",
+           "type": "wait",
+           "for": {
+            "days": 1
+           },
+           "until_time": "09:30"
+          },
+          {
+           "id": "e2mh",
+           "type": "email",
+           "template": "f4_e2m"
+          }
+         ]
+        },
+        {
+         "id": "otherh",
+         "steps": [
+          {
+           "id": "e1h",
+           "type": "email",
+           "template": "f4_e1"
+          },
+          {
+           "id": "d1h",
+           "type": "wait",
+           "for": {
+            "days": 1
+           },
+           "until_time": "09:30"
+          },
+          {
+           "id": "valh",
+           "type": "split",
+           "branches": [
+            {
+             "id": "bigh",
+             "when": {
+              "field": "cart.total",
+              "gte": 300
+             },
+             "steps": [
+              {
+               "id": "e2hih",
+               "type": "email",
+               "template": "f4_e2hi"
+              }
+             ]
+            },
+            {
+             "id": "smallh",
+             "steps": [
+              {
+               "id": "e2loh",
+               "type": "email",
+               "template": "f4_e2lo"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "everything",
+     "steps": [
+      {
+       "id": "w1h",
+       "type": "wait",
+       "for": {
+        "hours": 1
+       }
+      },
+      {
+       "id": "meme",
+       "type": "split",
+       "branches": [
+        {
+         "id": "annuale",
+         "when": {
+          "field": "flags.is_annual",
+          "eq": true
+         },
+         "steps": [
+          {
+           "id": "e1me",
+           "type": "email",
+           "template": "f4_e1m"
+          },
+          {
+           "id": "m1e",
+           "type": "wait",
+           "for": {
+            "days": 1
+           },
+           "until_time": "09:30"
+          },
+          {
+           "id": "e2me",
+           "type": "email",
+           "template": "f4_e2m"
+          }
+         ]
+        },
+        {
+         "id": "othere",
+         "steps": [
+          {
+           "id": "e1e",
+           "type": "email",
+           "template": "f4_e1"
+          },
+          {
+           "id": "d1e",
+           "type": "wait",
+           "for": {
+            "days": 1
+           },
+           "until_time": "09:30"
+          },
+          {
+           "id": "vale",
+           "type": "split",
+           "branches": [
+            {
+             "id": "bige",
+             "when": {
+              "field": "cart.total",
+              "gte": 300
+             },
+             "steps": [
+              {
+               "id": "e2hie",
+               "type": "email",
+               "template": "f4_e2hi"
+              }
+             ]
+            },
+            {
+             "id": "smalle",
+             "steps": [
+              {
+               "id": "e2loe",
+               "type": "email",
+               "template": "f4_e2lo"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

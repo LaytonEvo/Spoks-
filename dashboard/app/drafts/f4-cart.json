@@ -1,0 +1,344 @@
+{
+ "id": "f4-cart",
+ "title": "F4 Cart abandonment",
+ "evoflows_only": true,
+ "summary": "Anyone who adds £30 or more to their basket and doesn't start a checkout. Email 1 is a plain reminder (3 hours for trolleys and clubs, 1 hour for everything else). Email 2 next morning is the membership route, as in F3: annual members' 10%, join-and-save 10% on £300+ baskets, the Free membership's 5% under £300. Trolley and club advice shows only when the basket has them. No discount codes.",
+ "replaces": "Replaces nothing that's live: Klaviyo's cart flows are off. Needs Evoflows' cart tracking (phase 2), which waits on the cookie pop-up fix.",
+ "outline": [
+  "Starts: something worth £30 or more added to the basket, no checkout started. Leaves on starting a checkout (F3 takes over) or ordering.",
+  "Email 1: 3 hours later for trolleys, clubs and used clubs; 1 hour for everything else",
+  "Email 2: next day 09:30, three versions: annual members · £300+ basket · under £300"
+ ],
+ "after": [
+  "Luke: cart events on Evoflows (cart_updated) with the basket items, total and a link that rebuilds the basket.",
+  "Send yourself tests with a trolley basket, a clubs basket and a small basket.",
+  "Agree the hour with Luke; he switches it on."
+ ],
+ "split_labels": {
+  "mem": {
+   "label": "Annual member?",
+   "yes": "Annual member",
+   "no": "Not an annual member"
+  },
+  "big": {
+   "label": "Basket £300 or more?",
+   "yes": "£300+",
+   "no": "Under £300"
+  }
+ },
+ "templates": [
+  {
+   "key": "e1",
+   "file": "f4-cart/e1.html",
+   "template_name": "EG · F4 · E1 · Left something behind?",
+   "name": "E1 · Left something behind?",
+   "subject": "Left something behind?",
+   "preview": "We've kept your basket. Pick up where you left off.",
+   "when": "Not annual members · 3 hours (hardware) or 1 hour after adding to basket",
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f4-cart/e1.preview.html"
+  },
+  {
+   "key": "e1m",
+   "file": "f4-cart/e1m.html",
+   "template_name": "EG · F4 · E1 Members · Left something behind?",
+   "name": "E1 Members · Left something behind?",
+   "subject": "Left something behind?",
+   "preview": "We've kept your basket. If this month's 10% is unused, it can go on it.",
+   "when": "Annual members · 3 hours (hardware) or 1 hour after",
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f4-cart/e1m.preview.html"
+  },
+  {
+   "key": "e2m",
+   "file": "f4-cart/e2m.html",
+   "template_name": "EG · F4 · E2 Members · Quick checks",
+   "name": "E2 Members · Quick checks",
+   "subject": "A few quick checks before you buy",
+   "preview": "A few quick checks before you buy, and your 10% if it's unused.",
+   "when": "Annual members · next day 09:30",
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f4-cart/e2m.preview.html"
+  },
+  {
+   "key": "e2hi",
+   "file": "f4-cart/e2hi.html",
+   "template_name": "EG · F4 · E2 £300+ · Save 10% on this basket",
+   "name": "E2 £300+ · Save 10% on this basket",
+   "subject": "Save 10% on your basket",
+   "preview": "Join first and 10% comes off your basket. Then 10% off one order every month.",
+   "when": "Non-members, basket £300+ · next day 09:30",
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f4-cart/e2hi.preview.html"
+  },
+  {
+   "key": "e2lo",
+   "file": "f4-cart/e2lo.html",
+   "template_name": "EG · F4 · E2 Under £300 · 5% off, free",
+   "name": "E2 Under £300 · 5% off, free",
+   "subject": "5% off your basket",
+   "preview": "5% off everything with free membership, this basket included.",
+   "when": "Non-members, under £300 · next day 09:30",
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f4-cart/e2lo.preview.html"
+  }
+ ],
+ "flow": {
+  "name": "EG · F4 Cart abandonment",
+  "definition": {
+   "triggers": [
+    {
+     "type": "metric",
+     "id": "ADDED_TO_CART",
+     "trigger_filter": null
+    }
+   ],
+   "profile_filter": {
+    "condition_groups": [
+     {
+      "conditions": [
+       {
+        "type": "profile-metric",
+        "metric_id": "Y2WUPe",
+        "measurement": "count",
+        "measurement_filter": {
+         "type": "numeric",
+         "operator": "equals",
+         "value": 0
+        },
+        "timeframe_filter": {
+         "type": "date",
+         "operator": "in-the-last",
+         "unit": "day",
+         "quantity": 30
+        },
+        "metric_filters": null
+       }
+      ]
+     }
+    ]
+   },
+   "entry_action_id": "mem",
+   "actions": [
+    {
+     "temporary_id": "mem",
+     "type": "conditional-split",
+     "data": {
+      "profile_filter": {
+       "condition_groups": [
+        {
+         "conditions": [
+          {
+           "type": "profile-property",
+           "property": "properties['MemberTier']",
+           "filter": {
+            "type": "string",
+            "operator": "equals",
+            "value": "AnnualMember"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "links": {
+      "next_if_true": "w1m",
+      "next_if_false": "w1"
+     }
+    },
+    {
+     "temporary_id": "w1m",
+     "type": "time-delay",
+     "links": {
+      "next": "e1m"
+     },
+     "data": {
+      "unit": "hours",
+      "value": 1,
+      "secondary_value": 0,
+      "timezone": "profile"
+     }
+    },
+    {
+     "temporary_id": "e1m",
+     "type": "send-email",
+     "links": {
+      "next": "m1"
+     },
+     "data": {
+      "status": "draft",
+      "message": {
+       "from_email": "info@evolutiongolf.co.uk",
+       "from_label": "⛳ Evolution Golf",
+       "reply_to_email": "info@evolutiongolf.co.uk",
+       "subject_line": "Left something behind?",
+       "preview_text": "We've kept your basket. If this month's 10% is unused, it can go on it.",
+       "template_ref": "e1m",
+       "smart_sending_enabled": true,
+       "transactional": false,
+       "add_tracking_params": true,
+       "name": "F4 E1 Members · Left something behind?"
+      }
+     }
+    },
+    {
+     "temporary_id": "m1",
+     "type": "time-delay",
+     "links": {
+      "next": "e2m"
+     },
+     "data": {
+      "unit": "days",
+      "value": 1,
+      "secondary_value": 0,
+      "timezone": "profile",
+      "delay_until_time": "09:30"
+     }
+    },
+    {
+     "temporary_id": "e2m",
+     "type": "send-email",
+     "links": {
+      "next": null
+     },
+     "data": {
+      "status": "draft",
+      "message": {
+       "from_email": "info@evolutiongolf.co.uk",
+       "from_label": "⛳ Evolution Golf",
+       "reply_to_email": "info@evolutiongolf.co.uk",
+       "subject_line": "A few quick checks before you buy",
+       "preview_text": "A few quick checks before you buy, and your 10% if it's unused.",
+       "template_ref": "e2m",
+       "smart_sending_enabled": true,
+       "transactional": false,
+       "add_tracking_params": true,
+       "name": "F4 E2 Members · Quick checks"
+      }
+     }
+    },
+    {
+     "temporary_id": "w1",
+     "type": "time-delay",
+     "links": {
+      "next": "e1"
+     },
+     "data": {
+      "unit": "hours",
+      "value": 1,
+      "secondary_value": 0,
+      "timezone": "profile"
+     }
+    },
+    {
+     "temporary_id": "e1",
+     "type": "send-email",
+     "links": {
+      "next": "d1"
+     },
+     "data": {
+      "status": "draft",
+      "message": {
+       "from_email": "info@evolutiongolf.co.uk",
+       "from_label": "⛳ Evolution Golf",
+       "reply_to_email": "info@evolutiongolf.co.uk",
+       "subject_line": "Left something behind?",
+       "preview_text": "We've kept your basket. Pick up where you left off.",
+       "template_ref": "e1",
+       "smart_sending_enabled": true,
+       "transactional": false,
+       "add_tracking_params": true,
+       "name": "F4 E1 · Left something behind?"
+      }
+     }
+    },
+    {
+     "temporary_id": "d1",
+     "type": "time-delay",
+     "links": {
+      "next": "big"
+     },
+     "data": {
+      "unit": "days",
+      "value": 1,
+      "secondary_value": 0,
+      "timezone": "profile",
+      "delay_until_time": "09:30"
+     }
+    },
+    {
+     "temporary_id": "big",
+     "type": "conditional-split",
+     "data": {
+      "profile_filter": {
+       "condition_groups": [
+        {
+         "conditions": [
+          {
+           "type": "profile-property",
+           "property": "event.$value",
+           "filter": {
+            "type": "numeric",
+            "operator": "greater-than-or-equal",
+            "value": 300
+           }
+          }
+         ]
+        }
+       ]
+      }
+     },
+     "links": {
+      "next_if_true": "e2hi",
+      "next_if_false": "e2lo"
+     }
+    },
+    {
+     "temporary_id": "e2hi",
+     "type": "send-email",
+     "links": {
+      "next": null
+     },
+     "data": {
+      "status": "draft",
+      "message": {
+       "from_email": "info@evolutiongolf.co.uk",
+       "from_label": "⛳ Evolution Golf",
+       "reply_to_email": "info@evolutiongolf.co.uk",
+       "subject_line": "Save 10% on your basket",
+       "preview_text": "Join first and 10% comes off your basket. Then 10% off one order every month.",
+       "template_ref": "e2hi",
+       "smart_sending_enabled": true,
+       "transactional": false,
+       "add_tracking_params": true,
+       "name": "F4 E2 £300+ · Save 10% on this basket"
+      }
+     }
+    },
+    {
+     "temporary_id": "e2lo",
+     "type": "send-email",
+     "links": {
+      "next": null
+     },
+     "data": {
+      "status": "draft",
+      "message": {
+       "from_email": "info@evolutiongolf.co.uk",
+       "from_label": "⛳ Evolution Golf",
+       "reply_to_email": "info@evolutiongolf.co.uk",
+       "subject_line": "5% off your basket",
+       "preview_text": "5% off everything with free membership, this basket included.",
+       "template_ref": "e2lo",
+       "smart_sending_enabled": true,
+       "transactional": false,
+       "add_tracking_params": true,
+       "name": "F4 E2 Under £300 · 5% off, free"
+      }
+     }
+    }
+   ]
+  }
+ }
+}
