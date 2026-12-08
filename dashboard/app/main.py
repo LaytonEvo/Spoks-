@@ -1004,6 +1004,29 @@ def review_evo_metrics(flow: str, period: str = "30d", by: str = "step", who=Dep
     return evoflows._get(f"/metrics?flow={flow}&period={period}&by={by}", fresh=True)
 
 
+@app.get("/review/evoflows/diff/{key}")
+def review_evo_diff(key: str, who=Depends(review_auth)):
+    """Read-only: how an email or flow on Evoflows differs from what the dashboard would push (for vetting drift findings)."""
+    import difflib
+    if key in evoflows.manifest()["flows"]:
+        st, res = evoflows._call("GET", f"/flows/{key}")
+        built = abtest.definition(key)
+        keys = ("trigger", "entry", "steps", "consent", "exit", "send_window", "utm")
+        a = json.dumps({k: built.get(k) for k in keys}, indent=1, sort_keys=True).splitlines()
+        b = json.dumps({k: (res or {}).get(k) for k in keys}, indent=1, sort_keys=True).splitlines()
+        return {"status": st, "diff": list(difflib.unified_diff(a, b, "dashboard", "evoflows", n=1, lineterm=""))[:200],
+                "evoflows_extra_keys": sorted(set(res or {}) - set(built))}
+    if key not in evoflows.template_keys():
+        raise HTTPException(404)
+    st, res = evoflows._call("GET", f"/templates/{key}")
+    mine = builder.template_body(key)["html"]
+    theirs = (res or {}).get("html") or ""
+    split = lambda h: re.sub(r">\s*<", ">\n<", h).splitlines()
+    return {"status": st, "len_dashboard": len(mine), "len_evoflows": len(theirs),
+            "diff": list(difflib.unified_diff(split(mine), split(theirs), "dashboard", "evoflows", n=0, lineterm=""))[:120],
+            "evoflows_keys": sorted((res or {}).keys())}
+
+
 @app.post("/review/request-fix")
 async def review_request_fix(request: Request, who=Depends(review_auth)):
     b = await request.json()
