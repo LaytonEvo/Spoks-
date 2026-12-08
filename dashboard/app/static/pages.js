@@ -488,6 +488,7 @@ function jtPanel(b) {
       ${order ? `<label>Days from order to dispatch <input data-jt="order_age_days" type="number" min="0" max="60" value="${JT.c.order_age_days}" style="width:80px"></label>` : ""}
       <label class="small"><input type="checkbox" data-jt="first_name" ${JT.c.first_name ? "checked" : ""}> We have their first name</label>
       ${b.key === "f1_welcome" ? `<label class="small"><input type="checkbox" data-jt="ordered_before" ${JT.c.ordered_before ? "checked" : ""}> Has ordered before</label>` : ""}
+      ${b.key === "f2_annual" ? `<label class="small"><input type="checkbox" data-jt="auto_renew" ${JT.c.auto_renew !== false ? "checked" : ""}> Plan renews automatically (untick: an old one-off plan)</label>` : ""}
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px"><span class="small muted">In the ${order ? "order" : "basket"}:</span>
       ${box("electric", "Electric trolley")}${box("push", "Push trolley")}${box("clubs", "New clubs")}${box("used", "Used clubs")}${box("shoes", "Shoes")}${box("other", "Something else")}</div>

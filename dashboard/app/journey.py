@@ -25,7 +25,7 @@ def _customer(c):
     except (TypeError, ValueError):
         age = 1
     return {"membership": m, "contents": sorted(has), "value": value, "first_name": bool(c.get("first_name", True)),
-            "order_age_days": age, "ordered_before": bool(c.get("ordered_before", False))}
+            "order_age_days": age, "ordered_before": bool(c.get("ordered_before", False)), "auto_renew": bool(c.get("auto_renew", True))}
 
 
 def _flags(c):
@@ -125,6 +125,8 @@ def _data(c):
     item = dict(builder.SAMPLE_ITEM, price=total, line_total=total)  # the template adds the £
     d.update(f, items=[item], total=total, recovery_url="https://evolutiongolf.co.uk/cart", link_qs="",
              unsubscribe_url="{{ .Tx.Data.unsubscribe_url }}",  # left for Evoflows: it requires the token in every template
+             event={"data": {"tier": {"free": "free", "annual": "annual"}.get(c["membership"], ""), "auto_renew": c.get("auto_renew", True),
+                             "renews_on": "8 December 2027", "renews_at": "2027-12-08", "billing": "shopify"}},  # F2: the portal's event
              order={**d["order"], "total": c["value"], "age_days": c["order_age_days"]})
     return d
 

@@ -612,3 +612,11 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - 7 Dec: opens/clicks in reporting: flow page KPIs (open/click rate with tracked-send count) and per-email opens/clicks counts; weekly series (opens_unique, clicks_unique, open_tracked, click_tracked) so Compare shows Evoflows rates over tracked sends; Monday summary 'Opens and clicks' panel and Slack lines; manager agent gets the rates and its note is updated.
 - 8 Dec: per-email open/click rates (Evoflows steps now carry open_tracked_sent/open_rate/click_tracked_sent/click_rate, FLOW_API §16) shown on each email card; '—' while nothing tracked.
 - 8 Dec: Evoflows now wraps links for click tracking and appends an open pixel when storing a template, so every email read as 'differs' (QA template_drift, New flows). evoflows.comparable() strips those (and link_qs) before comparing; verified by diffing every template. F9's real difference is the unapproved push-trolley condition.
+
+## 8 Dec 2026: Luke's go-live fix list (Layton: "tell your agent to turn on all flows")
+- F2 Annual pe5: renewal wording from the portal event (FLOW_API §17): auto_renew true → "renews on {renews_on}", false (old
+  one-offs) → "ends on … renew to keep it"; missing date/event → "in about a month". Subject and preview too. Go-checked in all 4
+  cases; builder.render now supports `with … else`. Drafted via /review/rebuild/f2_renewal.
+- F2 Free and F2 Annual flows: exit on membership_cancelled; F2 Annual trigger tier "annual" only (portal never sends annual_pro).
+- correct() now also updates subject/preview text (F1 E4's "Your monthly 10%" is in the preview).
+- Test as a customer: F2 Annual can set "renews automatically"; event data (renews_on etc.) included in test renders.

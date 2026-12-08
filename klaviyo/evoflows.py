@@ -208,6 +208,40 @@ def _electric_only(key, html):
     return html
 
 
+def _renew(on_auto, on_ends, fallback):
+    """F2 Annual renewal (Luke, 8 Dec 2026, FLOW_API §17): the portal's membership event carries renews_on (display date) and
+    auto_renew (true for Stripe and the current Shopify subscription, false only for old one-off plans). Missing data falls back."""
+    return ("{{ with .Tx.Data.event }}{{ with .data }}{{ if .auto_renew }}" + on_auto + "{{ else }}" + on_ends + "{{ end }}"
+            "{{ else }}" + fallback + "{{ end }}{{ else }}" + fallback + "{{ end }}")
+
+
+DATE = "{{ if .renews_on }} on {{ .renews_on }}{{ else }} in about a month{{ end }}"
+RENEWAL = {  # f2_pe5: exact approved text -> conditional text
+    "Your membership renews in about a month": _renew("Your membership renews" + DATE, "Your membership ends" + DATE,
+                                                      "Your membership renews in about a month"),
+    "We said we'd remind you before your £36 annual membership renews, so here it is.":
+        _renew("We said we'd remind you before your £36 annual membership renews, so here it is.",
+               "Your £36 annual membership doesn't renew by itself, so here's a reminder before it ends.",
+               "We said we'd remind you before your £36 annual membership renews, so here it is."),
+    "Happy with it? You don't need to do anything. Want to stop? You can cancel any time from your member portal before it renews.":
+        _renew("Happy with it? You don't need to do anything. Want to stop? You can cancel any time from your member portal before it renews.",
+               "Want to keep it? Renew from your member portal before it ends to keep your monthly 10% and everything below.",
+               "Happy with it? You don't need to do anything. Want to stop? You can cancel any time from your member portal before it renews."),
+    "A reminder before your £36 annual membership renews. Nothing to do if you're staying.":
+        _renew("A reminder before your £36 annual membership renews. Nothing to do if you're staying.",
+               "A reminder before your £36 annual membership ends. Renew to keep it.",
+               "A reminder before your £36 annual membership renews. Nothing to do if you're staying."),
+}
+
+
+def _renewal(key, text):
+    if key != "f2_pe5":
+        return text
+    for old, new in RENEWAL.items():
+        text = text.replace(old, new)
+    return text
+
+
 def pack_templates(pack, prefix, skip=()):
     pk = json.loads((ROOT.parent / "dashboard/app/drafts" / f"{pack}.json").read_text())
     out = {}
@@ -220,8 +254,9 @@ def pack_templates(pack, prefix, skip=()):
         for k, v in IMAGES.items():
             pv_html = pv_html.replace(k, v)
         PREVIEWS[f"{prefix}_{t['key']}"] = pv_html
-        out[f"{prefix}_{t['key']}"] = {"name": f"{prefix.upper()} {t['name']}", "subject": translate(t["subject"]),
-                                       "preview_text": translate(t["preview"]), "html": _electric_only(f"{prefix}_{t['key']}", translate(html)),
+        k = f"{prefix}_{t['key']}"
+        out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": _renewal(k, translate(t["subject"])),
+                                       "preview_text": _renewal(k, translate(t["preview"])), "html": _renewal(k, _electric_only(k, translate(html))),
                                        "from_name": t["sender"]}  # always explicit: "⛳ Evolution Golf" or "Alex at Evolution Golf"
     return out
 
@@ -353,6 +388,7 @@ def f2_free_flow():
                        "they're still on Free.",
         "trigger": {"type": "custom", "event_name": "membership_changed", "when": TIER("free")},
         "entry": {"one_active_per_contact": True},
+        "exit": {"on_event": ["membership_cancelled"]},  # Luke, 8 Dec 2026
         **COMMON,
         "utm": {"source": "evolutiongolf-email", "medium": "flow", "campaign": "f2-free"},
         "steps": [E("f2", "fe1"), W("w4", days=4, at="09:30"), {**E("f2", "fe2"), "when": still_free},
@@ -361,7 +397,7 @@ def f2_free_flow():
 
 
 def f2_annual_flow():
-    """Approved F2 Annual. Starts on membership_changed with the paid tier (annual_pro; "annual" in the contract's example).
+    """Approved F2 Annual. Starts on membership_changed with tier "annual" (Luke, 8 Dec 2026: the portal always sends "annual").
     Every email after the welcome checks they're still annual when due (Klaviyo: leaves if they stop being annual)."""
     annual = {"field": "flags.is_annual", "eq": True}
     A = lambda k, i=None: {**E("f2", k, i), "when": annual}
@@ -375,8 +411,9 @@ def f2_annual_flow():
         "key": "f2_annual", "name": "F2 Membership · Annual", "version": 1,
         "description": "New £36 annual members: welcome (day 0), member deals (day 3), first month (day 30), two months in (day 60), "
                        "the monthly 10% reminder (days 90 to 300), renewal reminder (day 335). Stops if they stop being annual.",
-        "trigger": {"type": "custom", "event_name": "membership_changed", "when": TIER("annual_pro", "annual")},
+        "trigger": {"type": "custom", "event_name": "membership_changed", "when": TIER("annual")},  # the portal always sends "annual"
         "entry": {"one_active_per_contact": True},
+        "exit": {"on_event": ["membership_cancelled"]},  # Luke, 8 Dec 2026
         **COMMON,
         "utm": {"source": "evolutiongolf-email", "medium": "flow", "campaign": "f2-annual"},
         "steps": steps,

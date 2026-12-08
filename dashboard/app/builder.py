@@ -291,10 +291,11 @@ def render(tpl, data):
                     piece, _ = block(item, ("end",))
                     body += piece
                 out.append(body)
-            elif word == "with":
+            elif word == "with":  # with … (else …) end
                 v = _eval(inner[5:], data, dot)
-                body, _ = block(v, ("end",))
-                out.append(body if v else "")
+                body, ended = block(v, ("end", "else"))
+                other = block(dot, ("end",))[0] if ended == "else" else ""
+                out.append(body if v else other)
             else:
                 v = _eval(inner, data, dot)
                 out.append(htmllib.escape(str(v)) if v not in (None, False) else "")

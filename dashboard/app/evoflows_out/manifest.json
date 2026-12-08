@@ -279,8 +279,8 @@
   },
   "f2_pe5": {
    "name": "F2 Annual E5 · Renewal reminder",
-   "subject": "Your membership renews in about a month",
-   "preview_text": "A reminder before your £36 annual membership renews. Nothing to do if you're staying.",
+   "subject": "{{ with .Tx.Data.event }}{{ with .data }}{{ if .auto_renew }}Your membership renews{{ if .renews_on }} on {{ .renews_on }}{{ else }} in about a month{{ end }}{{ else }}Your membership ends{{ if .renews_on }} on {{ .renews_on }}{{ else }} in about a month{{ end }}{{ end }}{{ else }}Your membership renews in about a month{{ end }}{{ else }}Your membership renews in about a month{{ end }}",
+   "preview_text": "{{ with .Tx.Data.event }}{{ with .data }}{{ if .auto_renew }}A reminder before your £36 annual membership renews. Nothing to do if you're staying.{{ else }}A reminder before your £36 annual membership ends. Renew to keep it.{{ end }}{{ else }}A reminder before your £36 annual membership renews. Nothing to do if you're staying.{{ end }}{{ else }}A reminder before your £36 annual membership renews. Nothing to do if you're staying.{{ end }}",
    "from_name": "⛳ Evolution Golf"
   }
  }

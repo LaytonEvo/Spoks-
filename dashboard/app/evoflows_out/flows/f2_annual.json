@@ -9,13 +9,17 @@
   "when": {
    "field": "event.data.tier",
    "in": [
-    "annual_pro",
     "annual"
    ]
   }
  },
  "entry": {
   "one_active_per_contact": true
+ },
+ "exit": {
+  "on_event": [
+   "membership_cancelled"
+  ]
  },
  "consent": "newsletter_only",
  "send_window": {

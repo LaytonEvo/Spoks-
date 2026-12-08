@@ -118,11 +118,16 @@ def correct(key, pairs, note, who):
     ht = builder._ht(v)
     before_tokens = builder.tokens(ht)
     done = []
+    subject, preview = v["subject"], v["preview_text"]
     for now, was in pairs:
+        # the inbox preview text also lives in the hidden preheader, so a pair may match in both
+        in_meta = now in subject or now in preview
+        subject, preview = subject.replace(now, was), preview.replace(now, was)
         hits = [x for x in dict.fromkeys([now, htmllib.escape(now, quote=False)]) if ht.count(x) == 1]
-        if not hits:
+        if not hits and not in_meta:
             raise ValueError(f"{key}: “{now[:60]}” isn't in the draft exactly once ({ht.count(now)} times).")
-        ht = ht.replace(hits[0], htmllib.escape(was, quote=False) if hits[0] != now else was, 1)
+        if hits:
+            ht = ht.replace(hits[0], htmllib.escape(was, quote=False) if hits[0] != now else was, 1)
         done.append({"before": now, "text": was})
     if builder.tokens(ht) != before_tokens or builder._tags(ht) != builder._tags(builder._ht(v)):
         raise ValueError(f"{key}: a correction touched layout or personalisation.")
@@ -134,17 +139,19 @@ def correct(key, pairs, note, who):
         for x in rec["versions"]:
             if x["status"] in ("draft", "approved"):
                 x["status"] = "replaced"
-        rec["versions"].append({"n": n, "status": "draft", "subject": v["subject"], "preview_text": v["preview_text"],
+        rec["versions"].append({"n": n, "status": "draft", "subject": subject, "preview_text": preview,
                                 "from_name": v["from_name"], "html_t": ht, "overrides": overrides, "html": html, "by": who,
                                 "at": builder._now(), "note": f"Reviewer correction: {note}"[:300]})
         builder._save(key, rec)
-    c = builder.checks(html, v["subject"])
+    c = builder.checks(html, subject)
     agents._record(key, [{"id": f"correction:{key}:{n}", "detail": f"Reviewer correction: {note}"}], "drafted", who,
                    (f"Draft v{n} saved, built on v{v.get('n', 0)}. " + " ".join(c["errors"] + c["warnings"]))[:500], n, done)
     return {"key": key, "n": n, "based_on": v.get("n", 0), "edits": done, "errors": c["errors"], "warnings": c["warnings"]}
 
 
-REBUILDS = {"f3_clarity": (["f3_e1m", "f3_e2m", "f3_e1hi", "f3_e2hi", "f3_e3h", "f3_e1lo", "f3_e2lo", "f3_e3lo"],
+REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 2026): the actual renewal date, and 'ends on … renew to "
+                                       "keep it' for old one-off plans"),
+            "f3_clarity": (["f3_e1m", "f3_e2m", "f3_e1hi", "f3_e2hi", "f3_e3h", "f3_e1lo", "f3_e2lo", "f3_e3lo"],
                            "F3 clarity rewrite (Layton, 4 Dec 2026): Back to my basket is the one button; membership as one panel under it")}
 
 
