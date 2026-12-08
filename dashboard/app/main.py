@@ -1023,7 +1023,8 @@ def review_evo_diff(key: str, who=Depends(review_auth)):
     theirs = (res or {}).get("html") or ""
     split = lambda h: re.sub(r">\s*<", ">\n<", h).splitlines()
     return {"status": st, "len_dashboard": len(mine), "len_evoflows": len(theirs),
-            "diff": list(difflib.unified_diff(split(mine), split(theirs), "dashboard", "evoflows", n=0, lineterm=""))[:120],
+            "diff": list(difflib.unified_diff(split(evoflows.comparable(mine)), split(evoflows.comparable(theirs)), "dashboard", "evoflows",
+                                              n=0, lineterm=""))[:120],
             "evoflows_keys": sorted((res or {}).keys())}
 
 

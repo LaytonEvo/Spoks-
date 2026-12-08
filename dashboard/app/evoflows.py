@@ -9,6 +9,7 @@ import datetime as dt
 import hashlib
 import hmac
 import json
+import re
 import threading
 import time
 import urllib.error
@@ -276,3 +277,14 @@ def test_send(key, to, who, sample=None):
 
 def template_keys():
     return sorted(f.stem for f in (OUT / "templates").glob("*.json"))
+
+
+# Evoflows adds tracking when it stores a template (Dec 2026): each link is wrapped for click tracking and an open pixel is
+# appended; link_qs (UTM) is added to links too. None of that is a difference in the email, so comparisons strip it.
+_CLICK = re.compile(r"\{\{ or \.Tx\.Data\.click_prefix `(https?://)` \}\}")
+_PIXEL = re.compile(r"\{\{ if \.Tx\.Data\.open_pixel \}\}.*?\{\{ end \}\}", re.S)
+_QS = re.compile(r"[?&](?:amp;)?\{\{ \.Tx\.Data\.link_qs \}\}")
+
+
+def comparable(html):
+    return _QS.sub("", _PIXEL.sub("", _CLICK.sub(r"\1", html or "")))

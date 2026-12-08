@@ -219,7 +219,7 @@ def _emails_differ(keys):
     """Templates whose html on Evoflows isn't what Approve would push now (tracking query strings ignored)."""
     import hashlib
     from . import agents, builder
-    h = lambda x: hashlib.sha256(agents.LINK_QS.sub("", x or "").encode()).hexdigest()
+    h = lambda x: hashlib.sha256(evoflows.comparable(x).encode()).hexdigest()
     out = []
     for k in keys:
         try:

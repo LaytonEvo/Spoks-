@@ -271,7 +271,7 @@ def _template_drift(keys, out):
     """Is what Evoflows sends the same as what the dashboard last published (or the approved build)?"""
     if not evoflows.enabled():
         return
-    h = lambda x: hashlib.sha256(LINK_QS.sub("", x or "").encode()).hexdigest()
+    h = lambda x: hashlib.sha256(evoflows.comparable(x).encode()).hexdigest()  # Evoflows' own tracking additions don't count
     for k in keys:
         try:
             st, res = evoflows._call("GET", f"/templates/{k}")
