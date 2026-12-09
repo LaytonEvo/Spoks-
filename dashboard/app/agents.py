@@ -245,7 +245,7 @@ def _flow_checks(out, snap):
         if not f:
             continue
         if f.get("status") == "not_pushed":
-            F("medium", "engine", "not_pushed", "Not on Evoflows yet.", "Approve it on New flows to approve.")
+            F("medium", "engine", "not_pushed", "Not on Evoflows yet.", "Approve it from the flow's page (Review and approve).")
             continue
         if f.get("consent") and f["consent"] != expected:
             F("high", "compliance", "consent", f"On Evoflows the consent is “{f['consent']}”; expected “{expected}”.", "Re-approve the flow.")
