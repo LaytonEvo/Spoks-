@@ -782,3 +782,10 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Open for Layton: does joining Free before checkout make *this* basket ship free over £30? £319–£349 baskets save less than the £36 fee
   (the £300 split, or £360?). "Cancel any time" is still in F1 e1, F9 and F4 e2hi (fixed when they move to the new design).
 - Drafts: `/review/rebuild/f3_web` (8) and `/review/rebuild/f2_qa` (9).
+
+## 9 Dec 2026 — F1 Welcome in the website design pack (after agent QA)
+- E1 leads with free membership (5% off member-only portal deals, free shipping over £30, points) after 2 unsubscribes from 9 sends;
+  E2 a Trustpilot "Still deciding?" band; E3 Alex's letter; E4 Free vs the Annual plan. Drafts via `/review/rebuild/f1_web`.
+- Confirmed by Layton (9 Dec): non-members earn no loyalty points (points are a membership benefit); the Annual plan's first-order 10%
+  has no cap or brand exclusions (the £360 example stands); replies to Alex's emails reach the team.
+- Still to confirm before E2 Hardware is ever sent: Klarna Pay in 3 and custom fitting.
