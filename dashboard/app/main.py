@@ -633,6 +633,30 @@ def api_builder_publish(key: str, n: int, user=Depends(auth)):
     return res
 
 
+@app.post("/api/builder/publish-many")
+async def api_builder_publish_many(request: Request, user=Depends(auth)):
+    """Publish several emails' new versions in one go (Layton, 9 Dec 2026). Each one goes through the same checks, approve and publish
+    as a single publish; one failing doesn't stop the rest. Only replaces templates: never switches a flow on or off."""
+    items = (await request.json()).get("items") or []
+    out = []
+    for it in items[:60]:
+        key, n = str(it.get("key", "")), int(it.get("n", 0))
+        try:
+            _tpl_key(key)
+            if builder._version(builder._load(key), n)["status"] == "draft":
+                builder.approve(key, n, user)
+            res = builder.publish(key, n, user)
+            out.append({"key": key, "n": n, "ok": True, "status": res["status"]})
+        except HTTPException as e:
+            out.append({"key": key, "n": n, "ok": False, "error": str(e.detail)})
+        except (ValueError, KeyError) as e:
+            out.append({"key": key, "n": n, "ok": False, "error": str(e)})
+    threading.Thread(target=evosnap.build, daemon=True).start()
+    if any(x["ok"] for x in out):
+        agents.qa_soon(f"{sum(x['ok'] for x in out)} emails published together")
+    return {"results": out}
+
+
 @app.post("/api/builder/{key}/restore-build")
 def api_builder_restore(key: str, user=Depends(auth)):
     res = _b(builder.restore_build, _tpl_key(key), user)

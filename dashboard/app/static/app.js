@@ -371,7 +371,7 @@ function renderFlow() {
       <p class="eyebrow">${platformTag(f)} ${esc(TF_LABEL[state.tf])} · ${evo ? (f.version ? `version ${esc(f.version)} on Evoflows` : "not on Evoflows yet") : `updated in Klaviyo ${esc((f.updated || "").slice(0, 10))}`}</p>
       <h1>${esc(f.name)} ${pill(f.status)}</h1>
       <p class="meta">${esc(f.trigger)}.${f.flow_filter ? ` Only if: ${esc(f.flow_filter)}.` : ""}${evo && f.exit ? ` Leaves if: ${esc(f.exit)}.` : ""} ${esc(re)}${evo && f.consent ? ` Consent: ${f.consent === "newsletter_only" ? "opted in to marketing only" : "customers (soft opt-in) and subscribers"}.` : ""}</p></div>
-      <div class="flow-actions">${evo ? `<a class="${f.status === "not_pushed" || f.differs ? "btn" : "btn-line"}" href="#draft/${esc(f.id)}">${f.status === "not_pushed" ? "Review and approve" : f.differs ? "Re-approve: behind what you approved" : "Approval and go-live checks"}</a>` : ""}
+      <div class="flow-actions">${evo && pubList(f).length ? `<button type="button" class="btn" id="pub-all">Publish all ${pubList(f).length} new versions</button>` : ""}${evo ? `<a class="${f.status === "not_pushed" || f.differs ? "btn" : "btn-line"}" href="#draft/${esc(f.id)}">${f.status === "not_pushed" ? "Review and approve" : f.differs ? "Re-approve: behind what you approved" : "Approval and go-live checks"}</a>` : ""}
       ${evo ? (ev.admin_url ? `<a href="${esc(ev.admin_url)}" target="_blank" rel="noopener">Open Evoflows admin ↗</a>` : "") : `<a href="https://www.klaviyo.com/flow/${esc(f.id)}/edit" target="_blank" rel="noopener">Open in Klaviyo ↗</a>`}</div></div>
     ${banner}
     <div class="kpis">${kpis}</div>
@@ -381,7 +381,33 @@ function renderFlow() {
       ${[["journey", "Journey"], ...(evo ? [["simulate", "Test a journey"], ["people", "People in it"]] : []), ["review", "Review"], ["notes", "Notes"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join("")}
     </div>
     <section id="tab-body"></section>`;
+  const pa = $("#pub-all");
+  if (pa) pa.addEventListener("click", () => publishAll(f, pa));
   renderTab(f);
+}
+
+// Layton, 9 Dec 2026: publish every new version in a flow at once (same checks as one at a time; never switches the flow on/off)
+function pubList(f) {
+  const seen = new Set(), out = [];
+  for (const m of messages(f.steps)) {
+    if (m.kind !== "email" || m.platform !== "evoflows" || seen.has(m.message_id) || !pendingN(m.message_id)) continue;
+    seen.add(m.message_id); out.push({ key: m.message_id, n: pendingN(m.message_id), name: m.name || m.message_id });
+  }
+  return out;
+}
+
+async function publishAll(f, btn) {
+  const list = pubList(f);
+  if (!confirm(`Publish these ${list.length} new versions to Evoflows?\n\n${list.map((x) => `• ${x.name} (v${x.n})`).join("\n")}\n\n`
+    + `Each is checked first, then replaces the live email. This doesn't switch ${f.name} on or off.`)) return;
+  btn.disabled = true; btn.textContent = `Publishing ${list.length}…`;
+  try {
+    const r = (await api("/api/builder/publish-many", { method: "POST", body: JSON.stringify({ items: list.map(({ key, n }) => ({ key, n })) }) })).results;
+    const bad = r.filter((x) => !x.ok);
+    alert(bad.length ? `Published ${r.length - bad.length} of ${r.length}. Not published:\n\n${bad.map((x) => `• ${x.key} v${x.n}: ${x.error}`).join("\n")}`
+      : `All ${r.length} published to Evoflows.`);
+  } catch (e) { alert(`Publishing failed: ${e.message || e}`); }
+  state.pendingAt = 0; location.reload();
 }
 
 async function renderTab(f) {
