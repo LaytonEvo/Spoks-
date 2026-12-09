@@ -721,3 +721,25 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Drafts: `rollout.REBUILDS["f2_web"]` (`/review/rebuild/f2_web`) replaces today's F2 word-correction drafts, because the new
   build already carries the corrected facts.
 - **9 Dec:** F2 header switched back to the live emails' logo (white, on a green bar). Layton: the pack's EG mark is a placeholder. Drafts from `/review/rebuild/f2_logo`.
+
+## 9 Dec 2026: dashboard simplified (Layton: "consolidate this and make the platform simpler to navigate")
+
+- **Menu:** To do · Performance · Advice · the flows · Brand · Settings.
+  - Settings holds: Engine & events, A/B tests, Email library, Theme (old-style emails) and Team.
+- **To do** (new home page, `todo.py`, `/api/todo`, `/review/todo`): one priority list, each item with one button, in three groups.
+  - Do now:
+    - emails to publish on live flows, with plan-fact corrections first;
+    - live flows behind the approved build;
+    - high QA findings.
+  - Next: flows to approve or switch on with Luke; undecided recommendations; failed agent fixes.
+  - Waiting on others: F4 and F8, waiting on Luke.
+- **Advice** (was Agents):
+  - "Start here" shows the top 5, ranked across the manager's brief, QA (grouped by finding) and design. Each has one
+    action: approve/later/reject, "Agent drafts the fix", "Not an issue", or preview/build/dismiss.
+  - Below that: compliance by flow. The full brief, every finding, design, fix history and the agents' context are folded away.
+- **Performance:** All flows overview, renamed. Compare, Monday summary and Roadmap (was Programme) are its tabs.
+- **New flows to approve:** out of the menu. Each Evoflows flow page has the button instead: "Review and approve",
+  "Re-approve" or "Approval and go-live checks".
+- **Brand** (was Brand & media): rebuilt on the website design pack, with a live sample (logo bar, headline, pill, green
+  band, footer), the new colours and fonts, and the rules. "Brand theme" became "Theme (old-style emails)" in Settings,
+  with a note: its controls don't reach the new-design emails.

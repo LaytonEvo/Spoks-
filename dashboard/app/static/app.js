@@ -8,7 +8,7 @@ const TF_LABEL = { last_30_days: "last 30 days", last_90_days: "last 90 days", l
 
 const state = { snap: null, status: null, tf: "last_90_days", flowId: null, draftId: null, tab: "journey", search: "", pvId: null, pvWidth: "600", sort: null, show: "evo", page: null, cmp: null };
 // Klaviyo-only pages (Fixes, A/B tests, Flow map) are retired from the menu; their code stays for reference.
-const PAGES = { todo: "To do", performance: "Performance", agents: "Advice", drafts: "Approve on Evoflows", emails: "Email library", media: "Brand & media", theme: "Brand theme", abtests: "A/B tests", programme: "Roadmap", compare: "Compare", summary: "Monday summary", evoflows: "Engine & events", team: "Team" };
+const PAGES = { todo: "To do", performance: "Performance", agents: "Advice", drafts: "Approve on Evoflows", emails: "Email library", media: "Brand", theme: "Theme (old-style emails)", abtests: "A/B tests", programme: "Roadmap", compare: "Compare", summary: "Monday summary", evoflows: "Engine & events", team: "Team" };
 const isEvo = (f) => f && f.platform === "evoflows";
 const STATUS_LABEL = { live: "live", off: "switched off", not_pushed: "not pushed", manual: "manual", draft: "draft" };
 const WIDE = window.matchMedia("(min-width: 1200px)");
@@ -74,7 +74,7 @@ function renderSidebar() {
   // Menu (Layton, 9 Dec 2026): To do, Performance, Advice; then the flows; then Brand and Settings. New flows to approve,
   // Programme, Compare and Monday summary aren't menu items any more: approving is on each flow's page, and the rest are
   // tabs on Performance. Their pages still open from links.
-  const TOP = ["todo", "performance", "agents"], BRAND = ["media", "theme"], TECH = ["evoflows", "abtests", "emails", "team"];
+  const TOP = ["todo", "performance", "agents"], BRAND = ["media"], TECH = ["evoflows", "abtests", "emails", "theme", "team"];
   for (const k of TOP) html += pageLink(k);
   // Each platform is a fold-out section; it opens by itself when you're on one of its flows or searching.
   const fold = (id, label, flows, groups) => {
@@ -87,7 +87,7 @@ function renderSidebar() {
     [["evo:live", "Live"], ["evo:off", "Built, switched off"], ["evo:not_pushed", "Not pushed yet"]]);
   html += fold("kl-group", "Klaviyo (being replaced)", state.snap.flows.filter((f) => !isEvo(f) && f.name.toLowerCase().includes(q)),
     [["klaviyo:live", "Live"], ["klaviyo:manual", "Manual"]]);
-  html += `<div class="nav-tech"><p class="group-label">Brand</p>${BRAND.map(pageLink).join("")}</div>`;
+  html += `<div class="nav-tech">${BRAND.map(pageLink).join("")}</div>`;
   html += `<div class="nav-tech"><p class="group-label">Settings</p>${TECH.filter((k) => k !== "team" || (state.status || {}).role === "admin").map(pageLink).join("")}</div>`;
   nav.innerHTML = html;
 }

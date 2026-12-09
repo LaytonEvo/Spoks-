@@ -75,7 +75,8 @@ function drawTheme() {
   const vrow = (v) => `<li><b>v${v.n}</b> <span class="stat ${{ draft: "todo", approved: "draft", published: "live" }[v.status] || "skip"}">${esc(v.status)}</span>
     <span class="muted small">by ${esc(v.by)} ${esc((v.at || "").slice(0, 16).replace("T", " "))}${v.approved_by ? ` · approved by ${esc(v.approved_by)}` : ""}${v.published_by ? ` · published by ${esc(v.published_by)}` : ""}${v.applied ? ` · applied to ${v.applied.ok} of ${v.applied.total} emails` : ""}</span>
     ${v.status === "draft" ? `<button type="button" class="link-btn" data-th-approve="${v.n}">Approve</button>` : ""}${v.status === "approved" ? `<button type="button" class="link-btn" data-th-publish="${v.n}">Publish to every email</button>` : ""}</li>`;
-  $("#main").innerHTML = `<p class="eyebrow">Design</p><h1>Brand theme <span class="stat ${st[0]}">${esc(st[1])}${ed.n ? ` · v${ed.n}` : ""}</span></h1>
+  $("#main").innerHTML = `<p class="eyebrow">Settings</p><h1>Theme for old-style emails <span class="stat ${st[0]}">${esc(st[1])}${ed.n ? ` · v${ed.n}` : ""}</span></h1>
+    <p class="flag medium" style="max-width:90ch">These controls only change emails still in the old design (F1, F3 and F9 until they move to the new look). The new-design emails, starting with F2, follow the <a href="#media">Brand</a> page and aren't affected. This page goes once every email has moved.</p>
     <p class="muted" style="max-width:90ch">Fonts, colours, headline size and button corners for every email. Change them here and preview any email; publishing re-sends every email to Evoflows in the new look. An email can still have its own design (set in its editor), which wins over the theme.</p>
     <div class="ds-wrap">
       <aside class="panel">${dsControls(DS.theme, d.options, def, "brand")}

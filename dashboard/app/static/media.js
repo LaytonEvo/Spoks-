@@ -13,7 +13,17 @@ async function renderMedia() {
     ${x.uploaded && x.uploaded.ai ? `<span class="m-badge ai" title="${esc(x.uploaded.prompt || "")}">AI-generated</span>` : ""}
     ${x.uploaded && x.uploaded.licence && !x.uploaded.ai ? `<span class="small">${x.uploaded.licence_url ? `<a href="${esc(x.uploaded.licence_url)}" target="_blank" rel="noopener">${esc(x.uploaded.licence)}</a>` : esc(x.uploaded.licence)}${x.uploaded.credit ? ` · ${x.uploaded.credit_url ? `<a href="${esc(x.uploaded.credit_url)}" target="_blank" rel="noopener">${esc(x.uploaded.credit)}</a>` : esc(x.uploaded.credit)}` : ""}${x.uploaded.needs_credit ? ` <span class="m-badge warn">credit needed</span>` : ""}</span>` : ""}
     <button type="button" class="link-btn small" data-copy="${esc(x.url)}">Copy link</button></figcaption></figure>`;
-  $("#main").innerHTML = `<p class="eyebrow">Brand & media</p><h1>The brand, and every image in the emails</h1>
+  const G = "#0a3a28", F = "#a7e3c3", D = "'Schibsted Grotesk',Arial,sans-serif", S = "'Atkinson Hyperlegible',Arial,sans-serif";
+  const sample = `<div class="panel"><h3>How it looks</h3><p class="muted small">The pieces every email is built from, as in the new F2 emails.</p>
+    <div style="max-width:600px;border:1px solid #e3e8e5;background:#fff">
+      <div style="background:${G};padding:18px 24px;display:flex;justify-content:space-between;align-items:center"><img src="https://cdn.shopify.com/s/files/1/0499/9014/0061/files/eg-email-logo-white.png?v=1791803434" alt="Evolution Golf" style="width:150px;height:auto"><span style="font:700 14px ${S};color:#fff">Member portal</span></div>
+      <div style="padding:24px"><p style="margin:0;font:800 30px/32px ${D};letter-spacing:-.03em;color:#16201b">A headline in two short lines</p><p style="margin:10px 0 0;font:18px/26px ${S};color:#16201b">One plain line that says what the golfer gets.</p>
+        <span style="display:inline-block;margin-top:16px;padding:0 24px;border-radius:999px;background:${G};font:700 16px/46px ${S};color:#fff">Primary button</span></div>
+      <div style="background:${G};padding:24px"><p style="margin:0;font:700 14px ${S};color:${F}">Kicker</p><p style="margin:0;font:800 64px/64px ${D};letter-spacing:-.04em;color:${F}">10%</p><p style="margin:6px 0 0;font:800 20px/26px ${D};color:#fff">The green band: one figure, one point</p>
+        <span style="display:inline-block;margin-top:16px;padding:0 24px;border-radius:999px;background:#fff;font:700 16px/48px ${S};color:${G}">Button on green</span></div>
+      <div style="background:#072a1d;padding:18px 24px;font:13px/20px ${S};color:#cfd9d3"><b style="color:#fff">Evolution Golf</b> · Free UK delivery over £50 · Unit 3, Parvaneh Park, Ringwood · Unsubscribe</div></div>
+    <p class="muted small" style="margin-top:10px">Source: the website design pack (docs/source/website-design-pack), adopted for every email on 9 Dec 2026. F2 is built in it; F1, F3, F9, F4 and F8 move next.</p></div>`;
+  $("#main").innerHTML = `<p class="eyebrow">Brand</p><h1>The brand, and every image in the emails</h1>${sample}
     <div class="m-grid2">
       <div class="panel"><h3>Colours</h3><div class="m-swatches">${b.colours.map(([n, hex, use]) => `<div class="m-sw"><span style="background:${esc(hex)}"></span><b>${esc(n)}</b><code>${esc(hex)}</code><span class="muted small">${esc(use)}</span></div>`).join("")}</div>
         <h3>Fonts</h3><ul>${b.fonts.map(([f, fb, use]) => `<li><b>${esc(f)}</b> (falls back to ${esc(fb)}): ${esc(use)}</li>`).join("")}</ul></div>

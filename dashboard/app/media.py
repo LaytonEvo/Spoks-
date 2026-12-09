@@ -24,16 +24,25 @@ SHOPIFY_API = "2025-10"
 IMG = re.compile(r"<img\b[^>]*>", re.I)
 ATTR = lambda tag, a: (re.search(rf'\b{a}="([^"]*)"', tag) or [None, ""])[1]
 
-BRAND = {
-    "colours": [("Brand green", "#0F3B2A", "Header, footer, buttons, rules, links"), ("Eyebrow green", "#24563F", "Small capitals above headlines"),
-                ("Headline ink", "#161816", "Headlines"), ("Body text", "#2E322F", "Paragraphs"), ("Muted", "#626862", "Small print"),
-                ("Stone", "#F1F3F1", "The one tinted panel per email, never behind an image"), ("White", "#FFFFFF", "The email background, always")],
-    "fonts": [("Montserrat 600", "Arial", "Headlines"), ("Inter 400/500/600", "Arial", "Everything else")],
-    "rules": ["One primary button per email.", "At most one stone panel per email.", "Corners 0–2px. No cream, beige, mint or gold.",
-              "Benefits as tables, no icons in new emails.", "White email background. Any image with a white or transparent background "
-              "(product shots, packshots, cut-outs) sits on pure white.", "Photos: JPG, 1200 px wide for a full-width image (shown at 600), "
-              "under 250 KB where possible. No text on photos.", "Every image needs alt text describing it.",
-              "Members' delivery line: “Free delivery over £10” (“Normally £50 for non-members”).",
+BRAND = {  # the website design pack (docs/source/website-design-pack), as Layton adopted it for every email on 9 Dec 2026
+    "colours": [("Evo green", "#0a3a28", "The header bar, buttons, links and the one green band per email"),
+                ("Evo green dark", "#072a1d", "The footer"),
+                ("Fern", "#a7e3c3", "Accent on green only: the band's kicker and big figure. Never on white"),
+                ("Ink", "#16201b", "Headlines and body text"), ("Text grey", "#56605b", "Secondary text and small print"),
+                ("Border", "#e3e8e5", "Hairlines and table rules"), ("Mist", "#f3f5f4", "The page around the email; product tiles"),
+                ("White", "#ffffff", "The email body; text on green")],
+    "fonts": [("Schibsted Grotesk 700/800", "Arial", "Headlines, figures and prices"), ("Atkinson Hyperlegible 400/700", "Arial", "Everything else")],
+    "rules": ["The logo from the live emails: white, on the green header bar (the pack's EG mark is a placeholder).",
+              "One green band per email: kicker and big figure in fern, an on-green panel of rows, a white pill button.",
+              "One primary button per email. Buttons are pills (Outlook shows square corners, which is fine).",
+              "Corners: 20px on panels and tiles, pills on buttons. No shadows, no gradients.",
+              "Sentence case everywhere. No all-caps and no tracked capitals.",
+              "No course artwork or decoration: photos only where they show the product or the game.",
+              "White email body on a mist page. Product shots and cut-outs sit on pure white or a mist tile.",
+              "Every image needs alt text describing it. Photos: JPG, 1200 px wide, under 250 KB, no text on photos.",
+              "Plan facts as on the plans page: Free = free shipping over £30, 5% off member portal deals; Annual £36 = 10% off the "
+              "first order then one order a month, 15% off portal deals, free shipping over £10, four free returns, a monthly giveaway entry.",
+              "Address: Unit 3, Parvaneh Park, Embankment Way, Ringwood BH24 1WL.",
               "No discount codes, no false urgency or deadlines (DMCC Act 2024), no invented reviews or figures."],
 }
 
