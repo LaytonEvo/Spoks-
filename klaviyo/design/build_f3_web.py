@@ -149,9 +149,9 @@ def annual_band(ctx):
     note = ("The Annual plan is £36 a year and renews yearly. Cancel from your member portal. "
             "Member discounts can't be combined with other offers.")
     rows = [("Then every month", "10% off one order"), ("Free shipping", "Orders over £10"), ("Free returns", "Four a year")]
-    join = band("Join the Annual plan before you check out and get", "10%", f"off this {value(ctx)} basket", rows,
+    join = band("Join the Annual plan first and get", "10%", f"off this {value(ctx)} basket", rows,
                 "Join the Annual plan first", JOIN, note=note, outline=True)
-    up = band("Upgrade to the Annual plan before you check out and get", "10%", f"off this {value(ctx)} basket", rows,
+    up = band("Upgrade to the Annual plan first and get", "10%", f"off this {value(ctx)} basket", rows,
               "Upgrade to the Annual plan first", JOIN, note=note, outline=True)
     return is_free(ctx, up, join)
 
