@@ -218,7 +218,7 @@ async function renderCompare() {
       </tbody></table></div>
       <div class="panel" style="margin-top:14px">${lines({ name: "A", color: SERIES.now, values: pick(aw, aRange) }, { name: "B", color: SERIES.before, values: pick(bw, bRange) }, lab, { title: "Revenue per week" })}</div>`;
   }
-  $("#main").innerHTML = `<p class="eyebrow">Compare</p><h1>Before and after</h1>
+  $("#main").innerHTML = `<p class="eyebrow">Performance</p><h1>Before and after</h1>${perfTabs("compare")}
     <p class="muted" style="max-width:80ch">Pick a new flow on Evoflows (A) and the Klaviyo flow it replaces (B). Evoflows' opens and clicks only count from when tracking started (Dec 2026), so they stay blank for weeks before that, and its revenue counts orders after one of its emails. Opens are approximate on both: some mail apps open emails automatically. Once A has started sending, A's weeks since launch are set against the same number of weeks of B just before launch, so both cover similar conditions.</p>
     ${presets.length ? `<div class="presets">${presets.map((p) => p.a && p.b ? `<button type="button" class="btn-soft" data-preset="${esc(p.a)}|${esc(p.b)}">${esc(p.label)}</button>` : `<span class="muted">${esc(p.label)}: can't find “${esc(p.missing)}”</span>`).join("")}</div>` : ""}
     <div class="pickers"><label>A (new) ${sel("cmp-a", state.cmp.a)}</label><label>B (old / before) ${sel("cmp-b", state.cmp.b)}</label></div>${body}`;
@@ -263,7 +263,7 @@ async function renderProgramme() {
   }).join("");
   const gaps = state.snap.flows.filter((f) => rated.get(f.id).verdict.label === "Not sending");
   const open = prog.questions.filter((q) => !q.answered);
-  $("#main").innerHTML = `<p class="eyebrow">Programme</p><h1>Build Pack progress</h1>
+  $("#main").innerHTML = `<p class="eyebrow">Performance</p><h1>Roadmap</h1>${perfTabs("programme")}
     <div class="kpis">
       <div class="kpi"><div class="label">Live</div><div class="value">${counts.live}</div></div>
       <div class="kpi"><div class="label">On Evoflows, switched off</div><div class="value">${counts.draft}</div></div>
@@ -314,7 +314,7 @@ async function renderSummary() {
   const t = s.totals;
   const link = (id, name) => `<a href="#flow/${esc(id)}">${esc(name)}</a>`;
   const vsAvg = (now, avg) => chip({ ...change(now, avg), weeks: 4 }, true, "vs the 4-week average");
-  $("#main").innerHTML = `<p class="eyebrow">Monday summary${s.week_of ? ` · week of ${esc(weekLabel(s.week_of))}` : ""}</p><h1>Last week in the flows</h1>
+  $("#main").innerHTML = `<p class="eyebrow">Monday summary${s.week_of ? ` · week of ${esc(weekLabel(s.week_of))}` : ""}</p><h1>Last week in the flows</h1>${perfTabs("summary")}
     <div class="summary-actions">${s.slack_enabled
       ? `<button type="button" class="btn" id="send-summary">Post to Slack now</button><span class="muted">Posts automatically on Mondays from 08:00.${s.last_sent ? ` Last posted ${esc(s.last_sent.slice(0, 16).replace("T", " "))} UTC.` : ""}</span>`
       : `<span class="muted">Not posting anywhere. To get this in Slack every Monday at 08:00, add a Slack incoming-webhook address as <code>SLACK_WEBHOOK_URL</code> in Railway Variables.</span>`}</div>

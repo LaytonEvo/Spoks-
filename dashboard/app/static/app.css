@@ -569,3 +569,6 @@ section.panel { margin-bottom: 16px; }
 .todo-item .todo-act{flex:0 0 auto;white-space:nowrap}
 .todo-now{border-left:4px solid var(--high,#b3261e)}
 .todo-waiting{opacity:.85}
+.flow-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.flow-head a.btn{color:#fff}
+.perf-tabs{margin:8px 0 18px}

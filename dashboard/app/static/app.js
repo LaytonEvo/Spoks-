@@ -8,7 +8,7 @@ const TF_LABEL = { last_30_days: "last 30 days", last_90_days: "last 90 days", l
 
 const state = { snap: null, status: null, tf: "last_90_days", flowId: null, draftId: null, tab: "journey", search: "", pvId: null, pvWidth: "600", sort: null, show: "evo", page: null, cmp: null };
 // Klaviyo-only pages (Fixes, A/B tests, Flow map) are retired from the menu; their code stays for reference.
-const PAGES = { todo: "To do", performance: "Performance", agents: "Advice", drafts: "New flows to approve", emails: "Emails", media: "Brand & media", theme: "Brand theme", abtests: "A/B tests", programme: "Programme", compare: "Compare", summary: "Monday summary", evoflows: "Engine & events", team: "Team" };
+const PAGES = { todo: "To do", performance: "Performance", agents: "Advice", drafts: "Approve on Evoflows", emails: "Email library", media: "Brand & media", theme: "Brand theme", abtests: "A/B tests", programme: "Roadmap", compare: "Compare", summary: "Monday summary", evoflows: "Engine & events", team: "Team" };
 const isEvo = (f) => f && f.platform === "evoflows";
 const STATUS_LABEL = { live: "live", off: "switched off", not_pushed: "not pushed", manual: "manual", draft: "draft" };
 const WIDE = window.matchMedia("(min-width: 1200px)");
@@ -71,8 +71,11 @@ function renderSidebar() {
   }).join("");
   let html = "";
   const pageLink = (k) => `<a class="flow-link page-link" href="#${k}" ${state.page === k || (k === "todo" && !state.page && !state.flowId) ? 'aria-current="true"' : ""}><span class="fname">${PAGES[k]}${k === "todo" && state.todoN ? ` <span class="ag-count hot">${state.todoN}</span>` : ""}</span></a>`;
-  const TECH = ["evoflows", "team"];  // operational pages sit at the bottom, below the flows
-  for (const k of Object.keys(PAGES).filter((k) => !TECH.includes(k))) html += pageLink(k);
+  // Menu (Layton, 9 Dec 2026): To do, Performance, Advice; then the flows; then Brand and Settings. New flows to approve,
+  // Programme, Compare and Monday summary aren't menu items any more: approving is on each flow's page, and the rest are
+  // tabs on Performance. Their pages still open from links.
+  const TOP = ["todo", "performance", "agents"], BRAND = ["media", "theme"], TECH = ["evoflows", "abtests", "emails", "team"];
+  for (const k of TOP) html += pageLink(k);
   // Each platform is a fold-out section; it opens by itself when you're on one of its flows or searching.
   const fold = (id, label, flows, groups) => {
     if (!flows.length) return "";
@@ -84,7 +87,8 @@ function renderSidebar() {
     [["evo:live", "Live"], ["evo:off", "Built, switched off"], ["evo:not_pushed", "Not pushed yet"]]);
   html += fold("kl-group", "Klaviyo (being replaced)", state.snap.flows.filter((f) => !isEvo(f) && f.name.toLowerCase().includes(q)),
     [["klaviyo:live", "Live"], ["klaviyo:manual", "Manual"]]);
-  html += `<div class="nav-tech"><p class="group-label">Technical</p>${TECH.filter((k) => k !== "team" || (state.status || {}).role === "admin").map(pageLink).join("")}</div>`;
+  html += `<div class="nav-tech"><p class="group-label">Brand</p>${BRAND.map(pageLink).join("")}</div>`;
+  html += `<div class="nav-tech"><p class="group-label">Settings</p>${TECH.filter((k) => k !== "team" || (state.status || {}).role === "admin").map(pageLink).join("")}</div>`;
   nav.innerHTML = html;
 }
 document.addEventListener("click", (e) => {
@@ -168,6 +172,10 @@ function trendCell(f) {
 }
 
 // ---------- overview ----------
+function perfTabs(active) {
+  return `<nav class="ag-tabs perf-tabs">${[["performance", "Overview"], ["compare", "Compare"], ["summary", "Monday summary"], ["programme", "Roadmap"]]
+    .map(([k, l]) => `<a class="ag-tab" href="#${k}" aria-current="${active === k}">${l}</a>`).join("")}</nav>`;
+}
 function renderOverview() {
   // Headline numbers and "needs attention" follow the platform filter (Evoflows by default).
   const scope = state.show === "evo" ? state.snap.flows.filter(isEvo) : state.show === "klaviyo" ? state.snap.flows.filter((f) => !isEvo(f)) : state.snap.flows;
@@ -209,7 +217,7 @@ function renderOverview() {
   const nAttention = state.snap.flows.filter((f) => rated.get(f.id).attention).length;
   $("#main").innerHTML = `
     <p class="eyebrow">${{ evo: "Evoflows", klaviyo: "Klaviyo (being replaced)" }[state.show] || "All flows"} · ${esc(TF_LABEL[state.tf])}</p>
-    <h1>Performance</h1>
+    <h1>Performance</h1>${perfTabs("performance")}
     <div class="kpis">
       <div class="kpi"><div class="label">Live flows</div><div class="value">${live.length}</div><div class="kpi-sub">${state.show === "evo" ? `${scope.length - live.length} built, switched off` : `${live.filter(isEvo).length} on Evoflows · ${live.filter((f) => !isEvo(f)).length} on Klaviyo`}</div></div>
       <div class="kpi"><div class="label">Sends</div><div class="value">${n(sends)}</div></div>
@@ -337,7 +345,7 @@ function renderFlow() {
     : kpi("Sends", n(t.recipients)) + kpi("Open rate (email)", pct(t.open_rate)) + kpi("Click rate", pct(t.click_rate)) + kpi("Orders", n(t.conversions))
       + kpi("Revenue", gbp(t.revenue)) + kpi("Revenue per send", t.recipients ? gbp(t.revenue_per_recipient, 2) : "–");
   const banner = evo
-    ? `${f.status !== "live" ? `<div class="panel note-panel"><p><b>${f.status === "off" ? "Built, checked and on Evoflows, switched off." : "Approved here, not on Evoflows yet."}</b> ${f.status === "off" ? "Luke switches it on after the staff test." : "Push it from New flows to approve."}${(f.replaces || []).length ? ` When it goes on, switch off in Klaviyo in the same hour: ${f.replaces.map(esc).join(", ")}.` : ""}</p></div>` : ""}
+    ? `${f.status !== "live" ? `<div class="panel note-panel"><p><b>${f.status === "off" ? "Built, checked and on Evoflows, switched off." : "Approved here, not on Evoflows yet."}</b> ${f.status === "off" ? "Luke switches it on after the staff test." : "Approve it with the button above."}${(f.replaces || []).length ? ` When it goes on, switch off in Klaviyo in the same hour: ${f.replaces.map(esc).join(", ")}.` : ""}</p></div>` : ""}
        ${(f.deviations || []).length ? `<details class="panel fix-steps"><summary>Differences from the approved Klaviyo version (${f.deviations.length})</summary><ul>${f.deviations.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></details>` : ""}`
     : f.replaced_by ? `<div class="panel note-panel"><p>Being replaced by <a href="#flow/${esc(f.replaced_by.id)}"><b>${esc(f.replaced_by.name)}</b></a> on Evoflows (${esc(STATUS_LABEL[f.replaced_by.status] || f.replaced_by.status)}). Switch this off in Klaviyo in the same hour that one goes on.</p></div>` : "";
   $("#main").innerHTML = `
@@ -345,7 +353,8 @@ function renderFlow() {
       <p class="eyebrow">${platformTag(f)} ${esc(TF_LABEL[state.tf])} · ${evo ? (f.version ? `version ${esc(f.version)} on Evoflows` : "not on Evoflows yet") : `updated in Klaviyo ${esc((f.updated || "").slice(0, 10))}`}</p>
       <h1>${esc(f.name)} ${pill(f.status)}</h1>
       <p class="meta">${esc(f.trigger)}.${f.flow_filter ? ` Only if: ${esc(f.flow_filter)}.` : ""}${evo && f.exit ? ` Leaves if: ${esc(f.exit)}.` : ""} ${esc(re)}${evo && f.consent ? ` Consent: ${f.consent === "newsletter_only" ? "opted in to marketing only" : "customers (soft opt-in) and subscribers"}.` : ""}</p></div>
-      ${evo ? (ev.admin_url ? `<a href="${esc(ev.admin_url)}" target="_blank" rel="noopener">Open Evoflows admin ↗</a>` : "") : `<a href="https://www.klaviyo.com/flow/${esc(f.id)}/edit" target="_blank" rel="noopener">Open in Klaviyo ↗</a>`}</div>
+      <div class="flow-actions">${evo ? `<a class="${f.status === "not_pushed" || f.differs ? "btn" : "btn-line"}" href="#draft/${esc(f.id)}">${f.status === "not_pushed" ? "Review and approve" : f.differs ? "Re-approve: behind what you approved" : "Approval and go-live checks"}</a>` : ""}
+      ${evo ? (ev.admin_url ? `<a href="${esc(ev.admin_url)}" target="_blank" rel="noopener">Open Evoflows admin ↗</a>` : "") : `<a href="https://www.klaviyo.com/flow/${esc(f.id)}/edit" target="_blank" rel="noopener">Open in Klaviyo ↗</a>`}</div></div>
     ${banner}
     <div class="kpis">${kpis}</div>
     ${flowTrendPanel(f)}
@@ -579,6 +588,8 @@ window.addEventListener("hashchange", route);
   if (!state.snap.timeframes.includes(state.tf)) state.tf = state.snap.timeframes[0] || "last_90_days";
   route();
   if (!state.snap.flows.length || state.status.running) pollStatus();
+  // the To do count in the menu, whichever page you land on
+  api("/api/todo").then((d) => { if (state.todoN !== d.counts.now) { state.todoN = d.counts.now; renderSidebar(); } }).catch(() => {});
 })();
 
 WIDE.addEventListener("change", () => { if (state.snap && state.draftId) renderDraft(); else if (state.snap && state.flowId && state.tab === "journey") renderFlow(); });
