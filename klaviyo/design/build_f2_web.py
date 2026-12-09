@@ -201,7 +201,7 @@ def fe2(ctx):
             + h2("Free and the Annual plan, side by side")
             + compare(COMPARE)
             + para("Got a bigger buy coming up? Upgrade first and your first order on the plan gets 10% off. For example, on a £360 order "
-                   "that's £36 off: the whole year's membership back in one go. " + "The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0")
+                   "that's £36 off. " + "The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0")
             + QUESTIONS
             + END)
     return shell(ctx, body, "10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.")
@@ -234,7 +234,7 @@ def pe1(ctx):
                    "Open my member portal", PORTAL)
             + h2("Make the most of it")
             + steps([("Save your first 10% for something big",
-                      "For example, on a £360 order that's £36 off: the year's membership back in one order."),
+                      "For example, on a £360 order that's £36 off."),
                      ("Then one order every month", "Every month, one order gets 10% off. Your 10% is in your member portal."),
                      ("The rest is yours too", "1.25x loyalty points, one giveaway entry a month, partner perks, and +5% on trade-ins once "
                                               "you've been a member for 60 days.")])

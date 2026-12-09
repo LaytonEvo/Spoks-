@@ -284,7 +284,7 @@
   "f1_e1": {
    "name": "F1 E1 · Welcome",
    "subject": "Welcome to Evolution Golf: here's what membership gets you",
-   "preview_text": "Membership opens our member portal: free to join, with 5% off member-only deals and free shipping over £30.",
+   "preview_text": "It's free to join: free shipping over £30 (not £50), loyalty points, and 5% off the deals in our member portal.",
    "from_name": "⛳ Evolution Golf"
   },
   "f1_e2e": {
@@ -295,13 +295,13 @@
   },
   "f1_e3": {
    "name": "F1 E3 · From Alex",
-   "subject": "Got a golf question? Ask me",
-   "preview_text": "Reply with a bit about your golf and I'll give you an honest recommendation.",
+   "subject": "Buying something? Ask me first",
+   "preview_text": "Tell me what you're looking at and how you'll use it, and I'll give you an honest recommendation.",
    "from_name": "Alex at Evolution Golf"
   },
   "f1_e4": {
    "name": "F1 E4 · Two ways to pay less",
-   "subject": "Free or the Annual plan: which suits you?",
+   "subject": "Free membership or the Annual plan: which suits you?",
    "preview_text": "Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.",
    "from_name": "⛳ Evolution Golf"
   },

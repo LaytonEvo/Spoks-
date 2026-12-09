@@ -177,7 +177,12 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                               "F3: Trustpilot stars back with the real score beside them, 4.8 out of 5 from 636 reviews (Layton's profile, 9 Dec 2026)"),
             "f1_web": (["f1_e1", "f1_e2e", "f1_e3", "f1_e4"],
                        "F1 in the website design pack after agent QA (Layton, 9 Dec 2026): E1 leads with free membership (5% off member-only "
-                       "deals, free shipping over £30) after 2 unsubscribes from 9; E2 a Trustpilot band; E4 Free and the Annual plan side by side")}
+                       "deals, free shipping over £30) after 2 unsubscribes from 9; E2 a Trustpilot band; E4 Free and the Annual plan side by side"),
+            "f1_reader": (["f1_e1", "f1_e2e", "f1_e3", "f1_e4"],
+                          "F1 after Layton's review and a reader's-view QA (9 Dec 2026): E1 explains membership and lists both plans in full; "
+                          "E2 six ways we help; E3 a clearer ask from Alex; E4 the worked example first, Trustpilot added; no 'pays for itself'"),
+            "f2_no_payback": (["f2_fe2", "f2_pe1"],
+                              "F2: '£360 order = £36 off' kept, 'the year's membership back' removed (Layton, 7 Oct: never claim it pays for itself)")}
 
 
 def from_build(name, who):
