@@ -44,14 +44,11 @@
    "file": "f1-welcome-v3/e1.html",
    "template_name": "EG · F1 v3 · E1 · Welcome",
    "name": "E1 · Welcome",
-   "subject": "Welcome in. Here's how to pay less, no code needed",
-   "preview": "10% off your first order with membership, and every month after. No codes to chase.",
+   "subject": "Welcome to Evolution Golf. Membership's free to join",
+   "preview": "Free membership: 5% off member portal deals, free shipping over £30 and points on every order.",
    "when": "Straight away",
    "sender": "⛳ Evolution Golf",
-   "photos_file": "f1-welcome-v3/e1.photos.html",
-   "photos": [
-    "W1"
-   ]
+   "preview_file": "f1-welcome-v3/e1.preview.html"
   },
   {
    "key": "e2h",
@@ -62,10 +59,7 @@
    "preview": "How to choose a trolley, why we fit clubs first, and the used route in.",
    "when": "Day 1 · looked at trolleys or clubs",
    "sender": "⛳ Evolution Golf",
-   "photos_file": "f1-welcome-v3/e2h.photos.html",
-   "photos": [
-    "W2"
-   ]
+   "preview_file": "f1-welcome-v3/e2h.preview.html"
   },
   {
    "key": "e2e",
@@ -76,10 +70,7 @@
    "preview": "Spiked or spikeless, staying dry, and which ball. Answered straight.",
    "when": "Day 1 · everyone else",
    "sender": "⛳ Evolution Golf",
-   "photos_file": "f1-welcome-v3/e2e.photos.html",
-   "photos": [
-    "W3"
-   ]
+   "preview_file": "f1-welcome-v3/e2e.preview.html"
   },
   {
    "key": "e3",
@@ -90,10 +81,7 @@
    "preview": "Reply to this email and a real person who plays will answer.",
    "when": "Day 3",
    "sender": "Alex at Evolution Golf",
-   "photos_file": "f1-welcome-v3/e3.photos.html",
-   "photos": [
-    "A1"
-   ]
+   "preview_file": "f1-welcome-v3/e3.preview.html"
   },
   {
    "key": "e4",
@@ -101,19 +89,10 @@
    "template_name": "EG · F1 v3 · E4 · Two ways to pay less",
    "name": "E4 · Two ways to pay less",
    "subject": "Two ways to pay less at Evolution Golf",
-   "preview": "Your monthly 10%, member deals and a monthly prize draw. No codes to chase.",
-   "when": "Day 6",
-   "sender": "⛳ Evolution Golf"
-  },
-  {
-   "key": "e1b",
-   "file": "f1-welcome-v3/e1b.html",
-   "template_name": "EG · F1 v3 · E1 · Welcome · Test B (brighter button)",
-   "name": "E1 · Welcome · Test B (brighter button)",
-   "subject": "Welcome in. Here's how to pay less, no code needed",
-   "preview": "10% off your first order with membership, and every month after. No codes to chase.",
-   "when": "A/B test version of E1: set up in the Klaviyo editor",
-   "sender": "⛳ Evolution Golf"
+   "preview": "Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.",
+   "when": "Day 6 · not a member yet",
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f1-welcome-v3/e4.preview.html"
   }
  ],
  "flow": {
@@ -247,8 +226,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Welcome in. Here's how to pay less, no code needed",
-       "preview_text": "10% off your first order with membership, and every month after. No codes to chase.",
+       "subject_line": "Welcome to Evolution Golf. Membership's free to join",
+       "preview_text": "Free membership: 5% off member portal deals, free shipping over £30 and points on every order.",
        "template_ref": "e1",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -825,7 +804,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Two ways to pay less at Evolution Golf",
-       "preview_text": "Your monthly 10%, member deals and a monthly prize draw. No codes to chase.",
+       "preview_text": "Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.",
        "template_ref": "e4",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -945,7 +924,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Two ways to pay less at Evolution Golf",
-       "preview_text": "Your monthly 10%, member deals and a monthly prize draw. No codes to chase.",
+       "preview_text": "Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.",
        "template_ref": "e4",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -957,60 +936,7 @@
    ]
   }
  },
- "photo_briefs": [
-  {
-   "key": "W1",
-   "emails": "F1 E1 Welcome and F2 Free E1",
-   "title": "Your team or your shop",
-   "where": "Across the top, under the logo",
-   "what": "A real photo of the Evolution Golf team: in the shop, in the fitting bay, or on the course together. It proves the opening line, \"a golf shop run by people who play\".",
-   "alt": "Second choice: a small group of club golfers walking off a tee on a UK course.",
-   "source": "Your own photo if at all possible. Stock undercuts the \"real people\" message.",
-   "size": "Supply 1200 × 720 px (landscape, 5:3). Shows at 600 × 360. JPG, under 250 KB. Keep the subject in the middle third (phones crop the edges). No text on the photo.",
-   "now": "Supplied 7 Oct (in the Klaviyo library)",
-   "now_status": "Have",
-   "none": "Without it, the welcome headline leads."
-  },
-  {
-   "key": "W2",
-   "emails": "E2 Hardware",
-   "title": "A trolley out on the course",
-   "where": "Across the top, under the logo",
-   "what": "A golfer walking a fairway with an electric trolley, trolley clearly in shot. Trolleys are your biggest seller and this email talks about them first.",
-   "alt": "Second choice: someone being fitted on a launch monitor in your fitting bay.",
-   "source": "Stock is fine for the trolley shot. A fitting-bay shot works better as your own.",
-   "size": "Supply 1200 × 720 px (landscape, 5:3). Shows at 600 × 360. JPG, under 250 KB. Keep the subject in the middle third (phones crop the edges). No text on the photo.",
-   "now": "Supplied 7 Oct (in the Klaviyo library)",
-   "now_status": "Have",
-   "none": "Without it, the headline leads."
-  },
-  {
-   "key": "W3",
-   "emails": "E2 Everything else",
-   "title": "Shoes and weather",
-   "where": "Across the top, under the logo",
-   "what": "Golf shoes on wet grass, or a golfer in waterproofs on a grey British day. Matches the \"spiked or spikeless\" and \"staying dry\" sections.",
-   "alt": "",
-   "source": "Stock is fine.",
-   "size": "Supply 1200 × 720 px (landscape, 5:3). Shows at 600 × 360. JPG, under 250 KB. Keep the subject in the middle third (phones crop the edges). No text on the photo.",
-   "now": "Supplied 7 Oct (in the Klaviyo library)",
-   "now_status": "Have",
-   "none": "Without it, the headline leads."
-  },
-  {
-   "key": "A1",
-   "emails": "F1 E3 From Alex",
-   "title": "Alex",
-   "where": "Small round photo next to his signature",
-   "what": "Alex, head and shoulders, plain background, smiling. A face makes \"reply to me\" feel real.",
-   "alt": "",
-   "source": "Must be his own. If there isn't one, the email works without it.",
-   "size": "Supply 240 × 240 px (square). Shows as a 76 px circle. JPG. Face centred with a little space around it.",
-   "now": "Supplied 7 Oct (in the Klaviyo library)",
-   "now_status": "Have",
-   "none": "Text signature only (plain-letter style)."
-  }
- ],
+ "photo_briefs": [],
  "photo_rules": [
   "People like your customers: ordinary club golfers of mixed ages, not tour pros or models.",
   "UK courses and UK weather: parkland, heath, some grey skies. No palm trees, desert courses or sunset silhouettes.",

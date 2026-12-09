@@ -18,6 +18,7 @@ import build_f2_web as f2  # noqa: E402  (F2 in the website design pack, 9 Dec 2
 import build_f3 as f3  # noqa: E402
 import build_f4 as f4  # noqa: E402
 import build_f3_web as f3web  # noqa: E402  (F3 in the website design pack, 9 Dec 2026)
+import build_f1_web as f1web  # noqa: E402  (F1 in the website design pack, 9 Dec 2026)
 import build_f8 as f8  # noqa: E402
 import build_f9 as f9  # noqa: E402
 import build_f12 as f12  # noqa: E402
@@ -123,7 +124,7 @@ def meta(emails):
 
 
 def f1_pack():
-    pid, m = "f1-welcome-v3", meta(f1.EMAILS)
+    pid, m = "f1-welcome-v3", meta(f1web.EMAILS)
     hw = any_of(*[metric("WDFj3H", "greater-than-or-equal", 1, last(7),
                          [{"property": "Categories", "filter": {"type": "string", "operator": "contains", "value": c}}])
                   for c in ["Electric Trolleys", "GPS Electric Trolleys", "Remote Electric Trolleys", "Motocaddy Electric Golf Trolleys",
@@ -161,9 +162,7 @@ def f1_pack():
                          "hw": {"label": "Looked at trolleys, clubs or used clubs in the last 7 days", "yes": "Hardware", "no": "Everything else"},
                          "m4h": {"label": "Joined membership during the flow?", "yes": "Member: skips E4", "no": "Not a member"},
                          "m4e": {"label": "Joined membership during the flow?", "yes": "Member: skips E4", "no": "Not a member"}},
-        "templates": templates(pid, f1.EMAILS, "EG · F1 v3", ROOT / "design" / "f1") + templates(pid, [dict(
-            key="e1b", name="E1 · Welcome · Test B (brighter button)", subject=f1.EMAILS[0]["subject"], preview=f1.EMAILS[0]["preview"],
-            timing="A/B test version of E1: set up in the Klaviyo editor", sender=f1.EMAILS[0]["sender"])], "EG · F1 v3", ROOT / "design" / "f1"),
+        "templates": templates(pid, f1web.EMAILS, "EG · F1 v3", ROOT / "design" / "f1web"),  # website design pack (9 Dec 2026)
         "flow": {"name": "EG · F1 Welcome v3", "definition": {
             "triggers": [{"type": "list", "id": "Tzck9t"}],
             "profile_filter": all_of(metric("T9sNn9", "equals", 0, ALL), metric("T9sNn9", "equals", 0, FS), NO_BOUNCE,
@@ -526,7 +525,7 @@ def check(pk):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     packs = [f1_pack(), *f2_packs(), f3_pack(), f9_pack(), f12_pack(), f13_pack(), f6_pack()]
-    add_photos(packs[0][1], f1.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
+    add_photos(packs[0][1], f1web.EMAILS, f1.SLOTS, f1.PHOTO_RULES)  # no photo spots in the new design
     for _, pk in packs[1:3]:
         add_photos(pk, f2.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
     add_photos(packs[4][1], f9.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
