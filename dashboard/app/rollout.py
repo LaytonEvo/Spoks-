@@ -161,7 +161,10 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                        "from the plans page, 'save your 10% for the big one' copy"),
             "f2_fe1_band": (["f2_fe1"], "F2 Free E1 gets the full-width green band too (Layton, 9 Dec 2026: every email matches option 4)"),
             "f2_logo": (["f2_fe1", "f2_fe2", "f2_fe3", "f2_pe1", "f2_pe2", "f2_pe3", "f2_pe4", "f2_pem", "f2_pe5"],
-                        "F2: the logo from the live emails on a green header (Layton, 9 Dec 2026: the pack's EG mark is a placeholder)")}
+                        "F2: the logo from the live emails on a green header (Layton, 9 Dec 2026: the pack's EG mark is a placeholder)"),
+            "f2_annual_plan": (["f2_fe1", "f2_fe2", "f2_fe3", "f2_pe1"],
+                               "F2 Free emails promote the Annual plan clearly (Layton, 9 Dec 2026): E1 the full Free breakdown, E2 'Meet "
+                               "the Annual plan' with Free vs Annual side by side, E3 'Upgrade and get more'; 'the Annual plan', not 'the £36 plan'")}
 
 
 def from_build(name, who):

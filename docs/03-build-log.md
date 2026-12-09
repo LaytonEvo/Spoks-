@@ -743,3 +743,4 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - **Brand** (was Brand & media): rebuilt on the website design pack, with a live sample (logo bar, headline, pill, green
   band, footer), the new colours and fonts, and the rules. "Brand theme" became "Theme (old-style emails)" in Settings,
   with a note: its controls don't reach the new-design emails.
+- **9 Dec:** F2 Free E1 to E3 rewritten to promote the Annual plan, assuming the reader doesn't know it exists. E1 is the full Free breakdown in one band. E2 is 'Meet the Annual plan', with a Free vs Annual table. E3 is 'Upgrade to the Annual plan and get more'. It's called 'the Annual plan' throughout, and the price never leads. Email cards' 'edited vN' and 'draft vN' tags are replaced by one 'New version ready: review and publish' link. Drafts come from `/review/rebuild/f2_annual_plan`.

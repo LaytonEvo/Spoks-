@@ -32,7 +32,7 @@
    "template_name": "EG · F2 Free · Free E1 · You're in",
    "name": "Free E1 · You're in",
    "subject": "You're in: your free Evolution Golf membership",
-   "preview": "Free shipping over £30, 5% off member portal deals and loyalty points. All live now.",
+   "preview": "Free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.",
    "when": "Free · straight away",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f2-free/fe1.preview.html"
@@ -40,10 +40,10 @@
   {
    "key": "fe2",
    "file": "f2-free/fe2.html",
-   "template_name": "EG · F2 Free · Free E2 · Got a bigger buy coming?",
-   "name": "Free E2 · Got a bigger buy coming?",
-   "subject": "Is the £36 plan worth it? The honest maths",
-   "preview": "One bigger order at 10% off covers the £36. The sum inside.",
+   "template_name": "EG · F2 Free · Free E2 · Meet the Annual plan",
+   "name": "Free E2 · Meet the Annual plan",
+   "subject": "Meet the Annual plan",
+   "preview": "10% off your first order, then one order every month, plus 15% off portal deals and free returns.",
    "when": "Free · day 4 · still on Free",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f2-free/fe2.preview.html"
@@ -51,10 +51,10 @@
   {
    "key": "fe3",
    "file": "f2-free/fe3.html",
-   "template_name": "EG · F2 Free · Free E3 · Save your 10% for the big one",
-   "name": "Free E3 · Save your 10% for the big one",
-   "subject": "Save your 10% for the big one",
-   "preview": "How the £36 plan gets used: one order a month at 10% off, kept for the kit that matters.",
+   "template_name": "EG · F2 Free · Free E3 · Upgrade and get more",
+   "name": "Free E3 · Upgrade and get more",
+   "subject": "Upgrade to the Annual plan and get more",
+   "preview": "10% off one order every month, free shipping from £10, free returns and more.",
    "when": "Free · day 12 · still on Free",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f2-free/fe3.preview.html"
@@ -109,7 +109,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "You're in: your free Evolution Golf membership",
-       "preview_text": "Free shipping over £30, 5% off member portal deals and loyalty points. All live now.",
+       "preview_text": "Free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.",
        "template_ref": "fe1",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -171,13 +171,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Is the £36 plan worth it? The honest maths",
-       "preview_text": "One bigger order at 10% off covers the £36. The sum inside.",
+       "subject_line": "Meet the Annual plan",
+       "preview_text": "10% off your first order, then one order every month, plus 15% off portal deals and free returns.",
        "template_ref": "fe2",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F2 Free E2 · Got a bigger buy coming?"
+       "name": "F2 Free E2 · Meet the Annual plan"
       }
      }
     },
@@ -234,13 +234,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Save your 10% for the big one",
-       "preview_text": "How the £36 plan gets used: one order a month at 10% off, kept for the kit that matters.",
+       "subject_line": "Upgrade to the Annual plan and get more",
+       "preview_text": "10% off one order every month, free shipping from £10, free returns and more.",
        "template_ref": "fe3",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F2 Free E3 · Save your 10% for the big one"
+       "name": "F2 Free E3 · Upgrade and get more"
       }
      }
     }

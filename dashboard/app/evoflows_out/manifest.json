@@ -308,19 +308,19 @@
   "f2_fe1": {
    "name": "F2 Free E1 · You're in",
    "subject": "You're in: your free Evolution Golf membership",
-   "preview_text": "Free shipping over £30, 5% off member portal deals and loyalty points. All live now.",
+   "preview_text": "Free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_fe2": {
-   "name": "F2 Free E2 · Got a bigger buy coming?",
-   "subject": "Is the £36 plan worth it? The honest maths",
-   "preview_text": "One bigger order at 10% off covers the £36. The sum inside.",
+   "name": "F2 Free E2 · Meet the Annual plan",
+   "subject": "Meet the Annual plan",
+   "preview_text": "10% off your first order, then one order every month, plus 15% off portal deals and free returns.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_fe3": {
-   "name": "F2 Free E3 · Save your 10% for the big one",
-   "subject": "Save your 10% for the big one",
-   "preview_text": "How the £36 plan gets used: one order a month at 10% off, kept for the kit that matters.",
+   "name": "F2 Free E3 · Upgrade and get more",
+   "subject": "Upgrade to the Annual plan and get more",
+   "preview_text": "10% off one order every month, free shipping from £10, free returns and more.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe1": {

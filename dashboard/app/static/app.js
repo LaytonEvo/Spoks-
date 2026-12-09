@@ -277,7 +277,7 @@ function msgCard(m) {
       ${m.status && m.status !== "live" ? pill(m.status) : ""}${(m.photos || []).map((k) => `<span class="photo-chip">Photo ${esc(k)}</span>`).join("")}${m.from_label && m.kind === "email" ? `<span class="msg-from">from ${esc(m.from_label)}</span>` : ""}</div>
     ${body}${m.only_if ? `<p class="msg-cond">Only if: ${esc(m.only_if)}</p>` : ""}${m.cap_note ? `<p class="msg-cond">${esc(m.cap_note)}</p>` : ""}
     ${m.draft ? "" : metricRow(m) + messageTrend(m) + abTable(m)}${flagList(flags, true)}
-    ${m.kind === "email" ? `<div class="msg-actions"><button type="button" class="link-btn" data-preview="${esc(m.message_id)}">Preview email →</button>${m.platform === "evoflows" && !state.draftId ? `<a class="link-btn" href="#edit/${esc(m.message_id)}">Edit email</a>` : ""}${m.edited ? `<span class="photo-chip">edited ${esc(m.edited)}</span>` : ""}${m.platform === "evoflows" && pendingN(m.message_id) ? `<span class="photo-chip" style="border-color:#B7791F;color:#7A4E0F">draft v${pendingN(m.message_id)} waiting to publish</span>` : ""}</div>` : ""}
+    ${m.kind === "email" ? `<div class="msg-actions"><button type="button" class="link-btn" data-preview="${esc(m.message_id)}">Preview email →</button>${m.platform === "evoflows" && !state.draftId ? `<a class="link-btn" href="#edit/${esc(m.message_id)}">Edit email</a>` : ""}${m.platform === "evoflows" && pendingN(m.message_id) ? `<a class="pub-chip" href="#edit/${esc(m.message_id)}">New version ready: review and publish →</a>` : ""}</div>` : ""}
   </article>`;
 }
 function pathName(steps, fallback) {
