@@ -540,7 +540,9 @@ document.addEventListener("click", async (e) => {
   if (!ap && !va && !te) return;
   const out = $("#evo-result"), b = draftState.data.builds.find((x) => x.key === (ap || va || te).dataset[ap ? "evoApprove" : va ? "evoValidate" : "evoTests"]);
   if (ap) {
-    if (!confirm(`Put “${b.name}” on Evoflows?\n\nUploads ${b.templates.length} emails and the flow, after Evoflows checks it. It stays switched off: nothing sends until Luke switches it on.`)) return;
+    if (!confirm(b.status === "live"
+      ? `Re-approve “${b.name}”?\n\nIt's LIVE now. Uploading it again switches it OFF on Evoflows (seen 9 Dec 2026), so nobody gets its emails until Luke switches it back on.\n\nOnly do this when Luke can switch it back on straight away. Publish any email drafts first.`
+      : `Put “${b.name}” on Evoflows?\n\nUploads ${b.templates.length} emails and the flow, after Evoflows checks it. It stays switched off: nothing sends until Luke switches it on.`)) return;
     ap.disabled = true; out.textContent = "Uploading…";
     try { const r = await api(`/api/evoflows/approve/${encodeURIComponent(b.key)}`, { method: "POST" }); out.textContent = (r.ok ? "Done: on Evoflows, switched off.\n" : "Stopped:\n") + fmtResults(r); }
     catch (err) { out.textContent = err.message; }

@@ -10,6 +10,8 @@ from . import agents, builder, evoflows, snapshot
 # Flows that can't go further until Luke builds something (Evoflows phase 2 / transactional sending).
 BLOCKED = {"f4_cart": "Luke's cart events (the on-site tracker, after the cookie pop-up fix)",
            "f8_order_confirmation": "Luke's transactional sending and the order fields"}
+# Flows that were live before a re-approve switched them off (9 Dec 2026): flag them until Luke switches them back on.
+RECENTLY_LIVE = {"f2_free", "f2_annual", "f1_welcome", "f3_checkout"}
 # QA findings the flow items below already cover (or that belong to Luke): not repeated as their own to-dos.
 COVERED = {"template_missing", "not_pushed", "differs", "consent_build", "consent"}
 
@@ -59,12 +61,17 @@ def items():
         if st == "live" and f.get("differs"):
             out.append({"id": f"reapprove:{k}", "group": "now", "rank": 2, "title": f"Re-approve {name(k)}",
                         "why": "It's live, but the flow on Evoflows is behind what you approved (e.g. a new exit or condition). "
-                               "Ask Luke to check it's still switched on afterwards.",
+                               "Re-approving switches it OFF on Evoflows until Luke switches it back on, so publish its email drafts "
+                               "first and do it when Luke is ready.",
                         "action": {"label": "Review and approve", "href": f"#draft/{k}"}})
         elif st in ("off", "not_pushed") and (f.get("differs") or st == "not_pushed"):
             out.append({"id": f"approve:{k}", "group": "next", "rank": 4, "title": f"Approve {name(k)}",
                         "why": "Puts the flow and its emails on Evoflows, switched off. Nothing sends.",
                         "action": {"label": "Review and approve", "href": f"#draft/{k}"}})
+        elif st == "off" and any(l.get("push") == f"approve {k}" for l in evoflows.push_log()[:5]) and k in RECENTLY_LIVE:
+            out.append({"id": f"relive:{k}", "group": "now", "rank": 1, "title": f"Ask Luke to switch {name(k)} back on",
+                        "why": "It was live, and re-approving it switched it off on Evoflows. Nobody gets its emails until Luke switches it on.",
+                        "action": {"label": "See the flow", "href": f"#flow/{k}"}})
         elif st == "off":
             out.append({"id": f"golive:{k}", "group": "next", "rank": 4, "title": f"Book the go-live hour for {name(k)} with Luke",
                         "why": "On Evoflows and matching what you approved. Only Luke switches it on.",
