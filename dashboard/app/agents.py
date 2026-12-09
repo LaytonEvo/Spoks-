@@ -235,7 +235,9 @@ def _flow_checks(out, snap):
     live = {f["id"]: f for f in (snap or {}).get("flows", [])}
     for key, meta in man["flows"].items():
         F = lambda sev, area, check, detail, fix="": out.append(_find(sev, area, key, check, detail, fix, f"#flow/{key}"))
-        expected = "soft_opt_in" if key.startswith(("f3_", "f9_")) else "newsletter_only"
+        # F4 cart = abandonment like F3; F8 order confirmation is transactional (8 Dec 2026, pack §3.8)
+        expected = ("transactional" if key.startswith("f8_") else "soft_opt_in" if key.startswith(("f3_", "f4_", "f9_"))
+                    else "newsletter_only")
         f = live.get(key)
         built = abtest.definition(key)
         if built.get("consent") != expected:
