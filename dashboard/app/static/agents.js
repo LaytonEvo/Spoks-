@@ -32,23 +32,108 @@ function agWatch() {
     const y = window.scrollY; await renderAgents(); window.scrollTo(0, y);
   }, 10000);
 }
+// Advice (Layton, 9 Dec 2026): one ranked "Start here" list with one action each, compliance by flow, the rest folded away.
+const COVERED = ["template_missing", "not_pushed", "differs", "consent_build", "consent"];  // flow states: on To do instead
+AG.more = false; AG.open = AG.open || new Set();
+function agCandidates(d) {
+  const out = [], q = d.qa || { findings: [] };
+  const decided = new Set(d.decisions.map((x) => x.rec));
+  if (d.brief) d.brief.brief.recommendations.filter((r) => !decided.has(r.id)).forEach((r) =>
+    out.push({ kind: "rec", score: { high: 100, medium: 70 }[r.impact] || 40, r }));
+  const groups = {};
+  q.findings.filter((f) => ["high", "medium"].includes(f.severity) && !COVERED.includes(f.check) && !String(f.check).startsWith("engine_flag"))
+    .forEach((f) => { const g = groups[f.detail] || (groups[f.detail] = { kind: "qa", fs: [], score: 0 });
+      g.fs.push(f); g.score = Math.max(g.score, f.severity === "high" ? (f.area === "compliance" ? 95 : 90) : (f.action && CAN_FIX.includes(f.action.type) ? 45 : 35)); });
+  Object.values(groups).forEach((g) => { g.score += Math.min(g.fs.length, 5); out.push(g); });
+  (d.design || []).filter((p) => p.status === "proposed" && p.changes.length).forEach((p) => out.push({ kind: "design", score: 50, p }));
+  return out.sort((a, b) => b.score - a.score);
+}
+function agItem(c, n) {
+  const imp = c.score >= 90 ? ["high", "High impact"] : c.score >= 60 ? ["todo", "Medium impact"] : ["skip", "Worth a look"];
+  const head = (title, src) => `<div class="ag-rec-h"><b>${n}. ${title}</b> <span class="stat ${imp[0]}">${imp[1]}</span> <span class="muted small">${src}</span></div>`;
+  if (c.kind === "rec") {
+    const x = c.r;
+    return `<div class="ag-rec">${head(esc(x.title), "from the manager's brief")}<p>${esc(x.why)}</p><p class="small"><b>Your decision:</b> ${esc(x.decision)}</p>
+      <div class="ag-dec" data-rec="${esc(x.id)}"><input placeholder="Note for the agents (optional)" maxlength="500"><button type="button" class="btn" data-agdec="approve">Approve</button><button type="button" class="btn-line" data-agdec="later">Later</button><button type="button" class="btn-line" data-agdec="reject">Reject</button></div></div>`;
+  }
+  if (c.kind === "qa") {
+    const f = c.fs[0], ids = c.fs.map((x) => x.id).join(","), fixable = c.fs.every((x) => x.action && CAN_FIX.includes(x.action.type));
+    const where = c.fs.map((x) => `<a href="${esc(x.where)}">${esc(x.item)}</a>`).join(", ");
+    const short = f.detail.split(/(?<=[.:;])\s/)[0].slice(0, 140) + (f.detail.length > 140 && f.detail.split(/(?<=[.:;])\s/)[0].length > 140 ? "…" : "");
+    return `<div class="ag-rec">${head(esc(short), `QA · ${c.fs.length} email${c.fs.length > 1 ? "s" : ""}`)}
+      ${short !== f.detail ? `<p class="small">${esc(f.detail)}</p>` : ""}<p class="small">In: ${where}</p>${f.fix ? `<p class="small"><b>Suggested fix:</b> ${esc(f.fix)}</p>` : ""}
+      <div class="ag-bulk">${fixable ? `<button type="button" class="btn" data-agfix1="${esc(ids)}" ${d_running_fix() ? "disabled" : ""}>Agent drafts the fix</button>` : `<a class="btn" href="${esc(f.where)}">Open it</a>`}
+        <button type="button" class="btn-line" data-agdis1="${esc(ids)}">Not an issue</button></div></div>`;
+  }
+  const p = c.p, sel = AG.dsel[p.id] || (AG.dsel[p.id] = new Set(p.changes.filter((x) => !x.problem).map((x) => x.i)));
+  return `<div class="ag-rec">${head(`Layout: <a href="#edit/${esc(p.key)}">${esc(p.name)}</a>`, "design agent")}<p>${esc(p.verdict)}</p>
+    <ul class="small">${p.changes.map((x) => `<li>${esc(x.label)}</li>`).join("")}</ul>
+    <div class="ag-bulk"><button type="button" class="btn-line" data-dsprev="${esc(p.id)}">Preview before / after</button>
+      <button type="button" class="btn" data-dsgo="${esc(p.id)}" ${sel.size ? "" : "disabled"}>Build it as a draft</button>
+      <button type="button" class="btn-line" data-dsno="${esc(p.id)}">Dismiss</button></div></div>`;
+}
+const d_running_fix = () => AG.d && AG.d.running && AG.d.running.fix;
+function agStart(d) {
+  const all = agCandidates(d), top = all.slice(0, 5), more = all.slice(5, 15);
+  return `<section class="panel" id="ag-start"><h2>Start here</h2>
+    <p class="muted small">The highest-impact suggestions first, from the manager, the QA checks and the design agent. Wording fixes become drafts for you to check and publish.</p>
+    ${d.running.fix ? `<p class="flag medium">Drafting the fixes you approved… they'll appear on To do.</p>` : ""}
+    ${top.length ? top.map((c, i) => agItem(c, i + 1)).join("") : `<p class="muted">Nothing to suggest right now.</p>`}
+    ${more.length ? (AG.more ? more.map((c, i) => agItem(c, i + 6)).join("") + `<button type="button" class="link-btn" data-agmore="0">Show fewer</button>`
+      : `<button type="button" class="link-btn" data-agmore="1">Show the next ${more.length}</button>`) : ""}
+    ${all.length > 15 ? `<p class="muted small">${all.length - 15} smaller notes are in “Every QA finding” below.</p>` : ""}</section>`;
+}
+function agCompliance(d) {
+  const q = d.qa; if (!q) return "";
+  const by = {};
+  q.findings.filter((f) => f.area === "compliance" && f.severity !== "info" && !COVERED.includes(f.check)).forEach((f) => { const k = String(f.item).split("_")[0].toUpperCase(); (by[k] = by[k] || []).push(f); });
+  const flows = [...new Set(q.findings.map((f) => String(f.item).split("_")[0].toUpperCase()).concat(Object.keys(by)))].filter((k) => /^F\d+$/.test(k)).sort((a, b) => +a.slice(1) - +b.slice(1));
+  return `<section class="panel"><h2>Compliance by flow</h2><p class="muted small">Unsubscribe links, the company address, claims and deadlines (DMCC), sender names. Checked daily at 06:30 and after every publish; last run ${esc(when(q.at))}.</p>
+    <div class="ag-status">${flows.map((k) => `<div><span class="stat ${by[k] ? "high" : "live"}">${by[k] ? `${by[k].length} to fix` : "All clear"}</span> <b>${k}</b>${by[k] ? `<p class="small">${by[k].slice(0, 3).map((f) => esc(f.detail)).join(" · ")}</p>` : ""}</div>`).join("")}</div></section>`;
+}
+function agFold(id, title, inner) {
+  return inner ? `<details class="panel ag-fold" id="ag-${id}" ${AG.open.has(id) ? "open" : ""}><summary><b>${title}</b></summary>${inner}</details>` : "";
+}
 function drawAgents() {
-  const d = AG.d;
-  $("#main").innerHTML = `<p class="eyebrow">Agents</p><h1>Agents</h1>
-    <p class="muted" style="max-width:90ch">A manager and its agents watch the emails and report to you. They check, analyse and draft; you decide. Nothing here publishes an email or switches a flow on.</p>
-    ${agTabs(d)}
-    ${AG.tab === "qa" ? agFixes(d) + agQa(d) : AG.tab === "design" ? agDesign(d) : agBrief(d) + agActions(d) + agTeam(d) + agContext(d)}`;
+  const d = AG.d, q = d.qa;
+  if (state.section) AG.open.add(state.section === "fixes" ? "history" : state.section);
+  $("#main").innerHTML = `<p class="eyebrow">Advice</p><h1>Advice</h1>
+    <p class="muted" style="max-width:90ch">What the agents suggest to improve the emails, most important first. They check, analyse and draft; you decide. Nothing here publishes an email or switches a flow on. Things to publish or approve are on <a href="#todo">To do</a>.</p>
+    <p class="small muted">Checks: ${q ? esc(when(q.at)) : "not run yet"} · Brief: ${d.brief ? esc(when(d.brief.at).slice(0, 10)) : "none yet"}
+      <button type="button" class="link-btn small" data-agrun="qa" ${d.running.qa ? "disabled" : ""}>${d.running.qa ? "Checking…" : "Run checks now"}</button>
+      <button type="button" class="link-btn small" data-agrun="manager" ${d.running.manager || !d.ai ? "disabled" : ""}>${d.running.manager ? "Writing…" : "Write a brief now"}</button></p>
+    ${agStart(d)}${agCompliance(d)}
+    ${agFold("brief", "This week's brief in full", agBrief(d) + agActions(d))}
+    ${agFold("qa", `Every QA finding (${q ? q.findings.length : 0})`, agQa(d))}
+    ${agFold("design", `Design suggestions in full (${(d.design || []).filter((p) => p.status === "proposed").length})`, agDesign(d))}
+    ${agFold("history", "Fix history", agFixes(d))}
+    ${agFold("team", "The agents and what they know", agTeam(d) + agContext(d))}`;
 }
-// tabs: Brief (decisions), QA & compliance (findings and fixes), Design (suggestions); each shows what's waiting
-function agTabs(d) {
-  const b = d.brief, decided = new Set(d.decisions.map((x) => x.rec));
-  const toDecide = b ? b.brief.recommendations.filter((r) => !decided.has(r.id)).length : 0;
-  const q = d.qa || { counts: { high: 0, medium: 0 }, findings: [] };
-  const drafts = (d.fixes || []).filter((x) => x.status === "drafted").length;
-  const design = (d.design || []).filter((p) => p.status === "proposed" && p.changes.length).length;
-  const tab = (k, label, n, hot) => `<a class="ag-tab" href="#agents${k === "brief" ? "" : "/" + k}" aria-current="${AG.tab === k}" data-agtab="${k}">${label}${n ? ` <span class="ag-count${hot ? " hot" : ""}">${n}</span>` : ""}</a>`;
-  return `<nav class="ag-tabs">${tab("brief", "Brief", toDecide, false)}${tab("qa", "QA &amp; compliance", (q.counts.high || 0) + (q.counts.medium || 0) + drafts, q.counts.high > 0 || drafts > 0)}${tab("design", "Design", design, false)}</nav>`;
-}
+document.addEventListener("toggle", (e) => {
+  if (state.page !== "agents" || !e.target.classList || !e.target.classList.contains("ag-fold")) return;
+  const id = e.target.id.slice(3); if (e.target.open) AG.open.add(id); else AG.open.delete(id);
+}, true);
+document.addEventListener("click", async (e) => {
+  if (state.page !== "agents") return;
+  const t = e.target, y = window.scrollY;
+  const mo = t.closest("[data-agmore]"); if (mo) { AG.more = mo.dataset.agmore === "1"; drawAgents(); window.scrollTo(0, y); return; }
+  const fx = t.closest("[data-agfix1]");
+  if (fx) {
+    const ids = fx.dataset.agfix1.split(",");
+    if (!confirm(`Let the agent draft the fix${ids.length > 1 ? ` in ${ids.length} emails` : ""}?\n\nIt's saved as a draft for you to check and publish (it'll show on To do).`)) return;
+    fx.disabled = true;
+    try { await api("/api/agents/fix", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) }); AG.d.running.fix = true; drawAgents(); window.scrollTo(0, y); agWatch(); }
+    catch (err) { alertInline(fx, err.message); fx.disabled = false; }
+    return;
+  }
+  const di = t.closest("[data-agdis1]");
+  if (di) {
+    const reason = prompt("Why isn't this an issue? (The agents and the manager see this, so it isn't raised again.)");
+    if (!reason || !reason.trim()) return;
+    try { await api("/api/agents/dismiss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: di.dataset.agdis1.split(","), reason }) }); await renderAgents(); window.scrollTo(0, y); }
+    catch (err) { alertInline(di, err.message); }
+  }
+});
 function agBrief(d) {
   const r = d.brief;
   const head = `<div class="ag-head"><h2>Manager's brief</h2><span class="muted small">${d.schedule.manager} · ${esc(d.manager_model)}${d.slack ? " · also posted to Slack" : ""}</span>
