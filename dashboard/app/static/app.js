@@ -455,8 +455,16 @@ const pendingN = (id) => (state.pending || {})[id];
 const showDraft = (id) => !!pendingN(id) && state.pvDraft !== false;
 // Who the preview is for and what's in their basket (Layton, 9 Dec 2026: "how do I see a preview if it's not a trolley?").
 const isEvoKey = (id) => /^f\d+_/.test(id || "");
-const defAud = (id) => /^f2_fe/.test(id) ? "free" : /^f2_p/.test(id) || /^f[34]_e\dm$/.test(id) ? "annual" : "non";
-const pvParams = (id) => `audience=${state.pvAud || defAud(id)}&basket=${state.pvBasket || "electric"}`;
+// Who each email can actually go to (from the flows' paths): members-only emails offer only that choice.
+const AUD_LABEL = { non: "Not a member", free: "Free", annual: "Annual" };
+function audFor(id) {
+  if (/^f2_fe/.test(id)) return ["free"];
+  if (/^f2_p/.test(id) || /^f[34]_e\dm$/.test(id)) return ["annual"];
+  if (/^f[34]_e\d(hi|lo|h)$/.test(id) || /^f4_e1$/.test(id)) return ["non", "free"];  // the non-annual paths (Free members included)
+  return ["non", "free", "annual"];
+}
+const curAud = (id) => audFor(id).includes(state.pvAud) ? state.pvAud : audFor(id)[0];
+const pvParams = (id) => `audience=${curAud(id)}&basket=${state.pvBasket || "electric"}`;
 function previewSrc(m, messageId) {
   if (showDraft(messageId)) return `/render/${encodeURIComponent(messageId)}?draft=1&${pvParams(messageId)}`;
   if (isEvoKey(messageId)) return `/render/${encodeURIComponent(messageId)}?${pvParams(messageId)}`;
@@ -477,9 +485,11 @@ function showInPane(messageId) {
       ? `You're looking at the <b>updated version</b>, waiting for you to publish. Customers still get the live one until you do. <a href="#edit/${esc(messageId)}">Publish it →</a>`
       : `This is what customers get now. <b>Draft v${dn}</b> is waiting to replace it.`}</p>` : "";
   if (sw && isEvoKey(messageId)) {
-    const a = state.pvAud || defAud(messageId), b = state.pvBasket || "electric";
+    const a = curAud(messageId), b = state.pvBasket || "electric", only = audFor(messageId);
     const seg = (attr, cur, opts) => `<div class="seg seg-light pv-seg">${opts.map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
-    sw.insertAdjacentHTML("beforeend", `<div class="pv-who"><span class="small muted">Customer</span>${seg("pvaud", a, [["non", "Not a member"], ["free", "Free"], ["annual", "Annual"]])}
+    sw.insertAdjacentHTML("beforeend", `<div class="pv-who"><span class="small muted">Customer</span>${only.length === 1
+      ? `<span class="small"><b>${only[0] === "annual" ? "Annual plan members" : "Free members"} only</b>: this email only goes to them</span>`
+      : seg("pvaud", a, only.map((k) => [k, AUD_LABEL[k]]))}
       <span class="small muted">Basket</span>${seg("pvbasket", b, [["electric", "Electric trolley"], ["push", "Push trolley"], ["clubs", "Clubs"], ["other", "Something else"]])}</div>`);
   }
   document.querySelectorAll("#pane-width button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === state.pvWidth)));
