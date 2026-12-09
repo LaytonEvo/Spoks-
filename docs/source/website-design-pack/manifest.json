@@ -1,0 +1,115 @@
+{
+  "manifestVersion": 3,
+  "name": "Evolution Golf",
+  "namespace": "EvolutionGolf",
+  "files": [
+    "assets/Illustration/README.md",
+    "assets/Logos/README.md",
+    "components/Button/README.md",
+    "components/EmailLayout/README.md",
+    "components/GreenBand/README.md",
+    "components/Label/README.md",
+    "components/Mark/README.md",
+    "components/ProductCard/README.md",
+    "components/SocialPost/README.md",
+    "email.md",
+    "social.md",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Every button is a pill: 44px minimum height, bold Atkinson Hyperlegible, and a label that says what happens."
+    },
+    {
+      "name": "EmailLayout",
+      "group": "Channels",
+      "summary": "A complete campaign email at 600px, in the order every Evolution Golf email follows.",
+      "page": true
+    },
+    {
+      "name": "GreenBand",
+      "group": "Content",
+      "summary": "A full-width evo-green band is how the brand raises its voice: one offer, one figure and one button."
+    },
+    {
+      "name": "Label",
+      "group": "Content",
+      "summary": "Small pills mark a product's state on its image, and chips filter lists."
+    },
+    {
+      "name": "Mark",
+      "group": "Brand",
+      "summary": "The EG mark is the brand's primary sign: \"EG\" in white Schibsted Grotesk 700 on an evo-green square."
+    },
+    {
+      "name": "ProductCard",
+      "group": "Content",
+      "summary": "A product is always shown the same way: a cut-out on a mist tile, then the brand, the name, the price and the stock line."
+    },
+    {
+      "name": "SocialPost",
+      "group": "Channels",
+      "summary": "Social images use one of three layouts: Product, Statement or Photo with band.",
+      "page": true
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "evolution-golf-logo.png",
+        "evolution-golf-logo-white.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/evolution-golf-logo.png",
+          "id": "72867e3379cc44c8756dfe0ff180b418"
+        },
+        {
+          "path": "assets/Logos/evolution-golf-logo-white.png",
+          "id": "6a7db31b0cfecbc5d7122586f76c813a"
+        }
+      ]
+    },
+    {
+      "name": "Illustration",
+      "tile": "l",
+      "order": [
+        "hole-illustration.webp"
+      ],
+      "files": [
+        {
+          "path": "assets/Illustration/hole-illustration.webp",
+          "id": "f32950f662bc4a25867bcb65db75d309"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Illustration/hole-illustration.webp": {
+        "store": "blob",
+        "id": "f32950f662bc4a25867bcb65db75d309",
+        "bytes": 100832,
+        "type": "image/webp"
+      },
+      "assets/Logos/evolution-golf-logo-white.png": {
+        "store": "blob",
+        "id": "6a7db31b0cfecbc5d7122586f76c813a",
+        "bytes": 2337,
+        "type": "image/png"
+      },
+      "assets/Logos/evolution-golf-logo.png": {
+        "store": "blob",
+        "id": "72867e3379cc44c8756dfe0ff180b418",
+        "bytes": 39732,
+        "type": "image/png"
+      }
+    },
+    "blobBytesUsed": 142901
+  }
+}

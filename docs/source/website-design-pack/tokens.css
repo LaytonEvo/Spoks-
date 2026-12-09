@@ -1,0 +1,116 @@
+/* Evolution Golf — generated from tokens.json */
+:root, [data-theme="light"] {
+  --evo-green: #0a3a28; /* Brand green. Buttons, links, prices in stock, the EG mark, full-width bands. 12.7:1 on white, so it is safe for text at any size. */
+  --evo-green-dark: #072a1d; /* Hover and pressed state of green buttons; the footer band. */
+  --evo-fern: #a7e3c3; /* Accent, ONLY on evo-green: big numbers, kickers, outline buttons and highlights on a green band. Never on white (1.4:1, unreadable). */
+  --evo-ink: #16201b; /* Headings and body copy on white or evo-surface. */
+  --evo-text: #56605b; /* Secondary text: brand names over product titles, captions, small print. 6.4:1 on white. */
+  --evo-border: #e3e8e5; /* Hairlines, card outlines, table rules; hover fill of surface tiles. */
+  --evo-surface: #f3f5f4; /* Mist panels and the tile behind every product cut-out; alternate section background. */
+  --evo-white: #ffffff; /* Page ground, and text on evo-green. */
+  --evo-sale: #d0021b; /* Sale prices and sale labels only. Never for headlines or decoration. */
+  --evo-low-stock: #b00020; /* 'Only 2 left' style stock warnings only. */
+  --evo-star: #ffbd00; /* Review stars only. Never text. */
+  --evo-on-green-line: rgba(255, 255, 255, 0.18); /* Rules and table lines on a green band. */
+  --evo-on-green-panel: rgba(255, 255, 255, 0.07); /* A panel inside a green band (calculator, offer box), with a fern inner outline at 45%. */
+}
+:root {
+  --space-1: 4px; /* Gap between brand, title and price lines on a card. */
+  --space-2: 8px; /* Gap between pills and small chips. */
+  --space-3: 12px; /* Gap between cards in a scrolling row; padding inside an image tile. */
+  --space-4: 16px; /* Phone side gutter; gap in card grids. */
+  --space-5: 20px; /* Padding inside panels and calculator boxes. */
+  --space-6: 24px; /* Padding inside large tiles; email inner padding. */
+  --space-10: 40px; /* Desktop side gutter; email outer padding. */
+  --space-14: 56px; /* Top and bottom padding of a full-width section or band. */
+  --radius-mark: 9px; /* The EG mark tile (34px square). */
+  --radius-sm: 12px; /* Focus rings, small panels, image corners inside cards. */
+  --radius-lg: 20px; /* Product image tiles, category tiles, panels. The site's signature corner. */
+  --radius-pill: 999px; /* Every button, label, chip and stop pill. */
+  --touch-min: 44px; /* Minimum height of any button or link target. */
+  --button-lg: 52px; /* Large button height on green bands. */
+  --page-max: 1480px; /* Widest content width on the site. */
+  --email-width: 600px; /* Email body width. */
+  --font-display: "Schibsted Grotesk", "Schibsted Grotesk Variable", "Atkinson Hyperlegible", Arial, Helvetica, sans-serif;
+  --font-sans: "Atkinson Hyperlegible", Arial, Helvetica, sans-serif;
+  --text-big-number: 750 104px/0.95 var(--font-display); /* One headline figure on a green band, in evo-fern. 64px on phones. */
+  --text-hero: 750 64px/1.03 var(--font-display); /* Page h1 and email/social headline. 34px on phones. */
+  --text-section: 750 44px/1.08 var(--font-display); /* Section headings (h2). 28px on phones. */
+  --text-card-title: 750 20px/1.2 var(--font-display); /* Category tiles and card headings. */
+  --text-product-title: 750 18px/1.2 var(--font-display); /* Product names on cards. 16px on phones. */
+  --text-price: 750 20px/1.2 var(--font-display); /* Prices. Digits are always in the display face. */
+  --text-lead: 400 18px/1.45 var(--font-sans); /* Intro under a headline (17 to 19px). */
+  --text-body: 400 16px/1.5 var(--font-sans); /* All running text. */
+  --text-label: 700 14px/1.4 var(--font-sans); /* Stock lines, links with arrows, button text at small size. */
+  --text-meta: 700 13px/1.4 var(--font-sans); /* Brand name above a product title, pill labels. Smallest size used. */
+}
+.big-number {
+  font-family: var(--font-display);
+  font-size: 104px;
+  line-height: 0.95;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.hero {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1.03;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.section {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1.08;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.product-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+}
+.price {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+.lead {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.meta {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}

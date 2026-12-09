@@ -1,0 +1,16 @@
+<!-- @dsCard group="Content" height=130 subtitle="Image labels, sale label, chips and stock lines" -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0}body{font:16px/1.5 var(--font-sans);color:var(--evo-ink);background:var(--evo-white)}.d{font-family:var(--font-display);font-weight:750;letter-spacing:-.02em}
+.w{display:grid;gap:14px;padding:20px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p{padding:3px 10px;border-radius:var(--radius-pill);background:var(--evo-green);color:#fff;font:700 13px/1.5 var(--font-sans)}
+.sale{background:var(--evo-sale)}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1.5px solid var(--evo-border);border-radius:var(--radius-pill);font:700 15px var(--font-sans);color:var(--evo-ink)}
+.chip.on{border-color:var(--evo-green);background:var(--evo-surface);box-shadow:inset 0 0 0 1px var(--evo-green)}
+.st{font:700 14px var(--font-sans);color:var(--evo-green)}
+.lo{color:var(--evo-low-stock)}.out{color:var(--evo-text)}
+</style>
+<div class="w">
+<div class="r"><span class="p">New</span><span class="p">Ex-demo</span><span class="p sale">Sale</span><span class="chip on">Electric</span><span class="chip">Push</span><span class="chip">Accessories</span></div>
+<div class="r" style="gap:20px"><span class="st">In stock</span><span class="st lo">Only 2 left</span><span class="st out">Sold out</span></div>
+</div>

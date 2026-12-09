@@ -1,0 +1,27 @@
+<!-- @dsCard height=288 -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:960px;height:288px;position:relative;overflow:hidden;background:var(--evo-white)}
+svg{position:absolute;left:0;top:0;width:960px;height:288px}
+.green{fill:var(--evo-green)}.dark{fill:var(--evo-green-dark)}.fern{fill:var(--evo-fern)}.mist{fill:var(--evo-surface)}.ink{fill:var(--evo-ink)}
+.lg{rx:var(--radius-lg)}
+.txt{position:absolute;left:40px;bottom:40px;max-width:440px}
+.name{font:750 80px/.95 var(--font-display);letter-spacing:-.035em;color:var(--evo-ink)}
+.tag{margin-top:14px;font:400 14px/1.4 var(--font-sans);color:var(--evo-text)}
+</style>
+<svg viewBox="0 0 960 288" aria-hidden="true">
+<!-- blocks: evo-green slab 264x288 bleeding off the top and bottom; evo-fern 136x128; evo-surface 136x136; evo-green-dark not used (too close to the green at this size)
+     arrangement: one tall green slab with satellites, as the site sets one green band among mist tiles
+     pattern: pills (radius-pill), because every button, label and chip on the site is a pill; fern pills cut onto the green like the buttons on a band
+     scales: gaps space-4 (16), insets space-6 (24) and space-10 (40); corners radius-lg (20) and radius-pill (half the short side) -->
+<rect class="mist lg" x="520" y="24" width="136" height="136"/>
+<rect class="fern lg" x="520" y="176" width="136" height="128"/>
+<rect class="green" x="672" y="0" width="288" height="288"/>
+<rect class="fern" x="712" y="40" width="208" height="52" rx="26"/>
+<rect class="fern" x="712" y="108" width="140" height="52" rx="26"/>
+<rect class="mist" x="868" y="108" width="52" height="52" rx="26"/>
+<rect class="fern" x="712" y="176" width="96" height="52" rx="26"/>
+<rect class="fern" x="824" y="176" width="96" height="52" rx="26"/>
+</svg>
+<div class="txt"><p class="name">Evolution Golf</p><p class="tag">One deep green, pill buttons and mist tiles, for the site, email and social.</p></div>

@@ -675,3 +675,24 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Questions for Layton: is Shopify's own order confirmation on? If so, keep one. Switch Klaviyo's T2FKw4 off in the
   same hour F8 goes on. Not built: the pack's Christmas cut-off block (no confirmed dates). Note: the privacy policy still
   shows the old Kingsbury House address.
+
+## 9 Dec 2026: website design pack, plan facts and the address (Layton)
+
+- **Design pack:** Layton shared the new website's design pack, saved at `docs/source/website-design-pack/`.
+  Decision: all emails switch to it, replacing the 7 Oct editorial system. That means:
+  - Schibsted Grotesk headlines and Atkinson Hyperlegible body text;
+  - pill buttons and 20px corners;
+  - the dark wordmark on a white header;
+  - one green band per email, with fern figures;
+  - a dark green footer.
+  No course artwork in emails ("doesn't add any value"). F2 goes first.
+- **Plan facts, confirmed from the site's plans page (Layton, 9 Dec):**
+  - Free: portal access, free shipping over £30, 5% off member portal deals, 1x loyalty points.
+  - Annual (£36 a year): 10% off the first order, then 10% off one order every month; 15% off member portal deals; free
+    shipping over £10; four free returns a year; one giveaway entry a month; 1.25x loyalty points; partner perks; a +5%
+    trade-in valuation bonus after 60 days of membership.
+  - So "5% off everything" (Free) is wrong. So are "48 hours' early access" and "instant daily deals", which aren't on the
+    site. Live emails affected: F3 e1lo, e2lo and e3lo (the under-£300 offer), and F2 fe1 and fe2. Also in the unpublished
+    F4, F8 and F9 builds.
+- **Address (Layton, 9 Dec):** Unit 3, Parvaneh Park, Embankment Way, Ringwood BH24 1WL. Every footer currently says "Parvenah".
+- The F2 redesign mock-ups and five membership-pass options are on the canvas https://claude.ai/artifact/BFWuvcTpA6DVsZX45SWCpZ
