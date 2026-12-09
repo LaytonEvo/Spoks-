@@ -376,6 +376,7 @@ function renderFlow() {
     ${banner}
     <div class="kpis">${kpis}</div>
     ${flowTrendPanel(f)}
+    ${evo ? stagePanel(f) : ""}
     ${(f.flags[state.tf] || []).length ? `<div class="panel"><h3>Flow checks</h3>${flagList(f.flags[state.tf])}</div>` : ""}
     <div class="tabs" role="tablist">
       ${[["journey", "Journey"], ...(evo ? [["simulate", "Test a journey"], ["people", "People in it"]] : []), ["review", "Review"], ["notes", "Notes"]].map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${state.tab === k}">${l}</button>`).join("")}
@@ -384,6 +385,36 @@ function renderFlow() {
   const pa = $("#pub-all");
   if (pa) pa.addEventListener("click", () => publishAll(f, pa));
   renderTab(f);
+}
+
+// Layton, 9 Dec 2026: "at what stage in the flow customers are buying or unsubscribing": every email in journey order, by path
+function stageRows(steps, path, out) {
+  for (const s of steps || []) {
+    if (s.kind === "email") out.push({ m: s, path });
+    else if (s.kind === "split") for (const b of s.branches || []) stageRows(b.steps, path ? `${path} › ${b.label}` : b.label, out);
+  }
+  return out;
+}
+
+function stagePanel(f) {
+  const rows = stageRows(f.steps, "", []).map((r) => ({ ...r, t: mstats(r.m) || {} }));
+  if (!rows.some((r) => r.t.recipients)) return "";
+  const maxO = Math.max(1, ...rows.map((r) => r.t.conversions || 0)), maxU = Math.max(1, ...rows.map((r) => r.t.unsubscribed || 0));
+  const bar = (v, max, cls) => `<span class="stage-bar ${cls}"><i style="width:${Math.round(100 * (v || 0) / max)}%"></i></span>`;
+  const tot = (k) => rows.reduce((a, r) => a + (r.t[k] || 0), 0);
+  return `<div class="panel stage-panel"><h3>Where people buy and unsubscribe</h3>
+    <p class="muted">Each email in journey order. "Orders after" counts people who ordered after getting this email, as Evoflows reports it;
+    anyone who orders leaves the flow, so they get no more emails from it. ${esc(TF_LABEL[state.tf])}.</p>
+    <table class="stage-table"><thead><tr><th>Email</th><th>Path</th><th class="num">Sent</th><th class="num">Opened</th>
+      <th>Orders after</th><th class="num">Revenue</th><th>Unsubscribed</th></tr></thead><tbody>
+    ${rows.map(({ m, path, t }) => `<tr><td><button type="button" class="link-btn" data-preview="${esc(m.message_id)}">${esc(m.name)}</button></td>
+      <td class="muted">${esc(path || "Everyone")}</td><td class="num">${n(t.recipients || 0)}</td>
+      <td class="num">${t.opens != null ? `${n(t.opens)}${t.tracked_sends ? ` <span class="muted">(${pct(t.opens / t.tracked_sends)})</span>` : ""}` : "n/a"}</td>
+      <td>${bar(t.conversions, maxO, "buy")} ${n(t.conversions || 0)}</td><td class="num">${gbp(t.conversion_value || 0)}</td>
+      <td>${bar(t.unsubscribed, maxU, "unsub")} ${n(t.unsubscribed || 0)}${t.recipients ? ` <span class="muted">(${pct((t.unsubscribed || 0) / t.recipients)})</span>` : ""}</td></tr>`).join("")}
+    <tr class="stage-total"><td><b>All emails</b></td><td></td><td class="num"><b>${n(tot("recipients"))}</b></td><td></td>
+      <td><b>${n(tot("conversions"))}</b></td><td class="num"><b>${gbp(tot("conversion_value"))}</b></td><td><b>${n(tot("unsubscribed"))}</b></td></tr>
+    </tbody></table>${tot("recipients") < 50 ? `<p class="muted">Under 50 sends so far: one or two people move these numbers a lot.</p>` : ""}</div>`;
 }
 
 // Layton, 9 Dec 2026: publish every new version in a flow at once (same checks as one at a time; never switches the flow on/off)

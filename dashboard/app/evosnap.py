@@ -128,7 +128,8 @@ def steps_from(defn_steps, manifest, step_metrics):
                     m["metrics"][tf] = {"recipients": sent, "conversions": st.get("converted_after") or 0, "conversion_value": rev,
                                         "revenue_per_recipient": rev / sent if sent else None, **_engagement(st, sent),
                                         **_rates(sent, st.get("unsubscribed") or 0, st.get("bounced") or 0),
-                                        "skipped": st.get("skipped") or 0, "errors": st.get("errors") or 0}
+                                        "skipped": st.get("skipped") or 0, "errors": st.get("errors") or 0,
+                                        "unsubscribed": st.get("unsubscribed") or 0, "bounced": st.get("bounced") or 0}
             out.append(m)
         elif t == "split":
             branches = []

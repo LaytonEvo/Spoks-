@@ -588,3 +588,14 @@ section.panel { margin-bottom: 16px; }
 .path-tab[aria-selected="true"]{border-bottom-color:var(--green);color:var(--green)}
 .path-tab:hover{color:var(--green)}
 .path-pane .path-cond{margin:0 0 10px;font-size:13px;color:var(--muted)}
+
+/* stage-by-stage reporting (9 Dec 2026) */
+.stage-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.stage-table th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b7280);padding:8px 10px;border-bottom:1px solid var(--line,#e5e7eb)}
+.stage-table td{padding:9px 10px;border-bottom:1px solid var(--line,#e5e7eb);vertical-align:middle}
+.stage-table .num{text-align:right;white-space:nowrap}
+.stage-table .stage-total td{border-bottom:0;border-top:2px solid var(--line,#e5e7eb)}
+.stage-bar{display:inline-block;width:70px;height:8px;border-radius:4px;background:#eef1ef;vertical-align:middle;margin-right:6px;overflow:hidden}
+.stage-bar i{display:block;height:100%;border-radius:4px}
+.stage-bar.buy i{background:#1a8f5a}.stage-bar.unsub i{background:#c2410c}
+@media (max-width:760px){.stage-table th:nth-child(2),.stage-table td:nth-child(2),.stage-table th:nth-child(4),.stage-table td:nth-child(4){display:none}}
