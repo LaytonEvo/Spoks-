@@ -572,3 +572,5 @@ section.panel { margin-bottom: 16px; }
 .flow-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .flow-head a.btn{color:#fff}
 .perf-tabs{margin:8px 0 18px}
+.flag-act{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.flag-act .btn-line{flex:0 0 auto;white-space:nowrap}

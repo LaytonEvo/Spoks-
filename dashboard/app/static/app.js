@@ -47,7 +47,8 @@ function pill(status) { return `<span class="pill ${esc(status)}">${esc(STATUS_L
 function platformTag(f) { return isEvo(f) ? `<span class="plat evo">Evoflows</span>` : `<span class="plat kl">Klaviyo</span>`; }
 function flagList(list, inline) {
   if (!list || !list.length) return "";
-  const html = list.map((f) => `<div class="flag ${esc(f.level)}">${esc(f.text)}</div>`).join("");
+  const html = list.map((f) => inline || !(f.fix || f.action) ? `<div class="flag ${esc(f.level)}">${esc(f.text)}</div>`
+    : `<div class="flag ${esc(f.level)} flag-act"><div><b>${esc(f.text)}</b>${f.fix ? `<br><span class="small">${esc(f.fix)}</span>` : ""}</div>${f.action ? `<a class="btn-line" href="${esc(f.action.href)}">${esc(f.action.label)}</a>` : ""}</div>`).join("");
   return inline ? `<div class="flags-inline">${html}</div>` : html;
 }
 

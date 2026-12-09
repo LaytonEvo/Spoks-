@@ -164,34 +164,54 @@ def _week_monday(label_):
         return None
 
 
-def _flag(level, text):
-    return {"level": level, "text": text}
+def _flag(level, text, fix="", label="", href=""):
+    """A flow check, with what to do about it and (where there's one) the button that does it (Layton, 9 Dec 2026)."""
+    out = {"level": level, "text": text}
+    if fix:
+        out["fix"] = fix
+    if label and href:
+        out["action"] = {"label": label, "href": href}
+    return out
 
 
 def flow_flags(flow, tf):
     f, t = [], flow["totals"].get(tf) or {}
+    k = flow["id"]
     sent = t.get("recipients") or 0
     if flow["status"] == "live" and not sent:
-        f.append(_flag("medium", "Switched on but sent nothing in this period"))
+        f.append(_flag("medium", "Switched on but sent nothing in this period",
+                       "Normal if nobody has triggered it yet (F2, for example, only starts when someone joins in the member portal). "
+                       "If you expected sends, check who has entered it, and ask Luke to check the trigger.",
+                       "See who's in it", f"#flow/{k}/people"))
     if flow.get("differs"):
-        f.append(_flag("medium", "What's on Evoflows differs from the approved build: push it again from New flows to approve"))
+        f.append(_flag("medium", "What's on Evoflows is behind what you approved",
+                       "Approve it again: the app uploads the flow and its emails as approved. If the flow is live, ask Luke to check "
+                       "it's still switched on afterwards.", "Re-approve", f"#draft/{k}"))
     if flow["status"] == "not_pushed":
-        f.append(_flag("info", "Built and approved here, not pushed to Evoflows yet"))
+        f.append(_flag("info", "Built and approved here, not on Evoflows yet",
+                       "Approving puts it on Evoflows, switched off. Nothing sends until Luke switches it on.", "Review and approve", f"#draft/{k}"))
     if sent >= 100:
         u, b = t.get("unsubscribe_rate") or 0, t.get("bounce_rate") or 0
+        unsub_fix = ("Look at which email the unsubscribes come from (Journey tab), then its subject line and how soon it follows "
+                     "the one before. The agents' suggestions are on Advice.")
         if u > 0.01:
-            f.append(_flag("high", f"Unsubscribe rate {u * 100:.1f}% (limit 0.5%)"))
+            f.append(_flag("high", f"Unsubscribe rate {u * 100:.1f}% (limit 0.5%)", unsub_fix, "Open Advice", "#agents"))
         elif u > 0.005:
-            f.append(_flag("medium", f"Unsubscribe rate {u * 100:.1f}% (limit 0.5%)"))
+            f.append(_flag("medium", f"Unsubscribe rate {u * 100:.1f}% (limit 0.5%)", unsub_fix, "Open Advice", "#agents"))
         if b > 0.02:
-            f.append(_flag("medium", f"Bounce rate {b * 100:.1f}%"))
+            f.append(_flag("medium", f"Bounce rate {b * 100:.1f}%", "Usually old or mistyped addresses. Ask Luke to check the "
+                           "suppression list on Evoflows.", "Engine & events", "#evoflows"))
         if (t.get("complained") or 0) / sent > 0.001:
-            f.append(_flag("high", f"Spam complaints {(t['complained'] / sent) * 100:.2f}% (keep under 0.10%)"))
+            f.append(_flag("high", f"Spam complaints {(t['complained'] / sent) * 100:.2f}% (keep under 0.10%)",
+                           "Check who's getting it: complaints usually mean people who didn't expect the email. Tell Luke today.",
+                           "See who's in it", f"#flow/{k}/people"))
     if t.get("errors"):
-        f.append(_flag("medium", f"{t['errors']} send error{'s' if t['errors'] != 1 else ''} in this period"))
+        f.append(_flag("medium", f"{t['errors']} send error{'s' if t['errors'] != 1 else ''} in this period",
+                       "Send errors are on Evoflows' side: ask Luke. The details are under Engine & events.", "Engine & events", "#evoflows"))
     enrolled = t.get("enrolled") or 0
     if enrolled >= 20 and (t.get("refused_no_consent") or 0) / enrolled > 0.2:
-        f.append(_flag("info", f"{t['refused_no_consent']} of {enrolled} people entered without email consent, so got nothing"))
+        f.append(_flag("info", f"{t['refused_no_consent']} of {enrolled} people entered without email consent, so got nothing",
+                       "Expected: Evoflows only emails people who've agreed to marketing. Nothing to do."))
     return f
 
 
@@ -337,9 +357,15 @@ def build():
 
 def load():
     try:
-        return json.loads(CACHE.read_text())
+        snap = json.loads(CACHE.read_text())
     except Exception:
         return None
+    for flow in snap.get("flows", []):  # flow checks are cheap: always in today's wording, with their actions
+        try:
+            flow["flags"] = {tf: flow_flags(flow, tf) for tf in PERIODS}
+        except Exception:
+            pass
+    return snap
 
 
 def loop():
