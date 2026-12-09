@@ -772,3 +772,13 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
     - Some emails had a blank gap under the band. Every F3 email now ends: band → Good to know → Trustpilot.
   - **New rule:** after every rebuild, before drafts go to Layton, render every email × every audience it can reach × every
     basket (`scratchpad/reviewpack`) and have a QA agent go through the screenshots and text. Apply its fixes, then draft.
+
+## 9 Dec 2026 — F2 + F3 agent QA, rounds 1 and 2 (Layton: "agents need to thoroughly check them" before review)
+- Every email × audience × basket rendered (`scratchpad/reviewpack`), read by a QA agent; round 1 found 37 + 37 issues, round 2 six blockers.
+- Round 2 fixes: "cancel any time" → "Cancel from your member portal" (F2 fe2/fe3/pe5, F3 £300+ band); "10% off your first order **on the plan**"
+  everywhere in F2; F2 pe4 no longer implies the 10% stacks with trade-in credit; pe5 says "£36 Annual plan"; F3 under-£300 band no
+  longer implies joining makes this basket ship free (unconfirmed) and states each fact once; basket items without an image get a mist tile
+  (no white gap); `evoflows.py` now fails the build if a pe5 renewal sentence stops matching `RENEWAL`.
+- Open for Layton: does joining Free before checkout make *this* basket ship free over £30? £319–£349 baskets save less than the £36 fee
+  (the £300 split, or £360?). "Cancel any time" is still in F1 e1, F9 and F4 e2hi (fixed when they move to the new design).
+- Drafts: `/review/rebuild/f3_web` (8) and `/review/rebuild/f2_qa` (9).
