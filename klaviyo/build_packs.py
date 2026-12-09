@@ -14,7 +14,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "design"))
 import build_f1 as f1  # noqa: E402
-import build_f2 as f2  # noqa: E402
+import build_f2_web as f2  # noqa: E402  (F2 in the website design pack, 9 Dec 2026)
 import build_f3 as f3  # noqa: E402
 import build_f4 as f4  # noqa: E402
 import build_f8 as f8  # noqa: E402

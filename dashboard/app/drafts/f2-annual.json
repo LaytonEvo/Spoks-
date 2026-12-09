@@ -47,53 +47,54 @@
    "template_name": "EG · F2 Annual · Annual E1 · Welcome",
    "name": "Annual E1 · Welcome",
    "subject": "Welcome to Evolution Golf membership",
-   "preview": "10% off your first order and one order every month, free returns and more. All live now.",
+   "preview": "Your first order gets 10% off. So does one order every month after.",
    "when": "Annual · straight away · smart sending off",
    "sender": "⛳ Evolution Golf",
-   "photos_file": "f2-annual/pe1.photos.html",
-   "photos": [
-    "M1"
-   ]
+   "preview_file": "f2-annual/pe1.preview.html"
   },
   {
    "key": "pe2",
    "file": "f2-annual/pe2.html",
-   "template_name": "EG · F2 Annual · Annual E2 · Member deals",
-   "name": "Annual E2 · Member deals",
-   "subject": "Your member deals, and where to find them",
-   "preview": "Instant daily deals and exclusive member deals. Only in your portal.",
+   "template_name": "EG · F2 Annual · Annual E2 · The deals only members see",
+   "name": "Annual E2 · The deals only members see",
+   "subject": "The deals only members see",
+   "preview": "15% off member portal deals, plus partner perks. Only in your portal.",
    "when": "Annual · day 3",
-   "sender": "⛳ Evolution Golf"
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f2-annual/pe2.preview.html"
   },
   {
    "key": "pe3",
    "file": "f2-annual/pe3.html",
-   "template_name": "EG · F2 Annual · Annual E3 · First month",
-   "name": "Annual E3 · First month",
-   "subject": "Your first month as a member",
-   "preview": "Your monthly 10%, this month's prize draw and the member deals.",
+   "template_name": "EG · F2 Annual · Annual E3 · A month in",
+   "name": "Annual E3 · A month in",
+   "subject": "A month in: anything big on the list?",
+   "preview": "This month's 10% is ready. If a bigger buy is coming, this is what it's for.",
    "when": "Annual · day 30",
-   "sender": "⛳ Evolution Golf"
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f2-annual/pe3.preview.html"
   },
   {
    "key": "pe4",
    "file": "f2-annual/pe4.html",
-   "template_name": "EG · F2 Annual · Annual E4 · Two months in",
-   "name": "Annual E4 · Two months in",
-   "subject": "Two months in: here's what's yours this month",
-   "preview": "This month's 10%, the prize draw and member deals. All in your portal.",
+   "template_name": "EG · F2 Annual · Annual E4 · Trade-ins are worth more",
+   "name": "Annual E4 · Trade-ins are worth more",
+   "subject": "Two months in: your trade-in bonus",
+   "preview": "After 60 days, trade-ins are valued 5% higher. Plus this month's 10%.",
    "when": "Annual · day 60",
-   "sender": "⛳ Evolution Golf"
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f2-annual/pe4.preview.html"
   },
   {
    "key": "pem",
    "file": "f2-annual/pem.html",
    "template_name": "EG · F2 Annual · Annual · Monthly 10% reminder",
    "name": "Annual · Monthly 10% reminder",
-   "subject": "Your 10% for this month is ready",
-   "preview": "One order this month gets 10% off. Your code is in your member portal.",
+   "subject": "This month's 10% is ready",
+   "preview": "One order, 10% off. Kept for something big, it goes furthest.",
    "when": "Annual · months 3 to 10, every 30 days",
-   "sender": "⛳ Evolution Golf"
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f2-annual/pem.preview.html"
   },
   {
    "key": "pe5",
@@ -103,7 +104,8 @@
    "subject": "Your membership renews in about a month",
    "preview": "A reminder before your £36 annual membership renews. Nothing to do if you're staying.",
    "when": "Annual · day 335",
-   "sender": "⛳ Evolution Golf"
+   "sender": "⛳ Evolution Golf",
+   "preview_file": "f2-annual/pe5.preview.html"
   }
  ],
  "flow": {
@@ -168,7 +170,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Welcome to Evolution Golf membership",
-       "preview_text": "10% off your first order and one order every month, free returns and more. All live now.",
+       "preview_text": "Your first order gets 10% off. So does one order every month after.",
        "template_ref": "pe1",
        "smart_sending_enabled": false,
        "transactional": false,
@@ -203,13 +205,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your member deals, and where to find them",
-       "preview_text": "Instant daily deals and exclusive member deals. Only in your portal.",
+       "subject_line": "The deals only members see",
+       "preview_text": "15% off member portal deals, plus partner perks. Only in your portal.",
        "template_ref": "pe2",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F2 Annual E2 · Member deals"
+       "name": "F2 Annual E2 · The deals only members see"
       }
      }
     },
@@ -239,13 +241,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your first month as a member",
-       "preview_text": "Your monthly 10%, this month's prize draw and the member deals.",
+       "subject_line": "A month in: anything big on the list?",
+       "preview_text": "This month's 10% is ready. If a bigger buy is coming, this is what it's for.",
        "template_ref": "pe3",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F2 Annual E3 · First month"
+       "name": "F2 Annual E3 · A month in"
       }
      }
     },
@@ -275,13 +277,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Two months in: here's what's yours this month",
-       "preview_text": "This month's 10%, the prize draw and member deals. All in your portal.",
+       "subject_line": "Two months in: your trade-in bonus",
+       "preview_text": "After 60 days, trade-ins are valued 5% higher. Plus this month's 10%.",
        "template_ref": "pe4",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F2 Annual E4 · Two months in"
+       "name": "F2 Annual E4 · Trade-ins are worth more"
       }
      }
     },
@@ -311,8 +313,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -347,8 +349,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -383,8 +385,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -419,8 +421,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -455,8 +457,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -491,8 +493,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -527,8 +529,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -563,8 +565,8 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Your 10% for this month is ready",
-       "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+       "subject_line": "This month's 10% is ready",
+       "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
        "template_ref": "pem",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -612,21 +614,7 @@
    ]
   }
  },
- "photo_briefs": [
-  {
-   "key": "M1",
-   "emails": "F2 Annual E1 Welcome",
-   "title": "A member out playing",
-   "where": "Across the top, under the logo",
-   "what": "A golfer on the first tee on a bright morning, ready to play, with a trolley or bag. It says the membership is about playing more, not paperwork.",
-   "alt": "Second choice: a small group laughing on a green after a round.",
-   "source": "Stock is fine. Pick someone who looks like your members, not a model.",
-   "size": "Supplied as a wide 1024 × 338 panorama; shows as a 600 × 200 banner.",
-   "now": "Supplied 7 Oct (in the Klaviyo library)",
-   "now_status": "Have",
-   "none": "Without it, the welcome headline leads."
-  }
- ],
+ "photo_briefs": [],
  "photo_rules": [
   "People like your customers: ordinary club golfers of mixed ages, not tour pros or models.",
   "UK courses and UK weather: parkland, heath, some grey skies. No palm trees, desert courses or sunset silhouettes.",

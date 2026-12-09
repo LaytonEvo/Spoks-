@@ -705,3 +705,18 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   - Benefits now named: 15% off portal deals, 1.25x points and a +5% trade-in bonus. Footer address: Parvaneh.
   - Checked: no wrong claim left in any draft. `rollout.correct` gained the optional "all" pairs.
   - F1 (all 4 emails) done the same way (Layton: "Yes please"). Still to do: F4, F8 and F9, in their builds.
+
+## 9 Dec 2026: F2 rebuilt in the website design pack (Layton: option 4, full-width band)
+
+- `klaviyo/design/build_f2_web.py` replaces build_f2 for the F2 packs (`build_packs.py` imports it as f2).
+- The look:
+  - compact header: the EG mark and "Evolution Golf" (no logo image);
+  - Schibsted Grotesk and Atkinson Hyperlegible;
+  - one full-width green band per email, with a fern figure and an on-green panel of rows, holding the email's one button
+    (a white pill);
+  - the dark footer with contact, socials and Parvaneh Park.
+- No artwork. Facts from the plans page. pe5 keeps the RENEWAL sentences, and the text sits above the band, so the old
+  "everything below" problem is gone.
+- Checked: all 9 split into editor blocks and pass `builder.checks`; the Go render works, including pe5's renews/ends variants.
+- Drafts: `rollout.REBUILDS["f2_web"]` (`/review/rebuild/f2_web`) replaces today's F2 word-correction drafts, because the new
+  build already carries the corrected facts.

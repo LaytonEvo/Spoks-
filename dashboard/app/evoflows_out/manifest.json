@@ -308,49 +308,49 @@
   "f2_fe1": {
    "name": "F2 Free E1 · You're in",
    "subject": "You're in: your free Evolution Golf membership",
-   "preview_text": "5% off everything, loyalty points and your own member portal. All live now.",
+   "preview_text": "Free shipping over £30, 5% off member portal deals and loyalty points. All live now.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_fe2": {
-   "name": "F2 Free E2 · The honest maths",
+   "name": "F2 Free E2 · Got a bigger buy coming?",
    "subject": "Is the £36 plan worth it? The honest maths",
-   "preview_text": "Compared with Free, one £60 order a month covers the £36. The full sum inside.",
+   "preview_text": "One bigger order at 10% off covers the £36. The sum inside.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_fe3": {
-   "name": "F2 Free E3 · The plan in use",
-   "subject": "What £36 a year actually gets used for",
-   "preview_text": "10% off one order every month, member-only deals and a monthly prize draw. Then it's up to you.",
+   "name": "F2 Free E3 · Save your 10% for the big one",
+   "subject": "Save your 10% for the big one",
+   "preview_text": "How the £36 plan gets used: one order a month at 10% off, kept for the kit that matters.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe1": {
    "name": "F2 Annual E1 · Welcome",
    "subject": "Welcome to Evolution Golf membership",
-   "preview_text": "10% off your first order and one order every month, free returns and more. All live now.",
+   "preview_text": "Your first order gets 10% off. So does one order every month after.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe2": {
-   "name": "F2 Annual E2 · Member deals",
-   "subject": "Your member deals, and where to find them",
-   "preview_text": "Instant daily deals and exclusive member deals. Only in your portal.",
+   "name": "F2 Annual E2 · The deals only members see",
+   "subject": "The deals only members see",
+   "preview_text": "15% off member portal deals, plus partner perks. Only in your portal.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe3": {
-   "name": "F2 Annual E3 · First month",
-   "subject": "Your first month as a member",
-   "preview_text": "Your monthly 10%, this month's prize draw and the member deals.",
+   "name": "F2 Annual E3 · A month in",
+   "subject": "A month in: anything big on the list?",
+   "preview_text": "This month's 10% is ready. If a bigger buy is coming, this is what it's for.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe4": {
-   "name": "F2 Annual E4 · Two months in",
-   "subject": "Two months in: here's what's yours this month",
-   "preview_text": "This month's 10%, the prize draw and member deals. All in your portal.",
+   "name": "F2 Annual E4 · Trade-ins are worth more",
+   "subject": "Two months in: your trade-in bonus",
+   "preview_text": "After 60 days, trade-ins are valued 5% higher. Plus this month's 10%.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pem": {
    "name": "F2 Annual · Monthly 10% reminder",
-   "subject": "Your 10% for this month is ready",
-   "preview_text": "One order this month gets 10% off. Your code is in your member portal.",
+   "subject": "This month's 10% is ready",
+   "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe5": {
