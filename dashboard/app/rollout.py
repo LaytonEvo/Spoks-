@@ -170,7 +170,9 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                        "green band; plan facts from the plans page; trolley/club advice only when the basket has them"),
             "f2_qa": (["f2_fe1", "f2_fe2", "f2_fe3", "f2_pe1", "f2_pe2", "f2_pe3", "f2_pe4", "f2_pem", "f2_pe5"],
                       "F2 after agent QA of every email x audience (Layton, 9 Dec 2026: agents check before review): clearer delivery "
-                      "thresholds, no wrong-audience copy, unconfirmed claims removed")}
+                      "thresholds, no wrong-audience copy, unconfirmed claims removed"),
+            "f3_free_5": (["f3_e1lo", "f3_e2lo", "f3_e3lo"],
+                          "F3 under £300: the band leads with 5% off member portal deals, not points (Layton, 9 Dec 2026: '5% off will be the converter')")}
 
 
 def from_build(name, who):
