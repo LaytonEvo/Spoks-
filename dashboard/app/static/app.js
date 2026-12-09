@@ -93,6 +93,13 @@ function renderSidebar() {
   nav.innerHTML = html;
 }
 document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-ptab]"); if (!t) return;
+  const sp = t.closest(".split"), i = t.dataset.ptab;
+  (state.pathTab = state.pathTab || {})[sp.dataset.split] = +i;
+  sp.querySelectorAll(":scope > .path-tabs > .path-tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.ptab === i)));
+  sp.querySelectorAll(":scope > .path-pane").forEach((pn) => { pn.hidden = pn.dataset.ppane !== i; });
+});
+document.addEventListener("click", (e) => {
   const w = e.target.closest("[data-pvaud], [data-pvbasket]"); if (!w) return;
   if (w.dataset.pvaud) state.pvAud = w.dataset.pvaud; else state.pvBasket = w.dataset.pvbasket;
   const fr = $("#pane-frame"); if (fr) fr.removeAttribute("src"); showInPane(state.pvId);
@@ -326,11 +333,16 @@ function renderSteps(steps) {
     const intro = s.split_type === "evoflows" ? `Splits into ${paths.length} paths (the first one that matches)`
       : s.split_type === "trigger-split" ? `Splits into ${paths.length} paths by what was in the basket or order`
       : s.split_type === "conditional-split" ? `Split: <b>${esc(s.label)}</b>` : `Split: <b>${esc(s.label)}</b>`;
-    const openAt = Math.max(0, paths.findIndex((p) => [...messages(p.steps)].length));  // first path that sends something
-    return `<div class="split"><p class="split-label">${intro}</p>${paths.map((p, i) => `
-      <details class="path" ${i === openAt ? "open" : ""}><summary><span class="path-name">${esc(p.name)}</span>${pathSummary(p.steps)}
-        ${p.cond && (s.split_type === "trigger-split" || s.split_type === "evoflows") ? `<span class="path-cond">${esc(p.cond)}</span>` : ""}</summary>
-        <div class="path-body">${renderSteps(p.steps)}</div></details>`).join("")}</div>`;
+    // Paths as tabs across the top, one shown at a time (Layton, 9 Dec 2026: "a clearer divide between the sections")
+    const key = paths.map((p) => p.name).join("|");
+    const first = Math.max(0, paths.findIndex((p) => [...messages(p.steps)].length));  // first path that sends something
+    const on = (state.pathTab || {})[key] ?? first;
+    const showCond = s.split_type === "trigger-split" || s.split_type === "evoflows";
+    return `<div class="split" data-split="${esc(key)}"><p class="split-label">${intro}</p>
+      <div class="path-tabs" role="tablist">${paths.map((p, i) => `<button type="button" role="tab" class="path-tab" data-ptab="${i}" aria-selected="${i === on}">
+        <span class="path-name">${esc(p.name)}</span><span class="path-meta">${pathSummary(p.steps)}</span></button>`).join("")}</div>
+      ${paths.map((p, i) => `<div class="path-pane" role="tabpanel" data-ppane="${i}" ${i === on ? "" : "hidden"}>
+        ${p.cond && showCond ? `<p class="path-cond">Who: ${esc(p.cond)}</p>` : ""}${renderSteps(p.steps)}</div>`).join("")}</div>`;
   }).join("");
 }
 

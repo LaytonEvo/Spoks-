@@ -580,3 +580,10 @@ section.panel { margin-bottom: 16px; }
 .pub-chip:hover{text-decoration:underline}
 .pv-who{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px}
 .pv-seg button{font-size:12.5px;padding:4px 9px}
+.path-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--line,#e3e8e5);margin:6px 0 14px}
+.path-tab{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 16px 8px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;font:inherit;color:var(--muted)}
+.path-tab .path-name{font-weight:700;font-size:15px;color:inherit}
+.path-tab .path-meta{font-size:12.5px;color:var(--muted)}
+.path-tab[aria-selected="true"]{border-bottom-color:var(--green);color:var(--green)}
+.path-tab:hover{color:var(--green)}
+.path-pane .path-cond{margin:0 0 10px;font-size:13px;color:var(--muted)}
