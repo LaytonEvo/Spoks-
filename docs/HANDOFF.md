@@ -1,3 +1,71 @@
+# Handoff — read this first (updated 9 Dec 2026)
+
+Everything below "History" is older context. This section is the current state.
+
+## Where things stand (9 Dec 2026, end of day)
+All `EG ·` flows run on **Evoflows** (Luke's engine; contract `docs/source/FLOW_API.md`). The dashboard
+(https://flow-dashboard-production-7b2a.up.railway.app, Railway, auto-deploys from `claude/new-session-kmtqg8` in ~4 min) is where
+Layton reviews, publishes emails and approves flows. Only Luke switches flows on or off.
+
+| Flow | Design | On Evoflows | Switched on? | Notes |
+|---|---|---|---|---|
+| F1 Welcome | website pack | 4 emails published (E1 v9 …) | **on** | Rewritten 9 Dec: E1 explains membership and leads with Free (2 of 9 unsubscribed from the old E1) |
+| F2 Membership · Free | website pack | 3 published | **on** | |
+| F2 Membership · Annual | website pack | 6 published | **on** | Flow structure behind approved build; **don't re-approve** until Luke agrees "option 2" (re-approve keeps a live flow on) — re-approving switches it off |
+| F3 Checkout abandonment | website pack | 8 published | **off** | Switched off when re-approved 9 Dec 12:26. **Urgent: Luke to switch on** (no checkout emails go out; Klaviyo's is off) |
+| F9 After delivery | website pack | 8 published, flow re-approved | off | Ready for Luke. Ask him for an exit on refund/cancel |
+| F8 Order confirmation | website pack | not pushed | — | Built + agent QA'd incl. made-to-order version. Layton to review and approve; then Luke's setup (below) |
+| F4 Cart abandonment | **old editorial** | not pushed | — | Next to rebuild in the website pack; waits on Luke's cart events |
+
+## How the build works
+- Builders `klaviyo/design/build_f{1,2,3,8,9}_web.py` → `python3 klaviyo/build_packs.py` → `python3 klaviyo/evoflows.py build`
+  (writes `dashboard/app/evoflows_out/`). **Commit `dashboard/` too**, or the dashboard deploys stale emails.
+- Drafts for live/pushed emails: add an entry to `dashboard/app/rollout.py` REBUILDS, push, wait for deploy, then
+  `POST /review/rebuild/<name>` (reviewer token). Layton publishes on the flow page (**Publish all new versions**). Approving a
+  flow (Approve on Evoflows) pushes the flow definition and **lands it switched off**.
+- Shared green band: `band()` in `build_f2_web.py` — puts "off" into the big figure ("5% off"); every kicker says who it's for
+  ("Become a free member and get", "Join the Annual plan and get", "As an Annual plan member, you get").
+- Checks: dashboard `builder.checks`; Go render harnesses in the session scratchpad (gof3/gof8/gof9) run the real template engine.
+
+## Standing rules added 9 Dec (Layton)
+- **Agents QA every email × audience × basket before drafts reach Layton**, using `docs/email-qa-checklist.md` (reader's view
+  first: explain anything named before asking, every CTA makes sense, every email gives value, full benefit list, consistent trust).
+- Never "pays for itself" / "membership back"; never "cancel any time" (cancel from the member portal); Free's 5% is off **member
+  portal deals**, never "off everything"; giveaway, not "prize draw"; Trustpilot 4.8 from 636 reviews (update if it moves).
+- Non-members earn no points; the Annual plan's first-order 10% has no cap; replies reach the team; both plans join from the
+  members page; product photos on white (no grey tiles, no blend modes).
+- F8: items ordered in for a customer are special orders (not returnable unless faulty); no set lead time for non-club made-to-order items.
+
+## Remaining work
+**Luke**
+1. Switch **F3** back on (urgent) and **F9** on; switch off the matching Klaviyo flows in the same hour.
+2. Option 2: re-approving a live flow keeps it on (then re-approve F2 Annual).
+3. F9: exit the flow when an order is refunded or cancelled.
+4. F8: the order fields it reads (order.items vs FLOW_API's line_items, subtotal, discount, shipping, tax, total, pickup,
+   status_url, addresses, payment), money always as strings, transactional send (no consent check/unsubscribe/quiet hours),
+   flags `has_custom_clubs` (+ club-builder product tag) and `is_made_to_order` (order tag `custom-ordered`, club-builder, custom
+   clubs collections). Switch off Klaviyo "Order Confirmation - Standard" in the same hour; check Shopify's own confirmation is off.
+5. F4: cart_updated events. Whether membership_changed events arrive (F2 has had no entries).
+
+**Layton**
+1. Review and approve **F8** (dashboard: F8 Order confirmation; Basket "Made to order" for that version).
+2. Team to confirm: mixed made-to-order baskets ship together or separately; when `custom-ordered` is added (checkout or later);
+   whether Evoflows should send the "it's with us / ready" emails (needs a tag such as `arrived-in-store`).
+3. F9: store credit applies to any order in the 14 days before joining (copy follows the published wording) — confirm; mixed-order
+   product photo shows the first item — OK?; do the 3 Motocaddy accessories fit every Motocaddy trolley sold?
+4. F8: does the 30-day return window run from collection for Click & Collect?
+5. Decisions still open from F3: the £300 split vs the £36 fee (£319–£349 baskets save less than £36).
+
+**Build (Claude)**
+1. **F4 Cart abandonment** in the website pack, with the QA gate.
+2. F8 follow-ups once the team answers (mixed baskets; "it's with us" flow if wanted).
+3. Re-check the F9 accessory picks are in stock before each re-publish.
+4. Polish left from QA (non-blocking): band rows that wrap at phone width; F3 E2 advice blocks in three formats.
+
+---
+
+## History
+
 # Handoff — 29 Sep 2026
 
 ## Where we are
