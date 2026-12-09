@@ -67,3 +67,15 @@ P={
           ("Instant daily deals","15% off portal deals","all"),("Monthly prize draw","Monthly giveaway","all"),ADDR],
 "f2_pe5":F2TABLE+[ADDR],
 }
+P.update({
+"f1_e1":[("Daily member deals","15% off member portal deals"),
+         ("Plus 48 hours' early access to new kit.","Plus 1.25x loyalty points and a +5% trade-in bonus after 60 days."),
+         ("Monthly prize draw","Monthly giveaway","all"),("Entered automatically every month.","One giveaway entry every month."),ADDR],
+"f1_e2e":[ADDR],"f1_e3":[ADDR],
+"f1_e4":[("10% off one order a month, member deals and a monthly prize draw. No codes to chase.","10% off one order a month, member deals and a monthly giveaway. No codes to chase."),
+         ("free delivery over £10 (normally £50 for non-members) and 48 hours' early access to new kit.","free delivery over £10 (normally £50 for non-members) and 1.25x loyalty points."),
+         ("Member-only deals and a monthly prize draw","Member deals and a monthly giveaway"),
+         ("Members get instant daily deals and exclusive member deals in the portal that you won't see anywhere else on the site, plus an entry into a prize draw every month. This month's prize is on the members page.",
+          "Members get 15% off member portal deals (5% on the free plan), plus one giveaway entry every month. This month's prize is on the members page."),
+         ADDR],
+})

@@ -704,4 +704,4 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
     unconfirmed "entered automatically" and "drawn at the start of next month".
   - Benefits now named: 15% off portal deals, 1.25x points and a +5% trade-in bonus. Footer address: Parvaneh.
   - Checked: no wrong claim left in any draft. `rollout.correct` gained the optional "all" pairs.
-  - Still to do: F1 (live) has early access, daily deals, the prize draw and Parvenah; F4, F8 and F9 are to fix in their builds.
+  - F1 (all 4 emails) done the same way (Layton: "Yes please"). Still to do: F4, F8 and F9, in their builds.
