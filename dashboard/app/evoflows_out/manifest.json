@@ -150,9 +150,9 @@
  },
  "templates": {
   "f3_e1m": {
-   "name": "F3 E1 Members · Your 10% can go on this",
-   "subject": "Your 10% can go on this order",
-   "preview_text": "Your basket's saved. If this month's 10% is still unused, it can go on it.",
+   "name": "F3 E1 Members · Your basket's saved",
+   "subject": "Your basket's saved",
+   "preview_text": "It's ready when you are. If this month's 10% is unused, it can go on it.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2m": {
@@ -164,7 +164,7 @@
   "f3_e1hi": {
    "name": "F3 E1 £300+ · Join and save 10%",
    "subject": "Your basket's saved{{ if .Tx.Data.first_name }}, {{ .Tx.Data.first_name }}{{ end }}",
-   "preview_text": "It's ready when you are. Join the Annual plan first and 10% comes off it.",
+   "preview_text": "It's ready when you are, and here's how to take 10% off it.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2hi": {
@@ -182,19 +182,19 @@
   "f3_e1lo": {
    "name": "F3 E1 Under £300 · Join free",
    "subject": "Your basket's saved{{ if .Tx.Data.first_name }}, {{ .Tx.Data.first_name }}{{ end }}",
-   "preview_text": "Your basket's saved, and free membership earns you points on it.",
+   "preview_text": "It's ready when you are.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2lo": {
-   "name": "F3 E2 Under £300 · Free membership",
-   "subject": "Free membership, before you check out",
-   "preview_text": "Free shipping over £30 and loyalty points with free membership.",
+   "name": "F3 E2 Under £300 · Any questions?",
+   "subject": "Any questions before you check out?",
+   "preview_text": "We're happy to help you choose. Your basket's below.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e3lo": {
    "name": "F3 E3 Under £300 · Last nudge",
    "subject": "Still in your basket",
-   "preview_text": "Your basket's saved. Free membership adds loyalty points and free shipping over £30.",
+   "preview_text": "Your basket's still saved. Pick up where you left off.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e1": {
@@ -314,19 +314,19 @@
   "f2_fe2": {
    "name": "F2 Free E2 · Meet the Annual plan",
    "subject": "Meet the Annual plan",
-   "preview_text": "10% off your first order, then one order every month, plus 15% off portal deals and free returns.",
+   "preview_text": "10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_fe3": {
    "name": "F2 Free E3 · Upgrade and get more",
    "subject": "Upgrade to the Annual plan and get more",
-   "preview_text": "10% off one order every month, free shipping from £10, free returns and more.",
+   "preview_text": "10% off one order every month, free shipping over £10, four free returns a year and more.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe1": {
    "name": "F2 Annual E1 · Welcome",
-   "subject": "Welcome to Evolution Golf membership",
-   "preview_text": "Your first order gets 10% off. So does one order every month after.",
+   "subject": "Welcome to the Annual plan",
+   "preview_text": "Your first order on the plan gets 10% off. So does one order every month after.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe2": {
@@ -343,14 +343,14 @@
   },
   "f2_pe4": {
    "name": "F2 Annual E4 · Trade-ins are worth more",
-   "subject": "Two months in: your trade-in bonus",
+   "subject": "Your trade-in bonus starts today",
    "preview_text": "After 60 days, trade-ins are valued 5% higher. Plus this month's 10%.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pem": {
    "name": "F2 Annual · Monthly 10% reminder",
    "subject": "This month's 10% is ready",
-   "preview_text": "One order, 10% off. Kept for something big, it goes furthest.",
+   "preview_text": "One order this month gets 10% off. Your 10% is in your member portal.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pe5": {

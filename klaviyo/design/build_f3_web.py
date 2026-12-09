@@ -44,7 +44,7 @@ def value(ctx):
 
 def shell(ctx, body, pre, members=False):
     return w.shell(ctx, body, pre, right=("Member portal", PORTAL) if members else ("Shop", "https://evolutiongolf.co.uk/"),
-                   line=REASON, extra=None)
+                   line=REASON, extra=None, delivery=False)
 
 
 def is_free(ctx, yes, no):
@@ -65,10 +65,11 @@ def basket(ctx, big=True):
         o, c = "{% for item in event.extra.line_items %}", "{% endfor %}"
     else:
         t, q, pr, img, o, c = SAMPLE["title"], SAMPLE["qty"], SAMPLE["price"], SAMPLE["img"], "", ""
-    size = 96 if big else 72
+    size = 80
     rows = (f'{o}<tr><td width="{size + 16}" valign="middle" style="width:{size + 16}px;padding:12px 16px 12px 0;border-bottom:1px solid {BORDER};">'
-            f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="{SURF}" style="background:{SURF};border-radius:16px;padding:6px;">'
-            f'<img src="{img}" width="{size - 12}" height="{size - 12}" alt="{t}" style="width:{size - 12}px;height:{size - 12}px;display:block;mix-blend-mode:multiply;"></td></tr></table></td>'
+            + ("{% if item.product.images.0.src %}" if ctx.live else "") + (f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="{SURF}" style="background:{SURF};border-radius:16px;padding:6px;">'
+            f'<img src="{img}" width="{size - 12}" height="{size - 12}" alt="{t}" style="width:{size - 12}px;height:{size - 12}px;display:block;mix-blend-mode:multiply;"></td></tr></table>' if (ctx.live or img) else "")
+            + ("{% endif %}" if ctx.live else "") + '</td>'
             f'<td valign="middle" style="padding:12px 0;border-bottom:1px solid {BORDER};font:15px/22px {S};color:{INK};">'
             f'<span style="font:800 16px/21px {D};letter-spacing:-.01em;color:{INK};">{t}</span><br><span style="color:{TEXT};">Qty {q}</span></td>'
             f'<td align="right" valign="middle" style="padding:12px 0 12px 12px;border-bottom:1px solid {BORDER};font:800 17px/22px {D};color:{INK};white-space:nowrap;">{pr}</td></tr>{c}')
@@ -88,10 +89,13 @@ def facts(rows, heading="Good to know before you check out", pad="36px 40px 0"):
     return h2(heading, pad) + row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>', "14px 40px 0")
 
 
-def good_to_know(member=False):
-    rows = [("Delivery", "Free over £10 as an Annual plan member." if member else "Free UK delivery on orders over £50.")]
+def good_to_know(member=False, ctx=None):
+    plain = "Free UK delivery on orders over £50."
+    if not member and ctx is not None and ctx.live:
+        plain = "{% if person|lookup:'MemberTier' == 'Free' %}Free on orders over £30, as a free member.{% else %}" + plain + "{% endif %}"
+    rows = [("Delivery", "Free on orders over £10, as an Annual plan member." if member else plain)]
     if member:
-        rows.append(("Returns", "Four free returns a year. Start one from your member portal."))
+        rows.append(("Returns", "Four free returns a year."))
     rows += [("Paying for it", "Pay in 3 interest-free instalments with Klarna at checkout."),
              ("Questions?", f"Not sure it's the right one, or seen it cheaper? Reply to this email or call us on {PHONE}. "
                             "We'll help you choose, and see if we can match a lower price.")]
@@ -99,7 +103,7 @@ def good_to_know(member=False):
 
 
 def trust():
-    return row(f'<p style="margin:0;font:15px/22px {S};color:{TEXT};"><span style="color:#ffbd00;letter-spacing:2px;">★★★★★</span> '
+    return row(f'<p style="margin:0;font:15px/22px {S};color:{TEXT};">'
                f'<a href="https://uk.trustpilot.com/review/evolutiongolf.co.uk" style="color:{GREEN};font-weight:700;">Read our reviews on Trustpilot</a></p>', "28px 40px 0")
 
 
@@ -115,10 +119,10 @@ def checks(ctx, neither=True):
                + row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rng}'
                      + step("Boot", "Fold it in your head: will it go in with your bag?")
                      + step("Hills", "If your course has them, downhill control matters more than any gadget.") + '</table>', "14px 40px 0")
-               + para(f"Not sure on any of these? Reply to this email or call us on {PHONE} and we'll help you pick the right one.", "12px 40px 0", TEXT, 15))
+               )
     clubs = (h2("Buying clubs?", "36px 40px 0")
-             + para(f"Shaft, length, lie and grip all make a difference. Reply to this email or call us on {PHONE} and our team will help "
-                    "you get the right spec. Near Ringwood? A fitting on our launch monitor sorts it out before you commit.", "12px 40px 0"))
+             + para("Shaft, length, lie and grip all make a difference, and we'll help you get the right spec. Near Ringwood? A fitting on "
+                    "our launch monitor sorts it out before you commit.", "12px 40px 0"))
     out = ctx.when(f3.has(f3.TROLLEYS), trolley, "the basket has a trolley") + ctx.when(f3.has(f3.CLUBS), clubs, "the basket has new clubs")
     if neither and ctx.live:
         out += ("{% if " + f3.has_none(f3.TROLLEYS + f3.CLUBS) + " %}"
@@ -129,35 +133,38 @@ def checks(ctx, neither=True):
 
 # ---------------- the membership band for each path ----------------
 def annual_band(ctx):
-    """£300+ non-members: join the Annual plan first and 10% comes off this basket (10% off the first order)."""
+    """£300+: join (or, for Free members, upgrade to) the Annual plan first and 10% comes off this basket (the first order on the plan)."""
     note = ("The Annual plan is £36 a year, renews yearly, and you can cancel any time from your member portal. "
-            "Member discounts can't be combined with other offers." + free_line(ctx, " As a Free member, upgrading takes 10% off this whole basket."))
-    return band(f"Your {value(ctx)} basket", "10%", "off it when you join the Annual plan before you check out",
-                [("Then every month", "10% off one order"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
+            "Member discounts can't be combined with other offers.")
+    rows = [("Then every month", "10% off one order"), ("Free shipping", "Orders over £10"), ("Free returns", "Four a year")]
+    join = band(f"Your {value(ctx)} basket", "10%", "off it when you join the Annual plan before you check out", rows,
                 "Join the Annual plan first", JOIN, note=note, outline=True)
+    up = band(f"Your {value(ctx)} basket", "10%", "off it when you upgrade to the Annual plan before you check out", rows,
+              "Upgrade first", JOIN, note=note, outline=True)
+    return is_free(ctx, up, join)
 
 
 def member_band(ctx):
-    return band("Your Annual plan", "10%", "off one order this month, if you haven't used it yet. The code's in your member portal.",
-                [("Free shipping", "Over £10"), ("Free returns", "Four a year")], "Open my member portal", PORTAL, outline=True)
+    return band("Your Annual plan", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
+                [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL, outline=True)
 
 
 def free_band(ctx):
-    """Under £300: join free (non-members); Free members see their own benefits and the Annual plan's 10%."""
-    join = band("Before you check out", "Free", "membership: loyalty points on this basket, and free shipping from £30.",
-                [("Free shipping", "On orders over £30, not £50"), ("Loyalty points", "On this basket"), ("Member portal deals", "5% off")],
+    """Under £300: join free (non-members); Free members see their own benefits (no upsell here: the £36 would be hidden)."""
+    join = band("Join before you check out", "Free", "to join: loyalty points on this basket, and free shipping on future orders over £30.",
+                [("Free shipping", "Orders over £30, not £50"), ("Loyalty points", "On this basket"), ("Member portal deals", "5% off")],
                 "Join free, then check out", JOIN, outline=True)
     mine = band("As a free member", "Points", "on this basket, and free shipping on orders over £30.",
-                [("Want 10% off this basket?", "Upgrade to the Annual plan first"), ("Then every month", "10% off one order")],
-                "See the Annual plan", JOIN, outline=True)
+                [("Loyalty points", "On this basket"), ("Free shipping", "Orders over £30"), ("Member portal deals", "5% off")],
+                "Open my member portal", PORTAL, outline=True)
     return is_free(ctx, mine, join)
 
 
 # ---------------- Annual members ----------------
 def e1m(ctx):
-    body = (head(f"Your 10% can go on this order{name(ctx)}", "Your basket's saved. If you haven't used this month's 10% yet, it can go on it.")
+    body = (head(f"Your basket's saved{name(ctx)}", "It's ready when you are.")
             + basket_button(ctx) + member_band(ctx) + good_to_know(member=True) + w.END)
-    return shell(ctx, body, "Your basket's saved. If this month's 10% is still unused, it can go on it.", members=True)
+    return shell(ctx, body, "It's ready when you are. If this month's 10% is unused, it can go on it.", members=True)
 
 
 def e2m(ctx):
@@ -169,13 +176,13 @@ def e2m(ctx):
 # ---------------- Non-members, £300+ ----------------
 def e1hi(ctx):
     body = (head(f"Your basket's saved{name(ctx)}", "It's ready when you are.")
-            + basket_button(ctx) + annual_band(ctx) + good_to_know() + trust() + w.END)
-    return shell(ctx, body, "It's ready when you are. Join the Annual plan first and 10% comes off it.")
+            + basket_button(ctx) + annual_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+    return shell(ctx, body, "It's ready when you are, and here's how to take 10% off it.")
 
 
 def e2hi(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose, and here's how to take 10% off.")
-            + basket_button(ctx, big=False) + checks(ctx) + annual_band(ctx) + good_to_know() + trust() + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + annual_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
     return shell(ctx, body, "We're happy to help you choose, and here's how to take 10% off.")
 
 
@@ -183,7 +190,7 @@ def e3h(ctx):
     """From Alex (£300+ non-members): a plain letter, no header or band; the basket is a text link."""
     pp = f'margin:0 0 16px;font:16px/26px {S};color:{INK};'
     hi = "{{ person.first_name|default:'there' }}" if ctx.live else "Sam"
-    prod = (('{% if event.extra.line_items.0.product.title %}the ' + "{{ event.extra.line_items.0.product.title }}" + '{% else %}something in our shop{% endif %}')
+    prod = (('{% if event.extra.line_items.0.product.title %}the ' + "{{ event.extra.line_items.0.product.title }}" + '{% else %}something in your basket{% endif %}')
             if ctx.live else "the " + SAMPLE["title"])
     photo = (f'<td width="88" style="padding-right:16px;vertical-align:top;"><img src="{f3.PHOTOS["A1"]}" width="72" height="72" alt="Alex" '
              f'style="width:72px;height:72px;border-radius:50%;display:block;"></td>')
@@ -196,48 +203,48 @@ def e3h(ctx):
                f'<p style="{pp}">If you\'ve already bought elsewhere, no problem at all. Ignore this one.</p>'
                f'<p style="{pp}">Your basket\'s still saved: <a href="{BASKET if ctx.live else "#"}" style="color:{GREEN};font-weight:700;">Back to my basket</a></p>'
                f'<table role="presentation" cellpadding="0" cellspacing="0"><tr>{photo}<td style="vertical-align:top;font:16px/24px {S};color:{INK};">'
-               f'Alex<br><span style="color:{TEXT};">Head of Ecommerce, Evolution Golf</span></td></tr></table>', "40px 40px 32px")
+               f'Alex<br><span style="color:{TEXT};">Head of Ecommerce<br>Evolution Golf</span></td></tr></table>', "40px 40px 32px")
     return w.shell(ctx, body, "Tell me your course and how you play and I'll tell you if it's the right one.", line=REASON, extra=None, top=False)
 
 
 # ---------------- Non-members, under £300 ----------------
 def e1lo(ctx):
     body = (head(f"Your basket's saved{name(ctx)}", "It's ready when you are.")
-            + basket_button(ctx) + free_band(ctx) + good_to_know() + trust() + w.END)
-    return shell(ctx, body, "Your basket's saved, and free membership earns you points on it.")
+            + basket_button(ctx) + free_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+    return shell(ctx, body, "It's ready when you are.")
 
 
 def e2lo(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
-            + basket_button(ctx, big=False) + checks(ctx) + free_band(ctx) + good_to_know() + trust() + w.END)
-    return shell(ctx, body, "Free shipping over £30 and loyalty points with free membership.")
+            + basket_button(ctx, big=False) + checks(ctx) + free_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+    return shell(ctx, body, "We're happy to help you choose. Your basket's below.")
 
 
 def e3lo(ctx):
     body = (head("Your basket's still here", "Pick up where you left off. We'll stop reminding you after this one.")
-            + basket_button(ctx, big=False) + free_band(ctx) + good_to_know() + trust() + w.END)
-    return shell(ctx, body, "Your basket's saved. Free membership adds loyalty points and free shipping over £30.")
+            + basket_button(ctx, big=False) + free_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+    return shell(ctx, body, "Your basket's still saved. Pick up where you left off.")
 
 
 BR, ALEX = "⛳ Evolution Golf", "Alex at Evolution Golf"
 SAVED = "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}"
 EMAILS = [
-    dict(key="e1m", fn=e1m, name="E1 Members · Your 10% can go on this", timing="Annual members · 1 hour after checkout", sender=BR,
-         subject="Your 10% can go on this order", preview="Your basket's saved. If this month's 10% is still unused, it can go on it.", slots=[]),
+    dict(key="e1m", fn=e1m, name="E1 Members · Your basket's saved", timing="Annual members · 1 hour after checkout", sender=BR,
+         subject="Your basket's saved", preview="It's ready when you are. If this month's 10% is unused, it can go on it.", slots=[]),
     dict(key="e2m", fn=e2m, name="E2 Members · Any questions?", timing="Annual members · next day 09:30", sender=BR,
          subject="Any questions about your basket?", preview="We're happy to help you choose. And if this month's 10% is unused, it can go on it.", slots=[]),
     dict(key="e1hi", fn=e1hi, name="E1 £300+ · Join and save 10%", timing="Non-members, basket £300+ · 1 hour after checkout", sender=BR,
-         subject=SAVED, preview="It's ready when you are. Join the Annual plan first and 10% comes off it.", slots=[]),
+         subject=SAVED, preview="It's ready when you are, and here's how to take 10% off it.", slots=[]),
     dict(key="e2hi", fn=e2hi, name="E2 £300+ · Any questions?", timing="Non-members, basket £300+ · next day 09:30", sender=BR,
          subject="Any questions before you buy?", preview="We're happy to help you choose, and here's how to take 10% off.", slots=[]),
     dict(key="e3h", fn=e3h, name="E3 £300+ · From Alex", timing="Non-members, basket £300+ · day 3, 09:30", sender=ALEX,
          subject="Want a second opinion on that?", preview="Tell me your course and how you play and I'll tell you if it's the right one.", slots=[]),
     dict(key="e1lo", fn=e1lo, name="E1 Under £300 · Join free", timing="Non-members, under £300 · 1 hour after checkout", sender=BR,
-         subject=SAVED, preview="Your basket's saved, and free membership earns you points on it.", slots=[]),
-    dict(key="e2lo", fn=e2lo, name="E2 Under £300 · Free membership", timing="Non-members, under £300 · next day 09:30", sender=BR,
-         subject="Free membership, before you check out", preview="Free shipping over £30 and loyalty points with free membership.", slots=[]),
+         subject=SAVED, preview="It's ready when you are.", slots=[]),
+    dict(key="e2lo", fn=e2lo, name="E2 Under £300 · Any questions?", timing="Non-members, under £300 · next day 09:30", sender=BR,
+         subject="Any questions before you check out?", preview="We're happy to help you choose. Your basket's below.", slots=[]),
     dict(key="e3lo", fn=e3lo, name="E3 Under £300 · Last nudge", timing="Non-members, under £300 · day 3, 17:30", sender=BR,
-         subject="Still in your basket", preview="Your basket's saved. Free membership adds loyalty points and free shipping over £30.", slots=[]),
+         subject="Still in your basket", preview="Your basket's still saved. Pick up where you left off.", slots=[]),
 ]
 
 
