@@ -129,6 +129,8 @@ def next_band(ctx):
     clubs_note = "Custom-built clubs usually take 7 to 14 working days."
     # Layton, 9 Dec 2026: no set lead time for other made-to-order items ("most products in stock anyway")
     TIMING = "Want an idea of timing? Reply to this email and we'll check with the manufacturer."
+    # Alex, 9 Dec 2026: in-stock add-ons normally wait and go out with the made-to-order items
+    WAITS = "Anything else in your order waits and comes with them."
     if not ctx.live:
         return (band("What happens next", dispatch[0], dispatch[1], dispatch[2], "View your order", status)
                 + row(f'<span style="display:inline-block;border:1px dashed {TEXT};border-radius:999px;padding:1px 10px;font:700 11px/18px {S};'
@@ -138,7 +140,7 @@ def next_band(ctx):
     rows = [(pick_row(collect[2][i][0], dispatch[2][i][0]), pick_row(collect[2][i][1], dispatch[2][i][1])) for i in range(2)]
     step3 = pick_row("Ready to collect from our Ringwood shop", "Sent out to you, with tracking")
     made_band = band("Made to order", made[0], made[1], [made[2][0], ("Step 3", step3)], "View your order", status,
-                     note="{{ if .Tx.Data.has_custom_clubs }}" + clubs_note + "{{ else }}" + TIMING + "{{ end }}")
+                     note="{{ if .Tx.Data.has_custom_clubs }}" + clubs_note + "{{ else }}" + TIMING + "{{ end }} " + WAITS)
     normal = band("What happens next", pick(0), pick(1), rows, "View your order", status)
     return "{{ if (or .Tx.Data.is_made_to_order .Tx.Data.has_custom_clubs) }}" + made_band + "{{ else }}" + normal + "{{ end }}"
 

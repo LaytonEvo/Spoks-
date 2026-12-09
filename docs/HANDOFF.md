@@ -49,8 +49,9 @@ Layton reviews, publishes emails and approves flows. Only Luke switches flows on
 
 **Layton**
 1. Review and approve **F8** (dashboard: F8 Order confirmation; Basket "Made to order" for that version).
-2. Team to confirm: mixed made-to-order baskets ship together or separately; when `custom-ordered` is added (checkout or later);
-   whether Evoflows should send the "it's with us / ready" emails (needs a tag such as `arrived-in-store`).
+2. Answered by Alex (9 Dec): in-stock add-ons wait and ship with the made-to-order items (now in F8); `custom-ordered` is added
+   later, from the hub, when Alex marks the item as ordered — so F8 at checkout only catches custom clubs (club-builder / custom
+   collections). Decide whether to build the **order-updates flow** (below).
 3. F9: store credit applies to any order in the 14 days before joining (copy follows the published wording) — confirm; mixed-order
    product photo shows the first item — OK?; do the 3 Motocaddy accessories fit every Motocaddy trolley sold?
 4. F8: does the 30-day return window run from collection for Click & Collect?
@@ -58,7 +59,10 @@ Layton reviews, publishes emails and approves flows. Only Luke switches flows on
 
 **Build (Claude)**
 1. **F4 Cart abandonment** in the website pack, with the QA gate.
-2. F8 follow-ups once the team answers (mixed baskets; "it's with us" flow if wanted).
+2. **Order updates for made-to-order items** (proposed 9 Dec, needs Layton's go-ahead and Luke's trigger on an order tag being added):
+   email 1 when `custom-ordered` is added ("we've ordered it from the manufacturer"), email 2 when a tag such as `arrived-in-store`
+   is added ("it's with us: sent out / ready to collect"). Later (Alex's idea): daily B2B portal checks / rep updates feeding the
+   hub's outstanding orders, so the flow updates customers automatically and saves calls and emails.
 3. Re-check the F9 accessory picks are in stock before each re-publish.
 4. Polish left from QA (non-blocking): band rows that wrap at phone width; F3 E2 advice blocks in three formats.
 

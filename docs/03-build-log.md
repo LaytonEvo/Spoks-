@@ -809,3 +809,6 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   collections; Step 1–3 band. Layton confirmed: no set lead time for other made-to-order items (a "reply and we'll check" line);
   items ordered in for a customer are special orders (not returnable unless faulty), said first on that version. Open (team):
   mixed baskets ship together or separately; when `custom-ordered` is added; whether Evoflows sends the "it's with us" emails.
+- Alex (9 Dec): in-stock add-ons wait and ship with made-to-order items ("Anything else in your order waits and comes with them" added
+  to F8's made-to-order band); `custom-ordered` is added later from the hub when he marks the item ordered, so it can't drive F8 at
+  checkout — it can trigger an order-updates flow (proposed). Alex's longer-term idea: daily B2B checks / rep updates into the hub.
