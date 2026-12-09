@@ -474,7 +474,10 @@ async function renderDraft() {
 // ---------- test as one customer: only the emails they'd get, rendered with their details ----------
 const JT = { c: { membership: "non", value: 129, contents: ["electric"], first_name: true, order_age_days: 1, ordered_before: false }, res: null, flow: null, t: null };
 function jtPanel(b) {
-  if (JT.flow !== b.key) { JT.flow = b.key; JT.res = null; }
+  if (JT.flow !== b.key) {  // start as the customer this flow is for, testing the updated (draft) emails
+    JT.flow = b.key; JT.res = null; JT.drafts = true;
+    JT.c.membership = b.key === "f2_free" ? "free" : b.key === "f2_annual" ? "annual" : "non";
+  }
   const order = b.trigger_type ? b.trigger_type.startsWith("order") : /order/i.test(b.trigger || "");
   const opt = (k, l) => `<option value="${k}" ${JT.c.membership === k ? "selected" : ""}>${l}</option>`;
   const box = (k, l) => `<label class="small" style="white-space:nowrap"><input type="checkbox" data-jt-has="${k}" ${JT.c.contents.includes(k) ? "checked" : ""}> ${l}</label>`;

@@ -446,8 +446,11 @@ async function loadPending() {
   catch (e) { state.pending = state.pending || {}; state.pendingAt = Date.now(); }
 }
 const pendingN = (id) => (state.pending || {})[id];
+// When an email has a draft waiting, the preview opens on the draft (the updated version); "Live now" shows what customers get.
+const showDraft = (id) => !!pendingN(id) && state.pvDraft !== false;
 function previewSrc(m, messageId) {
-  if (!m.preview_url) return `/render/${encodeURIComponent(messageId)}${state.pvDraft && pendingN(messageId) ? "?draft=1" : ""}`;
+  if (showDraft(messageId)) return `/render/${encodeURIComponent(messageId)}?draft=1`;
+  if (!m.preview_url) return `/render/${encodeURIComponent(messageId)}`;
   return m.preview_url + (draftState.photos && (m.photos || []).length ? "?photos=1" : "");
 }
 function showInPane(messageId) {
@@ -459,7 +462,10 @@ function showInPane(messageId) {
   $("#pane-subject").textContent = m.subject || "(no subject)";
   $("#pane-note").textContent = previewNote(m);
   const dn = pendingN(messageId), sw = $("#pane-draft");
-  if (sw) sw.innerHTML = dn ? `<div class="seg seg-light"><button type="button" data-pvdraft="0" aria-pressed="${!state.pvDraft}">Live</button><button type="button" data-pvdraft="1" aria-pressed="${!!state.pvDraft}">Draft v${dn}</button></div>` : "";
+  if (sw) sw.innerHTML = dn ? `<div class="seg seg-light"><button type="button" data-pvdraft="1" aria-pressed="${showDraft(messageId)}">New version · draft v${dn}</button><button type="button" data-pvdraft="0" aria-pressed="${!showDraft(messageId)}">Live now</button></div>
+    <p class="small ${showDraft(messageId) ? "" : "muted"}" style="margin:6px 0 0">${showDraft(messageId)
+      ? `You're looking at the <b>updated version</b>, waiting for you to publish. Customers still get the live one until you do. <a href="#edit/${esc(messageId)}">Publish it →</a>`
+      : `This is what customers get now. <b>Draft v${dn}</b> is waiting to replace it.`}</p>` : "";
   document.querySelectorAll("#pane-width button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === state.pvWidth)));
   const fr = $("#pane-frame");
   fr.style.width = state.pvWidth + "px";
