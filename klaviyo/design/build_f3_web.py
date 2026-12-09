@@ -149,15 +149,15 @@ def annual_band(ctx):
     note = ("The Annual plan is £36 a year and renews yearly. Cancel from your member portal. "
             "Member discounts can't be combined with other offers.")
     rows = [("Then every month", "10% off one order"), ("Free shipping", "Orders over £10"), ("Free returns", "Four a year")]
-    join = band(f"Your {value(ctx)} basket", "10%", "off it when you join the Annual plan before you check out", rows,
+    join = band("Join the Annual plan before you check out and get", "10%", f"off this {value(ctx)} basket", rows,
                 "Join the Annual plan first", JOIN, note=note, outline=True)
-    up = band(f"Your {value(ctx)} basket", "10%", "off it when you upgrade to the Annual plan before you check out", rows,
+    up = band("Upgrade to the Annual plan before you check out and get", "10%", f"off this {value(ctx)} basket", rows,
               "Upgrade to the Annual plan first", JOIN, note=note, outline=True)
     return is_free(ctx, up, join)
 
 
 def member_band(ctx):
-    return band("Your Annual plan", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
+    return band("As an Annual plan member, you get", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
                 [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL, outline=True)
 
 
@@ -165,10 +165,10 @@ def free_band(ctx):
     """Under £300: join free (non-members); Free members see their own benefits (no upsell here: the £36 would be hidden)."""
     # 9 Dec QA: no claim about this basket's shipping on joining (unconfirmed); each fact once
     # Layton, 9 Dec 2026: "5% off will be the converter, not points" (5% is off member portal deals: the plans page)
-    join = band("Free membership", "5%", "off member portal deals when you join free.",
+    join = band("Become a free member and get", "5%", "off member portal deals. It's free to join.",
                 [("Costs", "Nothing to join"), ("Member shipping", "Free over £30"), ("Loyalty points", "On this basket")],
                 "Join free, then check out", JOIN, outline=True)
-    mine = band("As a free member", "5%", "off member portal deals. Worth a look before you check out.",
+    mine = band("As a free member, you get", "5%", "off member portal deals. Worth a look before you check out.",
                 [("Loyalty points", "On this basket"), ("Upgrade", "Any time")],
                 "Open my member portal", PORTAL, outline=True)
     return is_free(ctx, mine, join)

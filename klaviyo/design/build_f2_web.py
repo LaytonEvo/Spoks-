@@ -137,6 +137,8 @@ def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0", outli
              f'background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(167,227,195,.45);"><tr><td style="padding:6px 20px;">'
              f'{table(items, True)}</td></tr></table>') if items else ""
     n = f'<p style="margin:14px 0 0;font:14px/20px {S};color:{ON_MUTED};">{note}</p>' if note else ""
+    if side.startswith("off "):  # Layton, 9 Dec 2026: "the 'off' should be next to 5%" -> "5% off" in the big figure
+        big, side = big + " off", side[4:]
     return (f'<tr><td style="padding:{pad};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{GREEN}" style="background:{GREEN};">'
             f'<tr><td class="px" style="padding:34px 40px 36px;">'
             f'<p style="margin:0 0 6px;font:700 15px/20px {S};color:{FERN};">{kicker}</p>'
@@ -182,7 +184,7 @@ COMPARE = [("Off your first order on the plan", "Not included", "10%"), ("Off on
 # reader doesn't know it exists or how much more it gives; call it "the Annual plan" and don't lead with the price) ----------------
 def fe1(ctx):
     body = (head(f"You're in{name(ctx)}.", "Your free Evolution Golf membership is live. Here's everything it gives you, from today.")
-            + band("Everything your free membership includes", "5%", "off member portal deals, from today",
+            + band("As a free member, you get", "5%", "off member portal deals, from today",
                    [("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"),
                     ("Your member portal", "Deals and points"), ("Upgrade", "Any time")], "Open my member portal", PORTAL)
             + para(f'We also have an <b>Annual plan</b>, our full membership: 10% off your first order on the plan, then one order every month, '
@@ -195,7 +197,7 @@ def fe1(ctx):
 
 def fe2(ctx):
     body = (head("Meet the Annual plan", "As well as free membership, there's our Annual plan. It's the full membership, and it gives you a lot more.")
-            + band("The Annual plan", "10%", "off your first order on the plan, then one order every month",
+            + band("Upgrade to the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
                    [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
                    "Upgrade to the Annual plan", JOIN)
             + h2("Free and the Annual plan, side by side")
@@ -217,7 +219,7 @@ def fe3(ctx):
                      ("More points, a monthly giveaway and partner perks",
                       "1.25x loyalty points, one giveaway entry every month, partner perks, and +5% on trade-ins once you've been a member for 60 days.")],
                     "16px 40px 0")
-            + band("The Annual plan", "10%", "off one order every month, all year",
+            + band("Upgrade to the Annual plan and get", "10%", "off one order every month, all year",
                    [("First order on the plan", "10% off"), ("Free shipping", "Over £10"), ("Price", "£36 a year")],
                    "Upgrade to the Annual plan", JOIN)
             + para("The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0", TEXT, 15)
@@ -229,7 +231,7 @@ def fe3(ctx):
 # ---------------- Annual (9 Dec QA: "the Annual plan" throughout; no unconfirmed claims about codes, combining or entry) ----------------
 def pe1(ctx):
     body = (head(f"Good call{name(ctx)}. Your Annual plan is live.", "Everything below works from today.")
-            + band("Your Annual plan", "10%", "off your first order on the plan, then one order every month",
+            + band("As an Annual plan member, you get", "10%", "off your first order on the plan, then one order every month",
                    [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
                    "Open my member portal", PORTAL)
             + h2("Make the most of it")
@@ -244,7 +246,7 @@ def pe1(ctx):
 
 def pe2(ctx):
     body = (head("The deals only members see", "Your portal has member deals at 15% off, and partner perks. Worth a look before you buy anywhere else.")
-            + band("Member portal deals", "15%", "off, as an Annual plan member",
+            + band("As an Annual plan member, you get", "15%", "off member portal deals",
                    [("Where", "Your member portal"), ("Also there", "Partner perks"), ("Free shipping", "Over £10")],
                    "See the member deals", PORTAL)
             + para("Need to send something back? You get four free returns a year.", "28px 40px 0", TEXT)
@@ -254,7 +256,7 @@ def pe2(ctx):
 
 def pe3(ctx):
     body = (head("A month in", "If there's something bigger on your list this season, this month's 10% is a good place for it. If not, next month brings a new one.")
-            + band("This month", "10%", "off one order. It's in your member portal.",
+            + band("This month, as an Annual plan member, you get", "10%", "off one order. It's in your member portal.",
                    [("Giveaway", "One entry a month"), ("Member portal deals", "15% off")], "Open my member portal", PORTAL)
             + QUESTIONS + END)
     return shell(ctx, body, "This month's 10% is ready. If a bigger buy is coming, this is what it's for.")
@@ -271,7 +273,7 @@ def pe4(ctx):
 
 def pem(ctx):
     body = (head("This month's 10% is ready", "One order this month gets 10% off. A new month brings a new one.")
-            + band("This month", "10%", "off one order. It's in your member portal.",
+            + band("This month, as an Annual plan member, you get", "10%", "off one order. It's in your member portal.",
                    [("Giveaway", "One entry a month"), ("Member portal deals", "15% off"), ("Free shipping", "Over £10")],
                    "Open my member portal", PORTAL)
             + QUESTIONS + END)

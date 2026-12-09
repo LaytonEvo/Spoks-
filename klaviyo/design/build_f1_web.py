@@ -47,7 +47,7 @@ def qa(items, pad="8px 40px 0"):
 
 def free_band(pad="32px 0 0"):
     # Layton (9 Dec, F3): "5% off will be the converter". QA (9 Dec): say plainly it's off member-only deals, not off their order.
-    return band("Free membership: nothing to join", "5%", "off member portal deals.",
+    return band("Become a free member and get", "5%", "off member portal deals. It's free to join.",
                 [("Costs", "Nothing to join"), ("Free shipping", "Over £30 (usually £50)"), ("Loyalty points", "On every order")],
                 "Join free", JOIN, pad=pad)
 
@@ -73,7 +73,7 @@ def e1(ctx):
             + para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. One more thing worth knowing about: "
                    "<b>Evolution Golf membership</b>. Members get a login to our member portal, where you'll find extra deals "
                    "and your loyalty points. There are two ways in.", "20px 40px 0")
-            + band("Way 1 · Free membership", "5%", "off member portal deals. Free to join.",
+            + band("Way 1 · Become a free member and get", "5%", "off member portal deals. It's free to join.",
                    [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")],
                    "Join free", JOIN, note="Without membership, free UK shipping starts at £50.")
             + h2("Way 2 · The Annual plan")
@@ -140,7 +140,7 @@ SHORT = {"One entry a month": "One a month", "Giveaway": "Giveaway entry", "+5% 
 E4_COMPARE = [(SHORT.get(a, a), '<span style="color:#56605b;">No</span>' if f == "Not included" else f, SHORT.get(b, b)) for a, f, b in w.COMPARE]
 def e4(ctx):
     body = (head("Two ways to pay less at Evolution Golf", "Both are memberships. One's free. If you've got a bigger buy in mind, the Annual plan takes more off it.")
-            + band("The Annual plan", "10%", "off your first order on the plan, then off one order every month",
+            + band("Join the Annual plan and get", "10%", "off your first order on the plan, then off one order every month",
                    [("Example: a £360 first order", "£36 off"), ("Price", "£36 a year")],
                    "Join the Annual plan", JOIN, note="The Annual plan renews yearly. Cancel from your member portal.")
             + h2("Free and the Annual plan, side by side")

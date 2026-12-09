@@ -185,7 +185,12 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                               "F2: '£360 order = £36 off' kept, 'the year's membership back' removed (Layton, 7 Oct: never claim it pays for itself)"),
             "f9_web": (["f9_e1h", "f9_e1hn", "f9_e2h", "f9_e1e", "f9_e1en", "f9_rem", "f9_rvh", "f9_rve"],
                        "F9 in the website design pack after two agent QA rounds (Layton, 9 Dec 2026): plan facts corrected (5% off member portal "
-                       "deals, giveaway, no 'cancel any time'), full Annual plan list, battery advice electric-only")}
+                       "deals, giveaway, no 'cancel any time'), full Annual plan list, battery advice electric-only"),
+            "bands_context": (["f1_e1", "f1_e2e", "f1_e3", "f1_e4", "f2_fe1", "f2_fe2", "f2_fe3", "f2_pe1", "f2_pe2", "f2_pe3", "f2_pe4", "f2_pem",
+                               "f2_pe5", "f3_e1m", "f3_e2m", "f3_e1hi", "f3_e2hi", "f3_e3h", "f3_e1lo", "f3_e2lo", "f3_e3lo", "f9_e1h", "f9_e1hn",
+                               "f9_e2h", "f9_e1e", "f9_e1en", "f9_rem", "f9_rvh", "f9_rve"],
+                              "Green bands (Layton, 9 Dec 2026): '5% off' together in the big figure, and a kicker that says what it is ('Become a "
+                              "free member and get', 'Join the Annual plan and get'); F9 E2 shows in-stock accessories")}
 
 
 def from_build(name, who):

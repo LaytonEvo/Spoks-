@@ -89,19 +89,19 @@ ANNUAL_ROWS = [("Price", "£36 a year"), ("Then every month", "10% off one order
 def membership(ctx, offer):
     """The email's one green band, by who they are. offer=False: the order is too old for the store-credit offer."""
     if offer:
-        none = (band("The Annual plan", "10%", "of this order back as store credit, if you join within 14 days of ordering",
+        none = (band("Join the Annual plan within 14 days of ordering and get", "10%", "of this order back as store credit",
                      ANNUAL_ROWS, "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
                 + para(f"Or start free: free membership costs nothing, with 5% off member portal deals, free shipping over £30 and loyalty "
                        f"points (no store credit on Free). {link('Join free', JOIN)}", "20px 40px 0", TEXT, 15))
     else:
-        none = (band("Free membership", "5%", "off member portal deals. Free to join.",
+        none = (band("Become a free member and get", "5%", "off member portal deals. It's free to join.",
                      [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
                      note=PORTAL_LINE + " Without membership, free UK shipping starts at £50.")
                 + para(f"Buying more? The Annual plan (£36 a year) takes 10% off your first order on the plan, then off one order every month. "
                        f"{link('See both plans', JOIN)}", "20px 40px 0", TEXT, 15))
-    free = band("Want more than 5%?", "10%", "off your first order on the Annual plan, then off one order every month",
+    free = band("Upgrade to the Annual plan and get", "10%", "off your first order on the plan, then off one order every month",
                 ANNUAL_ROWS, "Upgrade to the Annual plan", JOIN, note=RENEW)
-    annual = band("Thanks for being a member", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
+    annual = band("Thanks for being an Annual plan member. You get", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
                   [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL)
     return tier(ctx, annual, free, none)
 
@@ -141,21 +141,45 @@ def e1h(ctx, offer=True):
     return shell(ctx, body, "Getting set up, and who to call if anything's not right.")
 
 
+# Layton, 9 Dec 2026: "shouldn't we list some of the accessories in the email rather than just a link?" In-stock picks from Shopify
+# (9 Dec: active, stock > 0). No prices (they change). Re-check these products are still in stock before each re-publish.
+SHOP = "https://evolutiongolf.co.uk/products/"
+CDN = "https://cdn.shopify.com/s/files/1/0499/9014/0061/"
+PICKS_MOTO = [("Motocaddy Umbrella Holder", "motocaddy-umbrella-holder", CDN + "products/Motocaddy-Umbrella-Holder-Evolution-Golf-972.jpg?v=1776676988"),
+              ("Motocaddy Device Cradle", "mc-gps-smartphone-holder", CDN + "products/Motocaddy-Golf-Trolley-Device-Cradle-Evolution-Golf-359.jpg?v=1776676988"),
+              ("Motocaddy Scorecard Holder", "motocaddy-scorecard-holder", CDN + "products/Motocaddy-Scorecard-Holder-Evolution-Golf-272.jpg?v=1776676988")]
+PICKS_BALLS = [("Srixon Soft Feel Golf Balls", "srixon-soft-feel-dozen-pack-white", CDN + "files/SF14_Package_SoftWhite.png?v=1776676926"),
+               ("Srixon Distance Golf Balls", "distance-dozen-pack-white", CDN + "products/SrixonDistanceGolfBall.jpg?v=1776676926")]
+
+
+def tiles(items, pad="16px 40px 0"):
+    """Product tiles: photo on a mist tile, name, 'Shop' link. Three (or two) across; stacks on a phone."""
+    w_ = 100 // len(items)
+    cells = "".join(
+        f'<td width="{w_}%" valign="top" style="width:{w_}%;padding:0 {6 if i < len(items) - 1 else 0}px 16px {6 if i else 0}px;">'
+        f'<a href="{SHOP}{h}" style="text-decoration:none;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+        f'<td align="center" bgcolor="{SURF}" style="background:{SURF};border-radius:16px;padding:10px;"><img src="{img}" width="84" height="84" '
+        f'alt="{t}" style="width:84px;height:84px;display:block;margin:0 auto;mix-blend-mode:multiply;"></td></tr></table>'
+        f'<p style="margin:10px 0 2px;font:800 14px/18px {D};color:{INK};">{t}</p>'
+        f'<p style="margin:0;font:700 14px/20px {S};color:{GREEN};text-decoration:underline;">Shop →</p></a></td>'
+        for i, (t, h, img) in enumerate(items))
+    return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cells}</tr></table>', pad)
+
+
 def e2h(ctx):
     """Sent only if the order has an electric trolley or clubs (evoflows f9_flow `care`)."""
-    acc_trolley = (("{% if " + has(MOTO) + " %}Accessories made for your trolley: bag supports, umbrella holders, cup holders and more. "
-                    + link("Motocaddy trolley accessories", COL("motocaddy-golf-trolley-accessories"))
-                    + "{% else %}" + link("Trolley accessories", COL("golf-trolley-accessories")) + "{% endif %}")
-                   if ctx.live else "Accessories made for your trolley: bag supports, umbrella holders, cup holders and more. "
-                   + link("Motocaddy trolley accessories", COL("motocaddy-golf-trolley-accessories")))
-    acc_clubs = ("Headcovers to protect them, and a box of balls to try them with. " + link("Headcovers", COL("headcovers"))
-                 + " · " + link("Golf balls", COL("golf-balls")))
+    moto = (para("Made for your Motocaddy trolley:", "12px 40px 0") + tiles(PICKS_MOTO)
+            + para(link("See all Motocaddy trolley accessories →", COL("motocaddy-golf-trolley-accessories")), "0 40px 0", TEXT, 15))
+    other_t = para("Accessories for your trolley: " + link("trolley accessories →", COL("golf-trolley-accessories")), "12px 40px 0")
+    acc_trolley = ("{% if " + has(MOTO) + " %}" + moto + "{% else %}" + other_t + "{% endif %}") if ctx.live else moto
+    acc_clubs = (para("A box of balls to try your new clubs with:", "12px 40px 0") + tiles(PICKS_BALLS)
+                 + para("And headcovers to protect them: " + link("headcovers →", COL("headcovers")), "0 40px 0", TEXT, 15))
     body = (head("Looking after your new kit", "A few minutes now keeps it going for years.")
             + when(ctx, ELECTRIC, h2("Your trolley's battery", "32px 40px 0") + bullets(f9.CARE_TROLLEY), "the order has an electric trolley")
             + when(ctx, CLUBS_ALL, h2("Your clubs", "32px 40px 0") + bullets(f9.CARE_CLUBS), "the order has clubs")
             + h2("Goes well with it", "36px 40px 0")
-            + when(ctx, TROLLEYS, para(acc_trolley, "12px 40px 0"), "the order has a trolley")
-            + when(ctx, CLUBS_ALL, para(acc_clubs, "12px 40px 0"), "the order has clubs")
+            + when(ctx, TROLLEYS, acc_trolley, "the order has a trolley")
+            + when(ctx, CLUBS_ALL, acc_clubs, "the order has clubs")
             + band("Rated by golfers", f3web.TP_SCORE, f"out of 5 from {f3web.TP_COUNT} reviews on Trustpilot. Questions about your kit? Ask us.",
                    [("Call us", '<span style="white-space:nowrap;">0330 122 7089</span>'), ("Email us", "Reply to this email")],
                    "Get in touch", URL["contact"]))
@@ -177,7 +201,7 @@ def e1e(ctx, offer=True):
 def rem(ctx):
     body = (head("Get 10% of your order back", "Join the Annual plan within 14 days of ordering and our team adds 10% of your order to your "
                  "account as store credit. Here's everything else the plan includes.")
-            + band("Everything in the Annual plan", "10%", "off one order every month, from the day you join",
+            + band("Join the Annual plan and get", "10%", "off one order every month, from the day you join",
                    [r for r in ANNUAL_ROWS if r[0] != "Then every month"], "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
             + para(f"Not for you? Free membership costs nothing: 5% off member portal deals and free shipping over £30. "
                    f"{link('Join free', JOIN)}", "24px 40px 0", TEXT, 15)
