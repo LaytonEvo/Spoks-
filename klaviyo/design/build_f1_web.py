@@ -60,16 +60,28 @@ def trust_band(pad="32px 0 0"):
 
 
 # ---------------- E1 · Welcome (straight away) ----------------
+# Layton (9 Dec): "welcome then 'join' appears contradicting without context that we have a members portal ... The full list of
+# benefits should be promoted too." So: say what membership is first, then both ways in, each with its full list (plans page facts).
+ANNUAL_ROWS = [("Off your first order on the plan", "10%"), ("Then off one order every month", "10%"), ("Member portal deals", "15% off"),
+               ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"), ("Loyalty points", "1.25x"),
+               ("Partner perks", "Yes"), ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")]
+
+
 def e1(ctx):
     body = (head(f"Welcome to Evolution Golf{name(ctx)}.",
                  "We're a golf shop run by people who play, and we'd rather help you into the right trolley than the expensive one.")
-            + free_band()
-            + h2("Buying something bigger?")
-            + para(f"Our <b>Annual plan</b> is the full membership: 10% off your first order on the plan, then 10% off one order every month, "
-                   f"15% off member portal deals and free shipping over £10. {link('See both plans', JOIN)}", "12px 40px 0")
-            + para(f"Not ready yet? Have a look round first: {link('see what&#39;s new', URL['new_in'])}.", "20px 40px 0", TEXT)
+            + para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. One more thing worth knowing about: "
+                   "<b>Evolution Golf membership</b>. Members get a login to our member portal, with deals you won't find on the main site. "
+                   "There are two ways in.", "20px 40px 0")
+            + band("Way 1 · Free membership", "5%", "off member-only deals in the member portal. Free to join.",
+                   [("Portal deals", "5% off"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")],
+                   "Join free", JOIN, note="Without membership, free UK shipping starts at £50.")
+            + h2("Way 2 · The Annual plan")
+            + para("Our full membership, for when you're buying more. Everything in Free, plus:", "10px 40px 0")
+            + w.facts(ANNUAL_ROWS)
+            + para(link("See both plans →", JOIN), "16px 40px 0")
             + f3web.trust() + QUESTIONS + END)
-    return shell(ctx, body, "Free membership: 5% off member-only deals, free shipping over £30 and points on every order.")
+    return shell(ctx, body, "Membership opens our member portal: free to join, with 5% off member-only deals and free shipping over £30.")
 
 
 # ---------------- E2 · next day (everyone gets E2 Everything else; E2 Hardware is kept in the builder) ----------------
@@ -89,19 +101,21 @@ def e2h(ctx):
 
 
 def e2e(ctx):
-    body = (head("Shoes, jackets and balls, answered", "The three things golfers ask us most, with straight answers from people who play.")
-            + qa([("Spiked or spikeless?",
-                   "Spiked shoes grip better on wet, hilly winter courses. Spikeless are comfier and work off the course too. "
-                   "Plenty of UK golfers keep a pair of each.", "Shop golf shoes", URL["shoes"]),
-                  ("Staying dry",
-                   "Look for a fully waterproof jacket with taped seams, not just \"water resistant\". Layer underneath so you can swing freely.",
-                   "Shop golf clothing", URL["clothing"]),
-                  ("Which ball?",
-                   "Match the ball to your swing speed. Slower swings usually suit a softer ball; faster swings get more from a firmer tour ball. "
-                   "Not sure? Ask us.", "Shop golf balls", URL["balls"])])
+    """Layton (9 Dec): the shoes/jacket/ball E2 "doesn't offer any value". Now: what you get shopping with us, member or not
+    (each point is already in emails Layton approved: advice, price match, Ringwood fitting, trade-in, used clubs, Klarna)."""
+    body = (head("Six ways we help you buy well", "Member or not, here's what you get when you shop with Evolution Golf.")
+            + qa([("Advice from golfers",
+                   f"Not sure what to buy? Reply to any of our emails or call us on {PHONE}. A real golfer will answer, and if something "
+                   "cheaper would do the job, we'll say so.", "Contact us", URL["contact"]),
+                  ("Seen it cheaper?", "Tell us where, and we'll see if we can match a lower price.", "Ask about a price match", URL["contact"]),
+                  ("Custom fitting", "Near Ringwood? A fitting on our launch monitor sorts out shaft, length, lie and grip before you commit.",
+                   "Book a fitting", URL["fitting"]),
+                  ("Trade in your old clubs", "Get a trade-in value for the clubs you're replacing.", "Value my trade-in", URL["trade_in"]),
+                  ("Approved used clubs", "A cheaper way into better clubs.", "See approved used clubs", URL["used"]),
+                  ("Spread the cost", "Pay in 3 interest-free instalments with Klarna at checkout.", "How Klarna works", URL["klarna"])])
             + trust_band()
             + END)
-    return shell(ctx, body, "Spiked or spikeless, staying dry, and which ball. Answered straight.")
+    return shell(ctx, body, "Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.")
 
 
 # ---------------- E3 · From Alex (a plain letter: no header, no band) ----------------
@@ -111,14 +125,14 @@ def e3(ctx):
     photo = (f'<td width="88" style="padding-right:16px;vertical-align:top;"><img src="{f3.PHOTOS["A1"]}" width="72" height="72" alt="Alex" '
              f'style="width:72px;height:72px;border-radius:50%;display:block;"></td>')
     body = row(f'<p style="{pp}">Hi {hi},</p>'
-               f'<p style="{pp}">Alex here, I run the online side at Evolution Golf. Quick one: if you\'re weighing up a trolley, some clubs or '
-               f'anything else, reply to this email and tell me what you play and what you\'re trying to fix. I\'ll give you an honest answer, '
-               f'even if it\'s "don\'t buy that".</p>'
+               f'<p style="{pp}">Alex here, I run the online side at Evolution Golf. If you\'re thinking about a new trolley, some clubs or anything '
+               f'else, reply to this email and tell me a bit about your golf: how often you play, roughly what you shoot, and what you\'d like '
+               f'to get better at. I\'ll give you an honest recommendation, even if it\'s "you don\'t need new kit".</p>'
                f'<p style="{pp}">No product list in this one. Just the offer of a proper conversation.</p>'
                f'<p style="{pp}">Rather talk? Call us on {PHONE}.</p>'
                f'<table role="presentation" cellpadding="0" cellspacing="0"><tr>{photo}<td style="vertical-align:top;font:16px/24px {S};color:{INK};">'
                f'Alex<br><span style="color:{TEXT};">Head of Ecommerce<br>Evolution Golf</span></td></tr></table>', "40px 40px 32px")
-    return shell(ctx, body, "Tell me what you play and what you're trying to fix. I'll give you an honest answer.", top=False)
+    return shell(ctx, body, "Reply with a bit about your golf and I'll give you an honest recommendation.", top=False)
 
 
 # ---------------- E4 · Two ways to pay less (non-members only) ----------------
@@ -132,22 +146,22 @@ def e4(ctx):
             + para("The Annual plan renews yearly. Cancel from your member portal.", "24px 40px 0", TEXT, 15)
             + para(f"Rather start free? Free membership costs nothing: 5% off member-only deals in the portal and free shipping over £30. "
                    f"{link('Join free', JOIN)}", "16px 40px 0")
-            + QUESTIONS + END)
+            + f3web.trust() + QUESTIONS + END)
     return shell(ctx, body, "Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.")
 
 
 BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="e1", fn=e1, name="E1 · Welcome", timing="Straight away", sender=BR,
-         subject="Welcome to Evolution Golf, plus a free way to pay less",
-         preview="Free membership: 5% off member-only deals, free shipping over £30 and points on every order.", slots=[]),
+         subject="Welcome to Evolution Golf: here's what membership gets you",
+         preview="Membership opens our member portal: free to join, with 5% off member-only deals and free shipping over £30.", slots=[]),
     dict(key="e2h", fn=e2h, name="E2 Hardware · Trolleys and clubs", timing="Day 1 · looked at trolleys or clubs", sender=BR,
          subject="Trolleys and clubs: how we'd help you choose", preview="How to choose a trolley, why we fit clubs first, and the used route in.",
          slots=[]),
-    dict(key="e2e", fn=e2e, name="E2 Everything else · Most asked", timing="Day 1 · everyone else", sender=BR,
-         subject="Three things golfers ask us most", preview="Spiked or spikeless, staying dry, and which ball. Answered straight.", slots=[]),
+    dict(key="e2e", fn=e2e, name="E2 · Six ways we help", timing="Day 1 · everyone else", sender=BR,
+         subject="Six ways we help you buy well", preview="Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.", slots=[]),
     dict(key="e3", fn=e3, name="E3 · From Alex", timing="Day 3", sender="Alex at Evolution Golf",
-         subject="Got a golf question? Ask me", preview="Tell me what you play and what you're trying to fix. I'll give you an honest answer.", slots=[]),
+         subject="Got a golf question? Ask me", preview="Reply with a bit about your golf and I'll give you an honest recommendation.", slots=[]),
     dict(key="e4", fn=e4, name="E4 · Two ways to pay less", timing="Day 6 · not a member yet", sender=BR,
          subject="Free or the Annual plan: which suits you?",
          preview="Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.", slots=[]),

@@ -283,20 +283,20 @@
   },
   "f1_e1": {
    "name": "F1 E1 · Welcome",
-   "subject": "Welcome to Evolution Golf, plus a free way to pay less",
-   "preview_text": "Free membership: 5% off member-only deals, free shipping over £30 and points on every order.",
+   "subject": "Welcome to Evolution Golf: here's what membership gets you",
+   "preview_text": "Membership opens our member portal: free to join, with 5% off member-only deals and free shipping over £30.",
    "from_name": "⛳ Evolution Golf"
   },
   "f1_e2e": {
-   "name": "F1 E2 Everything else · Most asked",
-   "subject": "Three things golfers ask us most",
-   "preview_text": "Spiked or spikeless, staying dry, and which ball. Answered straight.",
+   "name": "F1 E2 · Six ways we help",
+   "subject": "Six ways we help you buy well",
+   "preview_text": "Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.",
    "from_name": "⛳ Evolution Golf"
   },
   "f1_e3": {
    "name": "F1 E3 · From Alex",
    "subject": "Got a golf question? Ask me",
-   "preview_text": "Tell me what you play and what you're trying to fix. I'll give you an honest answer.",
+   "preview_text": "Reply with a bit about your golf and I'll give you an honest recommendation.",
    "from_name": "Alex at Evolution Golf"
   },
   "f1_e4": {
