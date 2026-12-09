@@ -104,9 +104,19 @@ def good_to_know(member=False, ctx=None):
     return facts(rows)
 
 
+# Trustpilot profile as Layton showed it on 9 Dec 2026: 4.8 from 636 reviews. Update both if the profile moves; the score is
+# always printed beside the stars (stars alone would read as a 5.0 rating). Five full stars is how Trustpilot itself shows 4.8.
+TP_SCORE, TP_COUNT, TP_URL = "4.8", "636", "https://uk.trustpilot.com/review/evolutiongolf.co.uk"
+
+
 def trust():
-    return row(f'<p style="margin:0;font:15px/22px {S};color:{TEXT};">'
-               f'<a href="https://uk.trustpilot.com/review/evolutiongolf.co.uk" style="color:{GREEN};font-weight:700;">Read our reviews on Trustpilot</a></p>', "28px 40px 0")
+    star = ('<td width="22" height="22" bgcolor="#00b67a" align="center" valign="middle" style="width:22px;height:22px;background:#00b67a;'
+            'color:#ffffff;font:16px/22px Arial,sans-serif;text-align:center;">&#9733;</td><td width="2" style="width:2px;font-size:0;">&nbsp;</td>')
+    stars = f'<table role="presentation" cellpadding="0" cellspacing="0"><tr>{star * 5}</tr></table>'
+    return row(f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="middle" style="padding:0 12px 0 0;">'
+               f'<a href="{TP_URL}" style="text-decoration:none;">{stars}</a></td>'
+               f'<td valign="middle" style="font:15px/22px {S};color:{INK};"><b>{TP_SCORE} out of 5</b> from {TP_COUNT} reviews on '
+               f'<a href="{TP_URL}" style="color:{GREEN};font-weight:700;">Trustpilot</a></td></tr></table>', "28px 40px 0")
 
 
 def checks(ctx, neither=True):

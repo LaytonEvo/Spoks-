@@ -172,7 +172,9 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                       "F2 after agent QA of every email x audience (Layton, 9 Dec 2026: agents check before review): clearer delivery "
                       "thresholds, no wrong-audience copy, unconfirmed claims removed"),
             "f3_free_5": (["f3_e1lo", "f3_e2lo", "f3_e3lo"],
-                          "F3 under £300: the band leads with 5% off member portal deals, not points (Layton, 9 Dec 2026: '5% off will be the converter')")}
+                          "F3 under £300: the band leads with 5% off member portal deals, not points (Layton, 9 Dec 2026: '5% off will be the converter')"),
+            "f3_trustpilot": (["f3_e1hi", "f3_e2hi", "f3_e1lo", "f3_e2lo", "f3_e3lo"],
+                              "F3: Trustpilot stars back with the real score beside them, 4.8 out of 5 from 636 reviews (Layton's profile, 9 Dec 2026)")}
 
 
 def from_build(name, who):
