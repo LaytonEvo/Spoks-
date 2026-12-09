@@ -983,7 +983,7 @@ async def review_correct(key: str, request: Request, who=Depends(review_auth)):
     _tpl_key(key)
     b = await request.json()
     try:
-        return rollout.correct(key, [(str(a), str(z)) for a, z in b.get("pairs", [])], str(b.get("note", ""))[:200], f"{who}, for Layton")
+        return rollout.correct(key, [tuple(str(x) for x in pr[:3]) for pr in b.get("pairs", []) if len(pr) >= 2], str(b.get("note", ""))[:200], f"{who}, for Layton")
     except ValueError as e:
         raise HTTPException(400, str(e))
 

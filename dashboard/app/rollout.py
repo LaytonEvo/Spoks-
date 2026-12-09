@@ -119,15 +119,18 @@ def correct(key, pairs, note, who):
     before_tokens = builder.tokens(ht)
     done = []
     subject, preview = v["subject"], v["preview_text"]
-    for now, was in pairs:
+    for pair in pairs:
+        # (now, was) must match exactly once; (now, was, "all") replaces every occurrence (e.g. a benefit named in the
+        # table and again in the icon row), still words only
+        now, was, every = pair[0], pair[1], len(pair) > 2 and pair[2] == "all"
         # the inbox preview text also lives in the hidden preheader, so a pair may match in both
         in_meta = now in subject or now in preview
         subject, preview = subject.replace(now, was), preview.replace(now, was)
-        hits = [x for x in dict.fromkeys([now, htmllib.escape(now, quote=False)]) if ht.count(x) == 1]
+        hits = [x for x in dict.fromkeys([now, htmllib.escape(now, quote=False)]) if (ht.count(x) >= 1 if every else ht.count(x) == 1)]
         if not hits and not in_meta:
             raise ValueError(f"{key}: “{now[:60]}” isn't in the draft exactly once ({ht.count(now)} times).")
         if hits:
-            ht = ht.replace(hits[0], htmllib.escape(was, quote=False) if hits[0] != now else was, 1)
+            ht = ht.replace(hits[0], htmllib.escape(was, quote=False) if hits[0] != now else was, -1 if every else 1)
         done.append({"before": now, "text": was})
     if builder.tokens(ht) != before_tokens or builder._tags(ht) != builder._tags(builder._ht(v)):
         raise ValueError(f"{key}: a correction touched layout or personalisation.")
