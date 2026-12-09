@@ -168,15 +168,17 @@ def api_refresh(user=Depends(auth)):
 
 
 @app.get("/render/{message_id}", response_class=HTMLResponse)
-def render(message_id: str, draft: int = 0, user=Depends(auth)):
+def render(message_id: str, draft: int = 0, audience: str = "", basket: str = "", user=Depends(auth)):
     evo = evoflows.OUT / "previews" / f"{_check_id(message_id)}.html"
+    aud = audience if audience in ("non", "free", "annual") else "non"
+    bk = basket if basket in builder.BASKETS else "electric"
     if draft and evo.exists():  # the draft waiting to be published (flow pages' Live / Draft switch)
         rec = builder._load(message_id)
         open_ = [v for v in rec["versions"] if v["status"] in ("draft", "approved")]
         if open_:
-            return HTMLResponse(builder.preview(message_id, max(v["n"] for v in open_)), headers={"Content-Security-Policy": "script-src 'none'"})
-    if evo.exists() and builder.live(message_id).get("status") == "published":  # edited in the builder
-        return HTMLResponse(builder.preview(message_id), headers={"Content-Security-Policy": "script-src 'none'"})
+            return HTMLResponse(builder.preview(message_id, max(v["n"] for v in open_), aud, basket=bk), headers={"Content-Security-Policy": "script-src 'none'"})
+    if evo.exists() and (audience or basket or builder.live(message_id).get("status") == "published"):  # a chosen customer / basket, or edited in the builder
+        return HTMLResponse(builder.preview(message_id, None, aud, basket=bk), headers={"Content-Security-Policy": "script-src 'none'"})
     if evo.exists():  # Evoflows templates: the approved build's preview (sample basket, the name "Sam")
         return HTMLResponse(snapshot.fill_tags(evo.read_text()), headers={"Content-Security-Policy": "script-src 'none'"})
     p = snapshot.RENDERS / f"{message_id}.html"

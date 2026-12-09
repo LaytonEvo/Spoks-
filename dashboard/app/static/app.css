@@ -578,3 +578,5 @@ section.panel { margin-bottom: 16px; }
 .flag-act .btn-line{flex:0 0 auto;white-space:nowrap;align-self:center}
 .pub-chip{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;background:#FDF3DC;color:#7A4E0F;font-weight:600;font-size:13px;text-decoration:none}
 .pub-chip:hover{text-decoration:underline}
+.pv-who{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px}
+.pv-seg button{font-size:12.5px;padding:4px 9px}

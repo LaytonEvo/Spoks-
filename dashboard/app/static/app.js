@@ -93,6 +93,11 @@ function renderSidebar() {
   nav.innerHTML = html;
 }
 document.addEventListener("click", (e) => {
+  const w = e.target.closest("[data-pvaud], [data-pvbasket]"); if (!w) return;
+  if (w.dataset.pvaud) state.pvAud = w.dataset.pvaud; else state.pvBasket = w.dataset.pvbasket;
+  const fr = $("#pane-frame"); if (fr) fr.removeAttribute("src"); showInPane(state.pvId);
+});
+document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-pvdraft]"); if (!b) return;
   state.pvDraft = b.dataset.pvdraft === "1"; const fr = $("#pane-frame"); if (fr) fr.removeAttribute("src"); showInPane(state.pvId);
 });
@@ -448,8 +453,13 @@ async function loadPending() {
 const pendingN = (id) => (state.pending || {})[id];
 // When an email has a draft waiting, the preview opens on the draft (the updated version); "Live now" shows what customers get.
 const showDraft = (id) => !!pendingN(id) && state.pvDraft !== false;
+// Who the preview is for and what's in their basket (Layton, 9 Dec 2026: "how do I see a preview if it's not a trolley?").
+const isEvoKey = (id) => /^f\d+_/.test(id || "");
+const defAud = (id) => /^f2_fe/.test(id) ? "free" : /^f2_p/.test(id) || /^f[34]_e\dm$/.test(id) ? "annual" : "non";
+const pvParams = (id) => `audience=${state.pvAud || defAud(id)}&basket=${state.pvBasket || "electric"}`;
 function previewSrc(m, messageId) {
-  if (showDraft(messageId)) return `/render/${encodeURIComponent(messageId)}?draft=1`;
+  if (showDraft(messageId)) return `/render/${encodeURIComponent(messageId)}?draft=1&${pvParams(messageId)}`;
+  if (isEvoKey(messageId)) return `/render/${encodeURIComponent(messageId)}?${pvParams(messageId)}`;
   if (!m.preview_url) return `/render/${encodeURIComponent(messageId)}`;
   return m.preview_url + (draftState.photos && (m.photos || []).length ? "?photos=1" : "");
 }
@@ -466,6 +476,12 @@ function showInPane(messageId) {
     <p class="small ${showDraft(messageId) ? "" : "muted"}" style="margin:6px 0 0">${showDraft(messageId)
       ? `You're looking at the <b>updated version</b>, waiting for you to publish. Customers still get the live one until you do. <a href="#edit/${esc(messageId)}">Publish it →</a>`
       : `This is what customers get now. <b>Draft v${dn}</b> is waiting to replace it.`}</p>` : "";
+  if (sw && isEvoKey(messageId)) {
+    const a = state.pvAud || defAud(messageId), b = state.pvBasket || "electric";
+    const seg = (attr, cur, opts) => `<div class="seg seg-light pv-seg">${opts.map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
+    sw.insertAdjacentHTML("beforeend", `<div class="pv-who"><span class="small muted">Customer</span>${seg("pvaud", a, [["non", "Not a member"], ["free", "Free"], ["annual", "Annual"]])}
+      <span class="small muted">Basket</span>${seg("pvbasket", b, [["electric", "Electric trolley"], ["push", "Push trolley"], ["clubs", "Clubs"], ["other", "Something else"]])}</div>`);
+  }
   document.querySelectorAll("#pane-width button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === state.pvWidth)));
   const fr = $("#pane-frame");
   fr.style.width = state.pvWidth + "px";

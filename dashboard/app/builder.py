@@ -219,7 +219,26 @@ SAMPLE_ADDRESS = {"name": "Sam Golfer", "address1": "12 Fairway Close", "address
                   "country": "United Kingdom"}
 
 
-def sample(audience="non", name=True):
+# Example baskets for previews (flow pages' Basket switch). Only the electric trolley is a real product; the others are labelled
+# examples, with no photo.
+BASKETS = {"electric": (SAMPLE_ITEM, {"has_trolley": True, "has_electric_trolley": True, "has_motocaddy_trolley": True, "has_hardware": True}),
+           "push": ({"title": "Example push trolley", "qty": "1", "price": "149.00", "line_total": "149.00", "url": "#", "image": ""},
+                    {"has_trolley": True, "has_hardware": True}),
+           "clubs": ({"title": "Example driver", "qty": "1", "price": "349.00", "line_total": "349.00", "url": "#", "image": ""},
+                     {"has_clubs": True, "has_hardware": True}),
+           "other": ({"title": "Example golf glove", "qty": "2", "price": "24.00", "line_total": "48.00", "url": "#", "image": ""}, {})}
+
+
+def sample(audience="non", name=True, basket="electric"):
+    item, flags = BASKETS.get(basket, BASKETS["electric"])
+    d = _sample(audience, name)
+    d.update({"items": [item], "total": item["line_total"], "has_trolley": False, "has_electric_trolley": False,
+              "has_motocaddy_trolley": False, "has_hardware": False, "has_clubs": False, "has_used_clubs": False, **flags})
+    d["order"]["first_item"] = {"title": item["title"], "image": item["image"], "url": "#"}
+    return d
+
+
+def _sample(audience="non", name=True):
     return {"first_name": "Sam" if name else "", "items": [SAMPLE_ITEM], "total": "799.00", "recovery_url": "#",
             "unsubscribe_url": "#", "preferences_url": "", "is_annual": audience == "annual",
             "is_free_member": audience == "free", "is_member": audience != "non", "has_trolley": True,
@@ -749,14 +768,14 @@ def test(key, n, to, who):
     return {"status": st, "response": res}
 
 
-def preview(key, n=None, audience="non", html_t=None, overrides=None, theme=None):
+def preview(key, n=None, audience="non", html_t=None, overrides=None, theme=None, basket="electric"):
     """html_t: tokenised blocks from the editor (with head/tail); theme: a whole theme (brand theme drafts)."""
     if html_t is None:
         rec = _load(key)
         v = live(key) if n is None else (base(key) if n == 0 else _version(rec, n))
         html_t, overrides = _ht(v), v.get("overrides") if overrides is None else overrides
     th = design.merge(theme if theme is not None else design.brand(), overrides or {})
-    return render(design.render(html_t, th), sample(audience))
+    return render(design.render(html_t, th), sample(audience, basket=basket))
 
 
 def republish_for_theme(key, who, note):
