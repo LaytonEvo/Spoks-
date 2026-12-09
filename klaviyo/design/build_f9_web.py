@@ -76,27 +76,31 @@ def bullets(items, pad="12px 40px 0"):
 
 
 RENEW = "The Annual plan is £36 a year and renews yearly. Cancel from your member portal."
-CREDIT = ("Store credit equal to 10% of this order's total, for orders placed in the 14 days before you join. Our team adds it to your "
+# Matches the published F9 wording (Layton-approved): any order placed in the 14 days before joining earns the credit.
+CREDIT = ("Store credit is 10% of the order total, for any order placed in the 14 days before you join. Our team adds it to your "
           "account after you join. " + RENEW)
+PORTAL_LINE = "Members log in to our member portal for member deals and their loyalty points."
+# QA 9 Dec: when selling the plan, show everything it includes, price first
+ANNUAL_ROWS = [("Price", "£36 a year"), ("Then every month", "10% off one order"), ("Member portal deals", "15% off"),
+               ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"),
+               ("Loyalty points", "1.25x points"), ("Partner perks", "Yes"), ("Trade-in bonus", "+5% after 60 days")]
 
 
 def membership(ctx, offer):
     """The email's one green band, by who they are. offer=False: the order is too old for the store-credit offer."""
     if offer:
         none = (band("The Annual plan", "10%", "of this order back as store credit, if you join within 14 days of ordering",
-                     [("Then every month", "10% off one order"), ("Member portal deals", "15% off"), ("Free shipping", "Over £10"),
-                      ("Free returns", "Four a year")], "Join the Annual plan", JOIN, note=CREDIT)
+                     ANNUAL_ROWS, "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
                 + para(f"Or start free: free membership costs nothing, with 5% off member portal deals, free shipping over £30 and loyalty "
-                       f"points. {link('Join free', JOIN)}", "20px 40px 0", TEXT, 15))
+                       f"points (no store credit on Free). {link('Join free', JOIN)}", "20px 40px 0", TEXT, 15))
     else:
-        none = (band("Next time, pay less", "5%", "off member portal deals with free membership. Free to join.",
-                     [("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
-                     note="Without membership, free UK shipping starts at £50.")
+        none = (band("Free membership", "5%", "off member portal deals. Free to join.",
+                     [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
+                     note=PORTAL_LINE + " Without membership, free UK shipping starts at £50.")
                 + para(f"Buying more? The Annual plan takes 10% off your first order on the plan, then off one order every month. "
                        f"{link('See both plans', JOIN)}", "20px 40px 0", TEXT, 15))
-    free = band("Want more than 5%?", "10%", "off one order every month on the Annual plan",
-                [("Your first order on the plan", "10% off"), ("Member portal deals", "15% off"), ("Free shipping", "Over £10"),
-                 ("Free returns", "Four a year")], "Upgrade to the Annual plan", JOIN, note=RENEW)
+    free = band("Want more than 5%?", "10%", "off your first order on the Annual plan, then off one order every month",
+                ANNUAL_ROWS, "Upgrade to the Annual plan", JOIN, note=RENEW)
     annual = band("Thanks for being a member", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
                   [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL)
     return tier(ctx, annual, free, none)
@@ -119,7 +123,8 @@ def e1h(ctx, offer=True):
                           "however many holes you played."), setup, ("Register the warranty.", reg)]))
     # push trolleys (no battery): set-up and the maker's warranty only (Layton, 18 Nov 2026)
     push = (h2("New trolley?", "32px 40px 0")
-            + steps([setup, ("Register the warranty.", "Check your manual for how to register with the maker.")]))
+            + para("Check your manual for how to register the warranty with the maker. Stuck with anything? Ring us and we'll talk you "
+                   "through it.", "12px 40px 0"))
     if ctx.live:
         trolley = "{% if " + has(ELECTRIC) + " %}" + electric + "{% elif " + has(TROLLEYS) + " %}" + push + "{% endif %}"
     else:
@@ -143,24 +148,23 @@ def e2h(ctx):
                     + "{% else %}" + link("Trolley accessories", COL("golf-trolley-accessories")) + "{% endif %}")
                    if ctx.live else "Accessories made for your trolley: bag supports, umbrella holders, cup holders and more. "
                    + link("Motocaddy trolley accessories", COL("motocaddy-golf-trolley-accessories")))
-    acc_clubs = ("New grips, headcovers to protect them, and a box of balls to try them with. " + link("Grips", COL("golf-grips"))
-                 + " · " + link("Headcovers", COL("headcovers")) + " · " + link("Golf balls", COL("golf-balls")))
+    acc_clubs = ("Headcovers to protect them, and a box of balls to try them with. " + link("Headcovers", COL("headcovers"))
+                 + " · " + link("Golf balls", COL("golf-balls")))
     body = (head("Looking after your new kit", "A few minutes now keeps it going for years.")
             + when(ctx, ELECTRIC, h2("Your trolley's battery", "32px 40px 0") + bullets(f9.CARE_TROLLEY), "the order has an electric trolley")
             + when(ctx, CLUBS_ALL, h2("Your clubs", "32px 40px 0") + bullets(f9.CARE_CLUBS), "the order has clubs")
             + h2("Goes well with it", "36px 40px 0")
             + when(ctx, TROLLEYS, para(acc_trolley, "12px 40px 0"), "the order has a trolley")
             + when(ctx, CLUBS_ALL, para(acc_clubs, "12px 40px 0"), "the order has clubs")
-            + band("Questions about your kit?", f3web.TP_SCORE, f"out of 5 from {f3web.TP_COUNT} reviews on Trustpilot",
-                   [("Call", '<span style="white-space:nowrap;">0330 122 7089</span>'), ("Or", "Reply to this email")],
-                   "Get in touch", URL["contact"])
-            + END)
-    return shell(ctx, body, "A few minutes now keeps it going for years.")
+            + band("Rated by golfers", f3web.TP_SCORE, f"out of 5 from {f3web.TP_COUNT} reviews on Trustpilot. Questions about your kit? Ask us.",
+                   [("Call us", '<span style="white-space:nowrap;">0330 122 7089</span>'), ("Email us", "Reply to this email")],
+                   "Get in touch", URL["contact"]))
+    return shell(ctx, body, "Battery and club care, and a few things that go with your new kit.")
 
 
 # ---------------- Everything else ----------------
 def e1e(ctx, offer=True):
-    body = (head(f"Thanks for shopping with us{name(ctx)}",
+    body = (head(f"Thanks for your order{name(ctx)}",
                  f"Your order should be with you by now. We're a golf shop run by people who play, so if anything's not right, or you've a "
                  f"question about what you bought, reply to this email or call us on {PHONE}.")
             + product_photo(ctx)
@@ -171,14 +175,11 @@ def e1e(ctx, offer=True):
 
 # ---------------- Reminder (non-members, order still inside 14 days) ----------------
 def rem(ctx):
-    body = (head("Get 10% of your order back", "Join the Annual plan within 14 days of your order and we'll credit your account with the "
-                 "10% you'd have saved on it, as store credit.")
-            + band("The Annual plan", "10%", "of your order back as store credit, then 10% off one order every month",
-                   [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year"),
-                    ("Giveaway", "One entry a month"), ("Loyalty points", "1.25x points"), ("Partner perks", "Yes"),
-                    ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")],
-                   "Join the Annual plan", JOIN, note=CREDIT)
-            + para(f"Or start free: free membership costs nothing, with 5% off member portal deals, free shipping over £30 and loyalty points. "
+    body = (head("Get 10% of your order back", "Join the Annual plan within 14 days of ordering and our team adds 10% of your order to your "
+                 "account as store credit. Here's everything else the plan includes.")
+            + band("Everything in the Annual plan", "10%", "off one order every month, from the day you join",
+                   ANNUAL_ROWS, "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
+            + para(f"Not for you? Free membership costs nothing: 5% off member portal deals and free shipping over £30. "
                    f"{link('Join free', JOIN)}", "24px 40px 0", TEXT, 15)
             + f3web.trust() + END)
     return shell(ctx, body, "Join the Annual plan within 14 days of your order and we'll credit the 10% you'd have saved.")
@@ -221,7 +222,7 @@ _E = {e["key"]: e for e in f9.EMAILS}
 EMAILS = [
     {**_E["e1h"], "fn": lambda c: e1h(c, True), "slots": []},
     {**_E["e1hn"], "fn": lambda c: e1h(c, False), "slots": []},
-    {**_E["e2h"], "fn": e2h, "slots": []},
+    {**_E["e2h"], "fn": e2h, "slots": [], "preview": "Battery and club care, and a few things that go with your new kit."},
     {**_E["e1e"], "fn": lambda c: e1e(c, True), "slots": []},
     {**_E["e1en"], "fn": lambda c: e1e(c, False), "slots": []},
     {**_E["rem"], "fn": rem, "slots": [], "subject": "Get 10% of your order back as store credit"},
