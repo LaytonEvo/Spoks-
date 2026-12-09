@@ -562,3 +562,10 @@ section.panel { margin-bottom: 16px; }
 .ag-tab[aria-current="true"] { background: var(--surface, #fff); border-color: var(--line); color: var(--green); }
 .ag-count { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 4px; border-radius: 9px; background: #E7ECE9; color: var(--ink); font-size: 12px; text-align: center; }
 .ag-count.hot { background: var(--high-bg); color: var(--high); }
+.todo-item{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.todo-item .todo-main{flex:1 1 420px;min-width:0}
+.todo-item h3{margin:0 0 6px}
+.todo-item p{margin:0 0 6px}
+.todo-item .todo-act{flex:0 0 auto;white-space:nowrap}
+.todo-now{border-left:4px solid var(--high,#b3261e)}
+.todo-waiting{opacity:.85}

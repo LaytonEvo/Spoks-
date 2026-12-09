@@ -8,7 +8,7 @@ const TF_LABEL = { last_30_days: "last 30 days", last_90_days: "last 90 days", l
 
 const state = { snap: null, status: null, tf: "last_90_days", flowId: null, draftId: null, tab: "journey", search: "", pvId: null, pvWidth: "600", sort: null, show: "evo", page: null, cmp: null };
 // Klaviyo-only pages (Fixes, A/B tests, Flow map) are retired from the menu; their code stays for reference.
-const PAGES = { agents: "Agents", drafts: "New flows to approve", emails: "Emails", media: "Brand & media", theme: "Brand theme", abtests: "A/B tests", programme: "Programme", compare: "Compare", summary: "Monday summary", evoflows: "Engine & events", team: "Team" };
+const PAGES = { todo: "To do", performance: "Performance", agents: "Advice", drafts: "New flows to approve", emails: "Emails", media: "Brand & media", theme: "Brand theme", abtests: "A/B tests", programme: "Programme", compare: "Compare", summary: "Monday summary", evoflows: "Engine & events", team: "Team" };
 const isEvo = (f) => f && f.platform === "evoflows";
 const STATUS_LABEL = { live: "live", off: "switched off", not_pushed: "not pushed", manual: "manual", draft: "draft" };
 const WIDE = window.matchMedia("(min-width: 1200px)");
@@ -69,8 +69,8 @@ function renderSidebar() {
     const flows = state.snap.flows.filter((f) => grp(f) === key && f.name.toLowerCase().includes(q));
     return flows.length ? `<p class="group-label">${label} · ${flows.length}</p>${flows.map(link).join("")}` : "";
   }).join("");
-  let html = `<button type="button" class="flow-link" data-id="" ${!state.flowId && !state.page ? 'aria-current="true"' : ""}><span class="fname">Performance</span></button>`;
-  const pageLink = (k) => `<a class="flow-link page-link" href="#${k}" ${state.page === k ? 'aria-current="true"' : ""}><span class="fname">${PAGES[k]}</span></a>`;
+  let html = "";
+  const pageLink = (k) => `<a class="flow-link page-link" href="#${k}" ${state.page === k || (k === "todo" && !state.page && !state.flowId) ? 'aria-current="true"' : ""}><span class="fname">${PAGES[k]}${k === "todo" && state.todoN ? ` <span class="ag-count hot">${state.todoN}</span>` : ""}</span></a>`;
   const TECH = ["evoflows", "team"];  // operational pages sit at the bottom, below the flows
   for (const k of Object.keys(PAGES).filter((k) => !TECH.includes(k))) html += pageLink(k);
   // Each platform is a fold-out section; it opens by itself when you're on one of its flows or searching.
@@ -323,7 +323,7 @@ function renderSteps(steps) {
 function renderFlow() {
   if (!state.pendingAt) { loadPending().then(() => { if (state.flowId) renderFlow(); }); }
   const f = state.snap.flows.find((x) => x.id === state.flowId);
-  if (!f) { state.flowId = null; return renderOverview(); }
+  if (!f) { state.flowId = null; return renderTodo(); }
   const t = totals(f), evo = isEvo(f);
   const re = evo ? `${f.reentry_text}.` : f.reentry ? `Re-entry: ${f.reentry.unit === "alltime" ? "once ever" : `after ${f.reentry.duration} ${f.reentry.unit}s`}.` : "";
   const ev = (state.status && state.status.evoflows) || {};
@@ -490,7 +490,8 @@ function render() {
   else if (state.page === "tests") renderTests();
   else if (state.page === "summary") renderSummary();
   else if (state.page === "team") renderTeam();
-  else if (state.flowId) renderFlow(); else renderOverview();
+  else if (state.page === "performance") renderOverview();
+  else if (state.flowId) renderFlow(); else renderTodo();
 }
 function route() {
   const pg = /^#(\w+)(?:\/(qa|fixes|design))?$/.exec(location.hash);

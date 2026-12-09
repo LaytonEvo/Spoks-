@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 
-from . import abtest, agents, golive, journey, rollout, users, assistant, design_agent, builder, sources, config, design, media, digest, drafts, evoflows, evosnap, fixes, review, snapshot
+from . import abtest, agents, golive, todo, journey, rollout, users, assistant, design_agent, builder, sources, config, design, media, digest, drafts, evoflows, evosnap, fixes, review, snapshot
 
 security = HTTPBasic(auto_error=False)
 STATIC = config.BASE_DIR / "app" / "static"
@@ -580,6 +580,11 @@ async def api_ai_change(key: str, request: Request, user=Depends(auth)):
                b.get("blocks") or [], b.get("labels") or [], user)
 
 
+@app.get("/api/todo")
+def api_todo(user=Depends(auth)):
+    return todo.items()
+
+
 @app.get("/api/emails")
 def api_emails(user=Depends(auth)):
     return {"emails": builder.emails(), "flows": {f: m.get("name", f) for f, m in evoflows.manifest()["flows"].items()}}
@@ -943,6 +948,12 @@ def _open_draft(key):
         return None
     v = max(open_, key=lambda x: x["n"])
     return {"n": v["n"], "subject": v["subject"], "preview_text": v["preview_text"], "html": builder._final(v)}
+
+
+@app.get("/review/todo")
+def review_todo(who=Depends(review_auth)):
+    """The To do list as Layton sees it (read-only), to check it."""
+    return todo.items()
 
 
 @app.get("/review/flows")

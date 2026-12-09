@@ -665,3 +665,25 @@ document.addEventListener("click", async (e) => {
     catch (err) { alertInline(btn, err.message); }
   }
 });
+
+// ---------------- To do: everything that needs you, in priority order, one action each (Layton, 9 Dec 2026) ----------------
+async function renderTodo() {
+  $("#main").innerHTML = `<p class="muted">Loading…</p>`;
+  let d;
+  try { d = await api("/api/todo"); } catch (err) { $("#main").innerHTML = `<h1>To do</h1><p class="flag high">${esc(err.message)}</p>`; return; }
+  if (state.todoN !== d.counts.now) { state.todoN = d.counts.now; renderSidebar(); }
+  const card = (i) => `<article class="panel todo-item todo-${i.group}">
+      <div class="todo-main"><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p>
+        ${i.items && i.items.length > 1 ? `<details><summary class="small">The ${i.items.length} emails</summary><ul class="small">${i.items.map((x) => `<li><a href="${esc(x.href)}">${esc(x.label)}</a></li>`).join("")}</ul></details>` : ""}</div>
+      ${i.action ? `<a class="${i.group === "now" ? "btn" : "btn-line"} todo-act" href="${esc(i.action.href)}">${esc(i.action.label)}</a>` : ""}</article>`;
+  const group = (g, title, note) => {
+    const list = d.items.filter((i) => i.group === g);
+    return `<h2 class="fix-h">${title} <span class="muted">(${list.length})</span></h2>${note ? `<p class="muted" style="max-width:80ch">${note}</p>` : ""}
+      ${list.length ? list.map(card).join("") : `<p class="muted">Nothing here.</p>`}`;
+  };
+  $("#main").innerHTML = `<p class="eyebrow">To do</p><h1>${d.counts.now ? `${d.counts.now} thing${d.counts.now > 1 ? "s" : ""} to do now` : "Nothing urgent"}</h1>
+    <p class="muted" style="max-width:80ch">Everything that needs you, most important first. Each has one button. Nothing here sends, switches a flow on or changes an email until you approve and publish it.</p>
+    ${group("now", "Do now", "Customers are affected, or a live flow is behind what you approved.")}
+    ${group("next", "Next", "Ready when you are.")}
+    ${group("waiting", "Waiting on others", "Nothing for you to do until these land.")}`;
+}
