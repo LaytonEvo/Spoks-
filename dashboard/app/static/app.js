@@ -69,7 +69,7 @@ function renderSidebar() {
     const flows = state.snap.flows.filter((f) => grp(f) === key && f.name.toLowerCase().includes(q));
     return flows.length ? `<p class="group-label">${label} · ${flows.length}</p>${flows.map(link).join("")}` : "";
   }).join("");
-  let html = `<button type="button" class="flow-link" data-id="" ${!state.flowId && !state.page ? 'aria-current="true"' : ""}><span class="fname">All flows overview</span></button>`;
+  let html = `<button type="button" class="flow-link" data-id="" ${!state.flowId && !state.page ? 'aria-current="true"' : ""}><span class="fname">Performance</span></button>`;
   const pageLink = (k) => `<a class="flow-link page-link" href="#${k}" ${state.page === k ? 'aria-current="true"' : ""}><span class="fname">${PAGES[k]}</span></a>`;
   const TECH = ["evoflows", "team"];  // operational pages sit at the bottom, below the flows
   for (const k of Object.keys(PAGES).filter((k) => !TECH.includes(k))) html += pageLink(k);
@@ -209,7 +209,7 @@ function renderOverview() {
   const nAttention = state.snap.flows.filter((f) => rated.get(f.id).attention).length;
   $("#main").innerHTML = `
     <p class="eyebrow">${{ evo: "Evoflows", klaviyo: "Klaviyo (being replaced)" }[state.show] || "All flows"} · ${esc(TF_LABEL[state.tf])}</p>
-    <h1>How the flows are doing</h1>
+    <h1>Performance</h1>
     <div class="kpis">
       <div class="kpi"><div class="label">Live flows</div><div class="value">${live.length}</div><div class="kpi-sub">${state.show === "evo" ? `${scope.length - live.length} built, switched off` : `${live.filter(isEvo).length} on Evoflows · ${live.filter((f) => !isEvo(f)).length} on Klaviyo`}</div></div>
       <div class="kpi"><div class="label">Sends</div><div class="value">${n(sends)}</div></div>
