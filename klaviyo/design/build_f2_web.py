@@ -264,7 +264,7 @@ def pe3(ctx):
 
 def pe4(ctx):
     body = (head("Your trade-in bonus starts today", "Trade in your old clubs now and the valuation is 5% higher.")
-            + band("Trade-in bonus", "+5%", "on trade-in valuations, now you've been a member for 60 days",
+            + band("After 60 days as a member, you get", "+5%", "on trade-in valuations",
                    [("This month's 10%", "One order"), ("Member portal deals", "15% off"), ("Giveaway", "One entry a month")],
                    "Value my trade-in", TRADE_IN)
             + QUESTIONS + END)

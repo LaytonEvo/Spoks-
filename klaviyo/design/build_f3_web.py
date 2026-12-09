@@ -67,8 +67,8 @@ def basket(ctx, big=True):
         t, q, pr, img, o, c = SAMPLE["title"], SAMPLE["qty"], SAMPLE["price"], SAMPLE["img"], "", ""
     size = 80
     rows = (f'{o}<tr><td width="{size + 16}" valign="middle" style="width:{size + 16}px;padding:12px 16px 12px 0;border-bottom:1px solid {BORDER};">'
-            + ("{% if item.product.images.0.src %}" if ctx.live else "") + (f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="{SURF}" style="background:{SURF};border-radius:16px;padding:6px;">'
-            f'<img src="{img}" width="{size - 12}" height="{size - 12}" alt="{t}" style="width:{size - 12}px;height:{size - 12}px;display:block;mix-blend-mode:multiply;"></td></tr></table>' if (ctx.live or img) else "")
+            + ("{% if item.product.images.0.src %}" if ctx.live else "") + (f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#ffffff" style="background:#ffffff;border:1px solid {BORDER};border-radius:16px;padding:6px;">'
+            f'<img src="{img}" width="{size - 14}" height="{size - 14}" alt="{t}" style="width:{size - 14}px;height:{size - 14}px;display:block;"></td></tr></table>' if (ctx.live or img) else "")
             + (f'{{% else %}}<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="{SURF}" width="{size}" height="{size}" '
                f'style="background:{SURF};border-radius:16px;width:{size}px;height:{size}px;font-size:0;line-height:0;">&nbsp;</td></tr></table>{{% endif %}}'
                if ctx.live else "") + '</td>'
@@ -165,11 +165,12 @@ def free_band(ctx):
     """Under £300: join free (non-members); Free members see their own benefits (no upsell here: the £36 would be hidden)."""
     # 9 Dec QA: no claim about this basket's shipping on joining (unconfirmed); each fact once
     # Layton, 9 Dec 2026: "5% off will be the converter, not points" (5% is off member portal deals: the plans page)
-    join = band("Become a free member and get", "5%", "off member portal deals. It's free to join.",
+    join = band("Become a free member and get", "5%", "off member portal deals.",
                 [("Costs", "Nothing to join"), ("Member shipping", "Free over £30"), ("Loyalty points", "On this basket")],
-                "Join free, then check out", JOIN, outline=True)
-    mine = band("As a free member, you get", "5%", "off member portal deals. Worth a look before you check out.",
-                [("Loyalty points", "On this basket"), ("Upgrade", "Any time")],
+                "Join free, then check out", JOIN, outline=True,
+                note="Members log in to our member portal for member deals and their loyalty points.")
+    mine = band("As a free member, you get", "5%", "off member portal deals. They're separate from your basket, which earns you loyalty points.",
+                [("Free shipping", "Over £30"), ("Upgrade", "Any time")],
                 "Open my member portal", PORTAL, outline=True)
     return is_free(ctx, mine, join)
 

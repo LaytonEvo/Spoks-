@@ -60,12 +60,12 @@ def order_total(ctx):
 
 
 def product_photo(ctx):
-    """Their own product's main photo on a mist tile (skipped if the product has no photo)."""
+    """Their own product's main photo on a white tile (skipped if the product has no photo)."""
     src = "{{ event.extra.line_items.0.product.images.0.src }}" if ctx.live else "https://cdn.shopify.com/s/files/1/0499/9014/0061/files/2026M1DHCThumbnail.png"
     alt = "{{ event.extra.line_items.0.title }}" if ctx.live else f9.SAMPLE_PRODUCT
-    img = row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="{SURF}" '
-              f'style="background:{SURF};border-radius:20px;padding:24px;"><img src="{src}" width="220" height="220" alt="{alt}" '
-              f'style="width:220px;height:220px;display:block;margin:0 auto;mix-blend-mode:multiply;"></td></tr></table>', "28px 40px 0")
+    img = row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#ffffff" '
+              f'style="background:#ffffff;border:1px solid {BORDER};border-radius:20px;padding:24px;"><img src="{src}" width="220" height="220" alt="{alt}" '
+              f'style="width:220px;height:220px;display:block;margin:0 auto;"></td></tr></table>', "28px 40px 0")
     return ("{% if event.extra.line_items.0.product.images.0.src %}" + img + "{% endif %}") if ctx.live else img
 
 
@@ -94,14 +94,14 @@ def membership(ctx, offer):
                 + para(f"Or start free: free membership costs nothing, with 5% off member portal deals, free shipping over £30 and loyalty "
                        f"points (no store credit on Free). {link('Join free', JOIN)}", "20px 40px 0", TEXT, 15))
     else:
-        none = (band("Become a free member and get", "5%", "off member portal deals. It's free to join.",
+        none = (band("Become a free member and get", "5%", "off member portal deals.",
                      [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
                      note=PORTAL_LINE + " Without membership, free UK shipping starts at £50.")
-                + para(f"Buying more? The Annual plan (£36 a year) takes 10% off your first order on the plan, then off one order every month. "
+                + para(f"Buying more? The Annual plan (£36 a year) takes 10% off your first order on the plan, then 10% off one order every month. "
                        f"{link('See both plans', JOIN)}", "20px 40px 0", TEXT, 15))
-    free = band("Upgrade to the Annual plan and get", "10%", "off your first order on the plan, then off one order every month",
-                ANNUAL_ROWS, "Upgrade to the Annual plan", JOIN, note=RENEW)
-    annual = band("Thanks for being an Annual plan member. You get", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
+    free = band("Upgrade to the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
+                [r for r in ANNUAL_ROWS if r[0] != "Then every month"], "Upgrade to the Annual plan", JOIN, note=RENEW)
+    annual = band("As an Annual plan member, you get", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
                   [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL)
     return tier(ctx, annual, free, none)
 
@@ -145,21 +145,21 @@ def e1h(ctx, offer=True):
 # (9 Dec: active, stock > 0). No prices (they change). Re-check these products are still in stock before each re-publish.
 SHOP = "https://evolutiongolf.co.uk/products/"
 CDN = "https://cdn.shopify.com/s/files/1/0499/9014/0061/"
-PICKS_MOTO = [("Motocaddy Umbrella Holder", "motocaddy-umbrella-holder", CDN + "products/Motocaddy-Umbrella-Holder-Evolution-Golf-972.jpg?v=1776676988"),
-              ("Motocaddy Device Cradle", "mc-gps-smartphone-holder", CDN + "products/Motocaddy-Golf-Trolley-Device-Cradle-Evolution-Golf-359.jpg?v=1776676988"),
-              ("Motocaddy Scorecard Holder", "motocaddy-scorecard-holder", CDN + "products/Motocaddy-Scorecard-Holder-Evolution-Golf-272.jpg?v=1776676988")]
-PICKS_BALLS = [("Srixon Soft Feel Golf Balls", "srixon-soft-feel-dozen-pack-white", CDN + "files/SF14_Package_SoftWhite.png?v=1776676926"),
-               ("Srixon Distance Golf Balls", "distance-dozen-pack-white", CDN + "products/SrixonDistanceGolfBall.jpg?v=1776676926")]
+PICKS_MOTO = [("Umbrella holder", "motocaddy-umbrella-holder", CDN + "products/Motocaddy-Umbrella-Holder-Evolution-Golf-972.jpg?v=1776676988"),
+              ("Device cradle", "mc-gps-smartphone-holder", CDN + "products/Motocaddy-Golf-Trolley-Device-Cradle-Evolution-Golf-359.jpg?v=1776676988"),
+              ("Scorecard holder", "motocaddy-scorecard-holder", CDN + "products/Motocaddy-Scorecard-Holder-Evolution-Golf-272.jpg?v=1776676988")]
+PICKS_BALLS = [("Srixon Soft Feel", "srixon-soft-feel-dozen-pack-white", CDN + "files/SF14_Package_SoftWhite.png?v=1776676926"),
+               ("Srixon Distance", "distance-dozen-pack-white", CDN + "products/SrixonDistanceGolfBall.jpg?v=1776676926")]
 
 
 def tiles(items, pad="16px 40px 0"):
-    """Product tiles: photo on a mist tile, name, 'Shop' link. Three (or two) across; stacks on a phone."""
+    """Product tiles: photo on a white tile, name, 'Shop' link. Three (or two) across; stacks on a phone."""
     w_ = 100 // len(items)
     cells = "".join(
         f'<td width="{w_}%" valign="top" style="width:{w_}%;padding:0 {6 if i < len(items) - 1 else 0}px 16px {6 if i else 0}px;">'
         f'<a href="{SHOP}{h}" style="text-decoration:none;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
-        f'<td align="center" bgcolor="{SURF}" style="background:{SURF};border-radius:16px;padding:10px;"><img src="{img}" width="84" height="84" '
-        f'alt="{t}" style="width:84px;height:84px;display:block;margin:0 auto;mix-blend-mode:multiply;"></td></tr></table>'
+        f'<td align="center" bgcolor="#ffffff" style="background:#ffffff;border:1px solid {BORDER};border-radius:16px;padding:10px;"><img src="{img}" width="84" height="84" '
+        f'alt="{t}" style="width:84px;height:84px;display:block;margin:0 auto;"></td></tr></table>'
         f'<p style="margin:10px 0 2px;font:800 14px/18px {D};color:{INK};">{t}</p>'
         f'<p style="margin:0;font:700 14px/20px {S};color:{GREEN};text-decoration:underline;">Shop →</p></a></td>'
         for i, (t, h, img) in enumerate(items))
