@@ -696,3 +696,12 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
     F4, F8 and F9 builds.
 - **Address (Layton, 9 Dec):** Unit 3, Parvaneh Park, Embankment Way, Ringwood BH24 1WL. Every footer currently says "Parvenah".
 - The F2 redesign mock-ups and five membership-pass options are on the canvas https://claude.ai/artifact/BFWuvcTpA6DVsZX45SWCpZ
+- **Correction drafts (Layton: "do it", 9 Dec):** word-only reviewer corrections for all 8 F3 and all 9 F2 emails, waiting
+  for Layton to approve and publish. Swaps in `docs/corrections-2026-12-09-plan-facts.py`.
+  - The under-£300 F3 offer is now "join free and earn loyalty points on this basket", with free shipping over £30 and
+    5% off portal deals. Free members: "You'll earn loyalty points on this basket".
+  - "5% off everything", early access and daily deals are removed. The prize draw becomes the monthly giveaway, without the
+    unconfirmed "entered automatically" and "drawn at the start of next month".
+  - Benefits now named: 15% off portal deals, 1.25x points and a +5% trade-in bonus. Footer address: Parvaneh.
+  - Checked: no wrong claim left in any draft. `rollout.correct` gained the optional "all" pairs.
+  - Still to do: F1 (live) has early access, daily deals, the prize draw and Parvenah; F4, F8 and F9 are to fix in their builds.
