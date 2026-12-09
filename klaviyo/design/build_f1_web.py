@@ -62,7 +62,7 @@ def trust_band(pad="32px 0 0"):
 # ---------------- E1 · Welcome (straight away) ----------------
 # Layton (9 Dec): "welcome then 'join' appears contradicting without context that we have a members portal ... The full list of
 # benefits should be promoted too." So: say what membership is first, then both ways in, each with its full list (plans page facts).
-ANNUAL_ROWS = [("Off your first order on the plan", "10%"), ("Then off one order every month", "10%"), ("Member portal deals", "15% off"),
+ANNUAL_ROWS = [("Off your first order on the plan", "10%"), ("Then one order every month", "10% off"), ("Member portal deals", "15% off"),
                ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"), ("Loyalty points", "1.25x points"),
                ("Partner perks", "Yes"), ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")]
 

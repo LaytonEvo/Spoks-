@@ -89,7 +89,7 @@ ANNUAL_ROWS = [("Price", "£36 a year"), ("Then every month", "10% off one order
 def membership(ctx, offer):
     """The email's one green band, by who they are. offer=False: the order is too old for the store-credit offer."""
     if offer:
-        none = (band("Join the Annual plan within 14 days of ordering and get", "10%", "of this order back as store credit",
+        none = (band("Join the Annual plan within 14 days and get", "10%", "of this order back as store credit",
                      ANNUAL_ROWS, "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
                 + para(f"Or start free: free membership costs nothing, with 5% off member portal deals, free shipping over £30 and loyalty "
                        f"points (no store credit on Free). {link('Join free', JOIN)}", "20px 40px 0", TEXT, 15))
@@ -160,7 +160,7 @@ def tiles(items, pad="16px 40px 0"):
         f'<a href="{SHOP}{h}" style="text-decoration:none;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
         f'<td align="center" bgcolor="#ffffff" style="background:#ffffff;border:1px solid {BORDER};border-radius:16px;padding:10px;"><img src="{img}" width="84" height="84" '
         f'alt="{t}" style="width:84px;height:84px;display:block;margin:0 auto;"></td></tr></table>'
-        f'<p style="margin:10px 0 2px;font:800 14px/18px {D};color:{INK};">{t}</p>'
+        f'<p style="margin:10px 0 2px;height:36px;font:800 14px/18px {D};color:{INK};">{t}</p>'
         f'<p style="margin:0;font:700 14px/20px {S};color:{GREEN};text-decoration:underline;">Shop →</p></a></td>'
         for i, (t, h, img) in enumerate(items))
     return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cells}</tr></table>', pad)
