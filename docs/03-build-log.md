@@ -764,3 +764,11 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - **Checked:** all 8 split into editor blocks and pass the checks. A Go render of 8 emails × 4 baskets (electric, push,
   clubs + Free member, a glove) showed the right sections every time.
 - **Drafts:** from `/review/rebuild/f3_web`. They replace this morning's F3 correction drafts, which they include.
+- **9 Dec, Layton's review of F3:** "before these are put into review agents need to thoroughly check them".
+  - Fixed:
+    - The under-£300 band led with "£30", which read like a joining fee. It now reads "Free membership: loyalty points on this
+      basket, and free shipping from £30".
+    - The preview's example baskets didn't match the email's path. Under £300 now previews under £300; £300+ previews £300+.
+    - Some emails had a blank gap under the band. Every F3 email now ends: band → Good to know → Trustpilot.
+  - **New rule:** after every rebuild, before drafts go to Layton, render every email × every audience it can reach × every
+    basket (`scratchpad/reviewpack`) and have a QA agent go through the screenshots and text. Apply its fixes, then draft.

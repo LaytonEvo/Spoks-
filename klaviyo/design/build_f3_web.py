@@ -144,11 +144,11 @@ def member_band(ctx):
 
 def free_band(ctx):
     """Under £300: join free (non-members); Free members see their own benefits and the Annual plan's 10%."""
-    join = band("Join free before you check out", "£30", "is all it takes for free shipping as a free member. Normally it's £50.",
-                [("Loyalty points", "On this basket"), ("Member portal deals", "5% off"), ("Price", "Free")],
+    join = band("Before you check out", "Free", "membership: loyalty points on this basket, and free shipping from £30.",
+                [("Free shipping", "On orders over £30, not £50"), ("Loyalty points", "On this basket"), ("Member portal deals", "5% off")],
                 "Join free, then check out", JOIN, outline=True)
-    mine = band("As a free member", "£30", "orders over £30 ship free for you, and this basket earns loyalty points.",
-                [("Want 10% off this basket?", "Annual plan"), ("Then every month", "10% off one order")],
+    mine = band("As a free member", "Points", "on this basket, and free shipping on orders over £30.",
+                [("Want 10% off this basket?", "Upgrade to the Annual plan first"), ("Then every month", "10% off one order")],
                 "See the Annual plan", JOIN, outline=True)
     return is_free(ctx, mine, join)
 
@@ -162,7 +162,7 @@ def e1m(ctx):
 
 def e2m(ctx):
     body = (head(f"Any questions{name(ctx)}?", "Your basket's below, and we're happy to help you choose.")
-            + basket_button(ctx, big=False) + checks(ctx) + member_band(ctx) + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + member_band(ctx) + good_to_know(member=True) + w.END)
     return shell(ctx, body, "We're happy to help you choose. And if this month's 10% is unused, it can go on it.", members=True)
 
 
@@ -175,7 +175,7 @@ def e1hi(ctx):
 
 def e2hi(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose, and here's how to take 10% off.")
-            + basket_button(ctx, big=False) + checks(ctx) + annual_band(ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + annual_band(ctx) + good_to_know() + trust() + w.END)
     return shell(ctx, body, "We're happy to help you choose, and here's how to take 10% off.")
 
 
@@ -209,13 +209,13 @@ def e1lo(ctx):
 
 def e2lo(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
-            + basket_button(ctx, big=False) + checks(ctx) + free_band(ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + free_band(ctx) + good_to_know() + trust() + w.END)
     return shell(ctx, body, "Free shipping over £30 and loyalty points with free membership.")
 
 
 def e3lo(ctx):
     body = (head("Your basket's still here", "Pick up where you left off. We'll stop reminding you after this one.")
-            + basket_button(ctx, big=False) + free_band(ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + free_band(ctx) + good_to_know() + trust() + w.END)
     return shell(ctx, body, "Your basket's saved. Free membership adds loyalty points and free shipping over £30.")
 
 

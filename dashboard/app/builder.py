@@ -229,8 +229,23 @@ BASKETS = {"electric": (SAMPLE_ITEM, {"has_trolley": True, "has_electric_trolley
            "other": ({"title": "Example golf glove", "qty": "2", "price": "24.00", "line_total": "48.00", "url": "#", "image": ""}, {})}
 
 
-def sample(audience="non", name=True, basket="electric"):
+# Under-£300 paths (F3/F4 "lo" emails) preview baskets under £300; £300+ paths ("hi", Alex's E3) baskets of £300 or more.
+_ex = lambda t, q, p: {"title": t, "qty": q, "price": p, "line_total": f"{float(p) * int(q):.2f}", "url": "#", "image": ""}
+BASKETS_BY = {
+    "lo": {"electric": _ex("Example electric trolley", "1", "279.00"), "push": _ex("Example push trolley", "1", "149.00"),
+           "clubs": _ex("Example wedge", "1", "129.00"), "other": _ex("Example golf glove", "2", "24.00")},
+    "hi": {"push": _ex("Example push trolley and bag", "1", "329.00"), "clubs": _ex("Example driver", "1", "349.00"),
+           "other": _ex("Example golf bag", "1", "319.00")}}
+
+
+def path_of(key):
+    k = key or ""
+    return "lo" if k.endswith("lo") else "hi" if k.endswith(("hi", "_e3h")) else None
+
+
+def sample(audience="non", name=True, basket="electric", path=None):
     item, flags = BASKETS.get(basket, BASKETS["electric"])
+    item = (BASKETS_BY.get(path) or {}).get(basket, item)
     d = _sample(audience, name)
     d.update({"items": [item], "total": item["line_total"], "has_trolley": False, "has_electric_trolley": False,
               "has_motocaddy_trolley": False, "has_hardware": False, "has_clubs": False, "has_used_clubs": False, **flags})
@@ -775,7 +790,7 @@ def preview(key, n=None, audience="non", html_t=None, overrides=None, theme=None
         v = live(key) if n is None else (base(key) if n == 0 else _version(rec, n))
         html_t, overrides = _ht(v), v.get("overrides") if overrides is None else overrides
     th = design.merge(theme if theme is not None else design.brand(), overrides or {})
-    return render(design.render(html_t, th), sample(audience, basket=basket))
+    return render(design.render(html_t, th), sample(audience, basket=basket, path=path_of(key)))
 
 
 def republish_for_theme(key, who, note):
