@@ -127,6 +127,8 @@ def next_band(ctx):
     made = ("Step 1", "We've ordered your made-to-order items from the manufacturer.",
             [("Step 2", "We'll email you when it reaches us"), ("Step 3", "Sent out to you, with tracking")])
     clubs_note = "Custom-built clubs usually take 7 to 14 working days."
+    # Layton, 9 Dec 2026: no set lead time for other made-to-order items ("most products in stock anyway")
+    TIMING = "Want an idea of timing? Reply to this email and we'll check with the manufacturer."
     if not ctx.live:
         return (band("What happens next", dispatch[0], dispatch[1], dispatch[2], "View your order", status)
                 + row(f'<span style="display:inline-block;border:1px dashed {TEXT};border-radius:999px;padding:1px 10px;font:700 11px/18px {S};'
@@ -136,7 +138,7 @@ def next_band(ctx):
     rows = [(pick_row(collect[2][i][0], dispatch[2][i][0]), pick_row(collect[2][i][1], dispatch[2][i][1])) for i in range(2)]
     step3 = pick_row("Ready to collect from our Ringwood shop", "Sent out to you, with tracking")
     made_band = band("Made to order", made[0], made[1], [made[2][0], ("Step 3", step3)], "View your order", status,
-                     note="{{ if .Tx.Data.has_custom_clubs }}" + clubs_note + "{{ end }}")
+                     note="{{ if .Tx.Data.has_custom_clubs }}" + clubs_note + "{{ else }}" + TIMING + "{{ end }}")
     normal = band("What happens next", pick(0), pick(1), rows, "View your order", status)
     return "{{ if (or .Tx.Data.is_made_to_order .Tx.Data.has_custom_clubs) }}" + made_band + "{{ else }}" + normal + "{{ end }}"
 
@@ -146,9 +148,13 @@ def pick_row(c, d):
 
 
 def good_to_know(ctx):
-    rows = [("Returns", f"You have 30 days from delivery to ask for a return, unused and in its original packaging. Custom-fitted, "
-                        f"personalised and special-order items can't be returned unless faulty. "
-                        f'<a href="{RETURNS}" style="color:{GREEN};font-weight:700;">Our returns policy</a>', None),
+    standard = ("You have 30 days from delivery to ask for a return, unused and in its original packaging. Custom-fitted, "
+                "personalised and special-order items can't be returned unless faulty. ")
+    # Layton, 9 Dec 2026: items ordered in for the customer are special orders (not returnable unless faulty), so say it first
+    made = ("Items we order in for you are special orders, so they can't be returned unless faulty. For anything else in your order, "
+            "you have 30 days from delivery to ask for a return, unused and in its original packaging. ")
+    text = ("{{ if (or .Tx.Data.is_made_to_order .Tx.Data.has_custom_clubs) }}" + made + "{{ else }}" + standard + "{{ end }}") if ctx.live else standard
+    rows = [("Returns", text + f'<a href="{RETURNS}" style="color:{GREEN};font-weight:700;">Our returns policy</a>', None),
             ("Questions?", f"Reply to this email or call us on {PHONE}, Monday to Friday, 9am to 5pm.", None)]
     return facts("Good to know", rows)
 

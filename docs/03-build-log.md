@@ -805,3 +805,7 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Before go-live (Luke): the order fields the template reads (order.items, subtotal, discount, shipping, tax, total, pickup, status_url,
   addresses, payment; FLOW_API v1 lists line_items), money always as strings, has_custom_clubs pushed, transactional send.
   Layton to confirm: does the 30-day return window run from collection for Click & Collect?
+- F8 made to order (Layton, 9 Dec): flag from the order tag `custom-ordered`, `club-builder` product tags and the custom clubs
+  collections; Step 1–3 band. Layton confirmed: no set lead time for other made-to-order items (a "reply and we'll check" line);
+  items ordered in for a customer are special orders (not returnable unless faulty), said first on that version. Open (team):
+  mixed baskets ship together or separately; when `custom-ordered` is added; whether Evoflows sends the "it's with us" emails.
