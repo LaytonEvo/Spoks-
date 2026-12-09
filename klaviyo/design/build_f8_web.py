@@ -74,10 +74,10 @@ def totals(ctx):
     if ctx.live:
         ship = '{{ if eq %s.shipping "0.00" }}Free{{ else }}£{{ %s.shipping }}{{ end }}' % (O, O)
         out = (line("Subtotal", "£{{ %s.subtotal }}" % O)
-               + "{{ if %s.discount }}" % O + line("Discount", "−£{{ %s.discount }}" % O) + "{{ end }}"
-               + line("Delivery{{ if %s.shipping_method }} ({{ %s.shipping_method }}){{ end }}" % (O, O), ship)
+               + '{{ if %s.discount }}{{ if eq %s.discount "0.00" }}{{ else }}' % (O, O) + line("Discount", "−£{{ %s.discount }}" % O) + "{{ end }}{{ end }}"
+               + line("{{ if %s.pickup }}Collection{{ else }}Delivery{{ if %s.shipping_method }} ({{ %s.shipping_method }}){{ end }}{{ end }}" % (O, O, O), ship)
                + rule + line("Total", "£{{ %s.total }}" % O, True)
-               + "{{ if %s.tax }}" % O + vat("{{ %s.tax }}" % O) + "{{ end }}")
+               + '{{ if %s.tax }}{{ if eq %s.tax "0.00" }}{{ else }}' % (O, O) + vat("{{ %s.tax }}" % O) + "{{ end }}{{ end }}")
     else:
         out = (line("Subtotal", f"£{SAMPLE['subtotal']}") + line(f"Delivery ({SAMPLE['method']})", "Free")
                + rule + line("Total", f"£{SAMPLE['total']}", True) + vat(SAMPLE["tax"]))
@@ -105,7 +105,7 @@ def facts(heading, rows, pad="36px 40px 0"):
 
 def details(ctx):
     if ctx.live:
-        to = ("{{ if %s.pickup }}Click &amp; Collect from our Ringwood shop:<br>%s<br>Mon–Fri, 9am–5pm{{ else }}%s{{ end }}"
+        to = ("{{ if %s.pickup }}Click &amp; Collect from our Ringwood shop:<br>%s{{ else }}%s{{ end }}"
               % (O, SHOP, address(ctx, "shipping_address")))
         label = "{{ if %s.pickup }}Collecting from{{ else }}Delivering to{{ end }}" % O
         rows = [(label, to, f"or {O}.pickup {O}.shipping_address"), ("Billing address", address(ctx, "billing_address"), f"{O}.billing_address"),
@@ -122,12 +122,13 @@ def next_band(ctx):
     dispatch = ("1pm", "In-stock items ordered before 1pm on a working day go out the same day.",
                 [("Tracking", "Emailed when it's dispatched"), ("Returns", "30 days from delivery")])
     collect = ("24 hours", "In-stock items are usually ready to collect within 24 hours.",
-               [("Ready to collect", "We'll email you"), ("Opening hours", "Mon–Fri, 9am–5pm")])
+               [("When it's ready", "We'll email you"), ("Opening hours", '<span style="white-space:nowrap;">Mon–Fri, 9am–5pm</span>')])
     if not ctx.live:
         return band("What happens next", dispatch[0], dispatch[1], dispatch[2], "View your order", status)
     pick = lambda i: "{{ if %s.pickup }}%s{{ else }}%s{{ end }}" % (O, collect[i], dispatch[i])
+    custom = "{{ if .Tx.Data.has_custom_clubs }} Custom-built clubs take 7 to 14 working days; we'll email you the date.{{ end }}"
     rows = [(pick_row(collect[2][i][0], dispatch[2][i][0]), pick_row(collect[2][i][1], dispatch[2][i][1])) for i in range(2)]
-    return band("What happens next", pick(0), pick(1), rows, "View your order", status)
+    return band("What happens next", pick(0), pick(1) + custom, rows, "View your order", status)
 
 
 def pick_row(c, d):
@@ -148,7 +149,7 @@ def good_to_know(ctx):
 
 def join_line(ctx):
     """The one non-transactional line the pack allows: non-members only."""
-    line = para(f"Not a member yet? Free membership costs nothing: 5% off member portal deals and free shipping over £30 next time. "
+    line = para(f"Not a member yet? Membership is free: free shipping on orders over £30 and 5% off the deals in our members-only portal. "
                 f'<a href="{JOIN}" style="color:{GREEN};font-weight:700;">Join free</a>', "28px 40px 0", TEXT, 15)
     return ("{{ if not .Tx.Data.is_member }}" + line + "{{ end }}") if ctx.live else line
 

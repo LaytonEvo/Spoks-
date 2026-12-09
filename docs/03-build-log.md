@@ -796,3 +796,12 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   list with the price first; battery advice electric-only, push trolleys get set-up + warranty; no photo spots. Drafts: `/review/rebuild/f9_web`.
 - Open for Layton: store credit on the one order or any order in the 14 days before joining (copy follows the published wording);
   mixed orders show the first item's photo; F9 has no exit on refund/return (a question for Luke).
+
+## 9 Dec 2026 — F8 Order confirmation in the website design pack (agent QA)
+- Same content as build_f8.py; "What happens next" is the green band (1pm same-day dispatch, or 24 hours for Click & Collect; custom
+  clubs 7–14 working days in the band), View your order the one button. Fixed: "5% off everything" join line, "Parvenah" address.
+- QA fixes: zero discount/VAT hidden (money arrives as strings; "0.00" is truthy in Go), "Collection" label for Click & Collect,
+  opening hours don't wrap, clearer join line.
+- Before go-live (Luke): the order fields the template reads (order.items, subtotal, discount, shipping, tax, total, pickup, status_url,
+  addresses, payment; FLOW_API v1 lists line_items), money always as strings, has_custom_clubs pushed, transactional send.
+  Layton to confirm: does the 30-day return window run from collection for Click & Collect?
