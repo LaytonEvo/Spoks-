@@ -158,7 +158,8 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                            "F3 clarity rewrite (Layton, 4 Dec 2026): Back to my basket is the one button; membership as one panel under it"),
             "f2_web": (["f2_fe1", "f2_fe2", "f2_fe3", "f2_pe1", "f2_pe2", "f2_pe3", "f2_pe4", "f2_pem", "f2_pe5"],
                        "F2 in the website design pack (Layton, 9 Dec 2026): new look, full-width green band (option 4), plan facts "
-                       "from the plans page, 'save your 10% for the big one' copy")}
+                       "from the plans page, 'save your 10% for the big one' copy"),
+            "f2_fe1_band": (["f2_fe1"], "F2 Free E1 gets the full-width green band too (Layton, 9 Dec 2026: every email matches option 4)")}
 
 
 def from_build(name, who):

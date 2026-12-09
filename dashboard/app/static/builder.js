@@ -49,6 +49,8 @@ async function renderBuilder() {
 }
 async function loadBuilder(key) {
   const d = await api(`/api/builder/${encodeURIComponent(key)}`);
+  // open the preview on the audience the email is sent to: F2 Free emails go to Free members, F2 Annual to annual members
+  if (key !== B.key) B.audience = /^f2_fe/.test(key) ? "free" : /^f2_p/.test(key) ? "annual" : "non";
   Object.assign(B, { key, doc: d, blocks: d.editing.blocks.map((x) => ({ src: x.src, segs: x.segments, meta: x.meta, set: x.settings, cond: x.cond || "" })), subject: subjToText(d.editing.subject),
     preview: d.editing.preview_text, from: d.editing.from_name, dirty: false, sel: null, overrides: d.design.overrides || {}, hist: [], fut: [], typing: null });
   bTheme();

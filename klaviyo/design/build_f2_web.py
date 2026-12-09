@@ -150,9 +150,9 @@ QUESTIONS = para('Questions? Reply to this email or call <a href="tel:0330122708
 # ---------------- Free ----------------
 def fe1(ctx):
     body = (head(f"You're in{name(ctx)}.", "Your free membership is live. Here's what it gives you, from today.")
-            + facts([("Free shipping", "Over £30"), ("Member portal deals", "5% off"), ("Loyalty points", "On every order")], "24px 40px 0")
-            + para("Free shipping is normally over £50, so smaller orders get there sooner.", "12px 40px 0", TEXT, 15)
-            + row(pill("Open my member portal", PORTAL), "28px 40px 0")
+            + band("Your free membership", "Over £30", "orders now ship free. Normally it's £50.",
+                   [("Member portal deals", "5% off"), ("Loyalty points", "On every order"), ("Your portal", "Deals and points")],
+                   "Open my member portal", PORTAL)
             + para(f'Got a bigger buy coming? The £36 plan takes 10% off your first order, then one order every month. '
                    f'<a href="{JOIN}" style="color:{GREEN};font-weight:700;">Compare the plans</a>', "28px 40px 0", TEXT, 15)
             + END)
