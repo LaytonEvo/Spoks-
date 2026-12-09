@@ -789,3 +789,10 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Confirmed by Layton (9 Dec): non-members earn no loyalty points (points are a membership benefit); the Annual plan's first-order 10%
   has no cap or brand exclusions (the £360 example stands); replies to Alex's emails reach the team.
 - Still to confirm before E2 Hardware is ever sent: Klarna Pay in 3 and custom fitting.
+
+## 9 Dec 2026 — F9 After delivery in the website design pack (two agent QA rounds)
+- Approved copy kept (set-up, Motocaddy warranty, care tips, 14-day store-credit offer, Alex's review letters); plan facts corrected
+  (5% off member portal deals, one giveaway entry a month, no "cancel any time", no "you're in this month's draw"); full Annual plan
+  list with the price first; battery advice electric-only, push trolleys get set-up + warranty; no photo spots. Drafts: `/review/rebuild/f9_web`.
+- Open for Layton: store credit on the one order or any order in the 14 days before joining (copy follows the published wording);
+  mixed orders show the first item's photo; F9 has no exit on refund/return (a question for Luke).

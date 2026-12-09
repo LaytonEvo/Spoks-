@@ -83,7 +83,7 @@ PORTAL_LINE = "Members log in to our member portal for member deals and their lo
 # QA 9 Dec: when selling the plan, show everything it includes, price first
 ANNUAL_ROWS = [("Price", "£36 a year"), ("Then every month", "10% off one order"), ("Member portal deals", "15% off"),
                ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"),
-               ("Loyalty points", "1.25x points"), ("Partner perks", "Yes"), ("Trade-in bonus", "+5% after 60 days")]
+               ("Loyalty points", "1.25x points"), ("Partner perks", "Included"), ("Trade-in bonus", "+5% after 60 days")]
 
 
 def membership(ctx, offer):
@@ -97,7 +97,7 @@ def membership(ctx, offer):
         none = (band("Free membership", "5%", "off member portal deals. Free to join.",
                      [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
                      note=PORTAL_LINE + " Without membership, free UK shipping starts at £50.")
-                + para(f"Buying more? The Annual plan takes 10% off your first order on the plan, then off one order every month. "
+                + para(f"Buying more? The Annual plan (£36 a year) takes 10% off your first order on the plan, then off one order every month. "
                        f"{link('See both plans', JOIN)}", "20px 40px 0", TEXT, 15))
     free = band("Want more than 5%?", "10%", "off your first order on the Annual plan, then off one order every month",
                 ANNUAL_ROWS, "Upgrade to the Annual plan", JOIN, note=RENEW)
@@ -123,8 +123,8 @@ def e1h(ctx, offer=True):
                           "however many holes you played."), setup, ("Register the warranty.", reg)]))
     # push trolleys (no battery): set-up and the maker's warranty only (Layton, 18 Nov 2026)
     push = (h2("New trolley?", "32px 40px 0")
-            + para("Check your manual for how to register the warranty with the maker. Stuck with anything? Ring us and we'll talk you "
-                   "through it.", "12px 40px 0"))
+            + para("Set it up at home before your first round, using the manual, and check the manual for how to register the warranty "
+                   "with the maker. Stuck with anything? Ring us and we'll talk you through it.", "12px 40px 0"))
     if ctx.live:
         trolley = "{% if " + has(ELECTRIC) + " %}" + electric + "{% elif " + has(TROLLEYS) + " %}" + push + "{% endif %}"
     else:
@@ -159,7 +159,7 @@ def e2h(ctx):
             + band("Rated by golfers", f3web.TP_SCORE, f"out of 5 from {f3web.TP_COUNT} reviews on Trustpilot. Questions about your kit? Ask us.",
                    [("Call us", '<span style="white-space:nowrap;">0330 122 7089</span>'), ("Email us", "Reply to this email")],
                    "Get in touch", URL["contact"]))
-    return shell(ctx, body, "Battery and club care, and a few things that go with your new kit.")
+    return shell(ctx, body, "Care tips for your new kit, and a few things that go with it.")
 
 
 # ---------------- Everything else ----------------
@@ -178,7 +178,7 @@ def rem(ctx):
     body = (head("Get 10% of your order back", "Join the Annual plan within 14 days of ordering and our team adds 10% of your order to your "
                  "account as store credit. Here's everything else the plan includes.")
             + band("Everything in the Annual plan", "10%", "off one order every month, from the day you join",
-                   ANNUAL_ROWS, "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
+                   [r for r in ANNUAL_ROWS if r[0] != "Then every month"], "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
             + para(f"Not for you? Free membership costs nothing: 5% off member portal deals and free shipping over £30. "
                    f"{link('Join free', JOIN)}", "24px 40px 0", TEXT, 15)
             + f3web.trust() + END)
@@ -222,7 +222,7 @@ _E = {e["key"]: e for e in f9.EMAILS}
 EMAILS = [
     {**_E["e1h"], "fn": lambda c: e1h(c, True), "slots": []},
     {**_E["e1hn"], "fn": lambda c: e1h(c, False), "slots": []},
-    {**_E["e2h"], "fn": e2h, "slots": [], "preview": "Battery and club care, and a few things that go with your new kit."},
+    {**_E["e2h"], "fn": e2h, "slots": [], "preview": "Care tips for your new kit, and a few things that go with it."},
     {**_E["e1e"], "fn": lambda c: e1e(c, True), "slots": []},
     {**_E["e1en"], "fn": lambda c: e1e(c, False), "slots": []},
     {**_E["rem"], "fn": rem, "slots": [], "subject": "Get 10% of your order back as store credit"},
