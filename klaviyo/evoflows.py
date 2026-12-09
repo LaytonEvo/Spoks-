@@ -183,7 +183,7 @@ def _electric_only(key, html):
     """F9 and F3 E2: battery advice and the lithium-battery warranty go to electric-trolley buyers only (push trolleys have no battery).
     Push-trolley buyers keep 'New trolley?' with the set-up and warranty tips, renumbered 1-2."""
     el = "{{ if .Tx.Data.has_electric_trolley }}"
-    if key in ("f9_e1h", "f9_e1hn"):
+    if key in ("f9_e1h", "f9_e1hn") and "{{ if .Tx.Data.has_electric_trolley }}" not in html:  # old design only (the new builder splits it)
         i = html.index("New trolley?")
         c = html.index("Charge it after every round.", i)
         start = html.rindex("<tr>", i, c)
@@ -205,7 +205,7 @@ def _electric_only(key, html):
                                  .replace(">3</td>", ">{{ if .Tx.Data.has_electric_trolley }}3{{ else }}2{{ end }}</td>", 1)
         assert "{{ else }}1" in tail and "{{ else }}2" in tail, key
         html = html[:start] + el + html[start:end] + "{{ end }}" + tail + html[tail_end:]
-    if key == "f9_e2h":
+    if key == "f9_e2h" and "{{ if .Tx.Data.has_electric_trolley }}" not in html:  # old design only
         c = html.index("Charge the battery after every round")
         i = html.rindex("{{ if .Tx.Data.has_trolley }}", 0, c)
         html = html[:i] + el + html[i + len("{{ if .Tx.Data.has_trolley }}"):]

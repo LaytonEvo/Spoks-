@@ -19,6 +19,7 @@ import build_f3 as f3  # noqa: E402
 import build_f4 as f4  # noqa: E402
 import build_f3_web as f3web  # noqa: E402  (F3 in the website design pack, 9 Dec 2026)
 import build_f1_web as f1web  # noqa: E402  (F1 in the website design pack, 9 Dec 2026)
+import build_f9_web as f9web  # noqa: E402  (F9 in the website design pack, 9 Dec 2026)
 import build_f8 as f8  # noqa: E402
 import build_f9 as f9  # noqa: E402
 import build_f12 as f12  # noqa: E402
@@ -324,7 +325,7 @@ def f8_pack():
 
 
 def f9_pack():
-    pid, m = "f9-after-delivery-v3", meta(f9.EMAILS)
+    pid, m = "f9-after-delivery-v3", meta(f9web.EMAILS)
     E = lambda tid, key, nxt, sender=BRAND: email(tid, key, f"F9 {m[key]['name']}", m[key]["subject"], m[key]["preview"], nxt, sender)
     col = lambda names, days: any_of(*[metric("WJizp7", "greater-than-or-equal", 1, last(days),
                                               [{"property": "Collections", "filter": {"type": "string", "operator": "contains", "value": c}}]) for c in names])
@@ -386,7 +387,7 @@ def f9_pack():
                          **{k: {"label": "Joined since Email 1?", "yes": "Member now: skip the reminder", "no": "Send the reminder"} for k in ("hrm", "erm")},
                          **{f"t{t}": {"label": "Order has a trolley?", "yes": "Trolley: review at ~2 weeks", "no": "Clubs: review at ~4 weeks"}
                             for t in ("hm", "hn", "ho", "hm2", "hr2")}},
-        "templates": templates(pid, f9.EMAILS, "EG · F9 v3", ROOT / "design" / "f9"),
+        "templates": templates(pid, f9web.EMAILS, "EG · F9 v3", ROOT / "design" / "f9web"),
         "flow": {"name": "EG · F9 After delivery + review v3", "definition": {
             "triggers": [{"type": "metric", "id": "WJizp7", "trigger_filter": {"condition_groups": [{"conditions": [
                 {"type": "metric-property", "metric_id": "WJizp7", "field": "Source Name",
@@ -528,7 +529,7 @@ if __name__ == "__main__":
     add_photos(packs[0][1], f1web.EMAILS, f1.SLOTS, f1.PHOTO_RULES)  # no photo spots in the new design
     for _, pk in packs[1:3]:
         add_photos(pk, f2.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
-    add_photos(packs[4][1], f9.EMAILS, f1.SLOTS, f1.PHOTO_RULES)
+    add_photos(packs[4][1], f9web.EMAILS, f1.SLOTS, f1.PHOTO_RULES)  # no photo spots in the new design
     packs += [f4_pack(), f8_pack()]
     for pid, pk in packs:
         check(pk)
