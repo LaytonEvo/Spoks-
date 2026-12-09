@@ -226,7 +226,10 @@ BASKETS = {"electric": (SAMPLE_ITEM, {"has_trolley": True, "has_electric_trolley
                     {"has_trolley": True, "has_hardware": True}),
            "clubs": ({"title": "Example driver", "qty": "1", "price": "349.00", "line_total": "349.00", "url": "#", "image": ""},
                      {"has_clubs": True, "has_hardware": True}),
-           "other": ({"title": "Example golf glove", "qty": "2", "price": "24.00", "line_total": "48.00", "url": "#", "image": ""}, {})}
+           "other": ({"title": "Example golf glove", "qty": "2", "price": "24.00", "line_total": "48.00", "url": "#", "image": ""}, {}),
+           # F8 made to order (Layton, 9 Dec 2026): sent to the manufacturer
+           "custom": ({"title": "Example custom-built irons", "qty": "1", "price": "999.00", "line_total": "999.00", "url": "#", "image": ""},
+                      {"has_clubs": True, "has_hardware": True, "has_custom_clubs": True, "is_made_to_order": True})}
 
 
 # Under-£300 paths (F3/F4 "lo" emails) preview baskets under £300; £300+ paths ("hi", Alex's E3) baskets of £300 or more.
@@ -258,7 +261,7 @@ def _sample(audience="non", name=True):
             "unsubscribe_url": "#", "preferences_url": "", "is_annual": audience == "annual",
             "is_free_member": audience == "free", "is_member": audience != "non", "has_trolley": True,
             "has_motocaddy_trolley": True, "has_electric_trolley": True, "has_hardware": True, "has_clubs": False, "has_used_clubs": False, "has_shoes": False,
-            "has_custom_clubs": False,
+            "has_custom_clubs": False, "is_made_to_order": False,
             "order": {"first_item": {"title": SAMPLE_ITEM["title"], "image": SAMPLE_ITEM["image"], "url": "#"}, "total": "799.00",
                       "age_days": 4, "source": "web", "name": "#10482", "status_url": "#",
                       "items": [{**SAMPLE_ITEM, "variant": "Black / 18 Hole", "properties": []}], "subtotal": "799.00", "shipping": "0.00",

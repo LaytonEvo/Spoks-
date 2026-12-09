@@ -81,7 +81,11 @@ SHOES_H = ["mens-golf-shoes", "mens-spiked-golf-shoes", "mens-spikeless-golf-sho
 ELECTRIC_H = ["electric-trolleys", "gps-electric-trolleys", "remote-electric-trolleys", "motocaddy-electric-trolleys",
               "motocaddy-electric-golf-trolleys", "powakaddy-electric-trolleys"]
 CUSTOM_CLUBS_H = ["custom-clubs", "mens-custom-fitted-golf-clubs"]  # F8: custom-built clubs take 7-14 working days (Shipping policy)
-FLAGS = {"has_trolley": {"collections": TROLLEY_H}, "has_custom_clubs": {"collections": CUSTOM_CLUBS_H}, "has_motocaddy_trolley": {"collections": MOTO_H},
+# Layton, 9 Dec 2026: orders sent to the manufacturer get the "made to order" confirmation. Shopify tags them "custom-ordered"
+# (not only clubs: gloves, trolleys, travel covers too); some custom club builds aren't tagged, so club-builder products and the custom
+# clubs collections count as well. Needs Luke: order tags and product tags (FLOW_API §q: has_tag_<slug>-style precomputed flags).
+MADE_TO_ORDER = {"order_tags": ["custom-ordered"], "product_tags": ["club-builder"], "collections": ["custom-clubs", "mens-custom-fitted-golf-clubs"]}
+FLAGS = {"is_made_to_order": MADE_TO_ORDER, "has_trolley": {"collections": TROLLEY_H}, "has_custom_clubs": {"collections": CUSTOM_CLUBS_H}, "has_motocaddy_trolley": {"collections": MOTO_H},
          "has_electric_trolley": {"collections": ELECTRIC_H},
          "has_clubs": {"collections": CLUBS_H}, "has_used_clubs": {"collections": USED_H}, "has_shoes": {"collections": SHOES_H}}
 

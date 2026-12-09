@@ -123,12 +123,22 @@ def next_band(ctx):
                 [("Tracking", "Emailed when it's dispatched"), ("Returns", "30 days from delivery")])
     collect = ("24 hours", "In-stock items are usually ready to collect within 24 hours.",
                [("When it's ready", "We'll email you"), ("Opening hours", '<span style="white-space:nowrap;">Mon–Fri, 9am–5pm</span>')])
+    # Made to order (Layton, 9 Dec 2026): sent to the manufacturer; we email when it's with us, then when it's out for delivery or ready to collect
+    made = ("Step 1", "We've sent your order to the manufacturer.",
+            [("Step 2", "We email you when it's here"), ("Step 3", "Out for delivery, or ready to collect")])
+    clubs_note = "Custom-built clubs usually take 7 to 14 working days."
     if not ctx.live:
-        return band("What happens next", dispatch[0], dispatch[1], dispatch[2], "View your order", status)
+        return (band("What happens next", dispatch[0], dispatch[1], dispatch[2], "View your order", status)
+                + row(f'<span style="display:inline-block;border:1px dashed {TEXT};border-radius:999px;padding:1px 10px;font:700 11px/18px {S};'
+                      f'color:{TEXT};">Made-to-order orders see this instead</span>', "24px 40px 0")
+                + band("Made to order", made[0], made[1], made[2], "View your order", status, note=clubs_note))
     pick = lambda i: "{{ if %s.pickup }}%s{{ else }}%s{{ end }}" % (O, collect[i], dispatch[i])
-    custom = "{{ if .Tx.Data.has_custom_clubs }} Custom-built clubs take 7 to 14 working days; we'll email you the date.{{ end }}"
     rows = [(pick_row(collect[2][i][0], dispatch[2][i][0]), pick_row(collect[2][i][1], dispatch[2][i][1])) for i in range(2)]
-    return band("What happens next", pick(0), pick(1) + custom, rows, "View your order", status)
+    step3 = pick_row("Ready to collect: we'll email you", "Out for delivery, with tracking")
+    made_band = band("Made to order", made[0], made[1], [made[2][0], ("Step 3", step3)], "View your order", status,
+                     note="{{ if .Tx.Data.has_custom_clubs }}" + clubs_note + "{{ end }}")
+    normal = band("What happens next", pick(0), pick(1), rows, "View your order", status)
+    return "{{ if (or .Tx.Data.is_made_to_order .Tx.Data.has_custom_clubs) }}" + made_band + "{{ else }}" + normal + "{{ end }}"
 
 
 def pick_row(c, d):
@@ -136,14 +146,10 @@ def pick_row(c, d):
 
 
 def good_to_know(ctx):
-    rows = [("Custom-built clubs", "These take 7 to 14 working days. We'll email you to confirm the date.",
-             ".Tx.Data.has_custom_clubs" if ctx.live else None),
-            ("Returns", f"You have 30 days from delivery to ask for a return, unused and in its original packaging. Custom-fitted, "
+    rows = [("Returns", f"You have 30 days from delivery to ask for a return, unused and in its original packaging. Custom-fitted, "
                         f"personalised and special-order items can't be returned unless faulty. "
                         f'<a href="{RETURNS}" style="color:{GREEN};font-weight:700;">Our returns policy</a>', None),
             ("Questions?", f"Reply to this email or call us on {PHONE}, Monday to Friday, 9am to 5pm.", None)]
-    if not ctx.live:
-        rows[0] = ("Custom-built clubs", rows[0][1] + f' <span style="color:{TEXT};">(only shown for custom clubs)</span>', None)
     return facts("Good to know", rows)
 
 

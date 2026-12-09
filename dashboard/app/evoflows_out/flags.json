@@ -1,4 +1,16 @@
 {
+ "is_made_to_order": {
+  "order_tags": [
+   "custom-ordered"
+  ],
+  "product_tags": [
+   "club-builder"
+  ],
+  "collections": [
+   "custom-clubs",
+   "mens-custom-fitted-golf-clubs"
+  ]
+ },
  "has_trolley": {
   "collections": [
    "golf-trolleys",

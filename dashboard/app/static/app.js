@@ -558,9 +558,9 @@ function showInPane(messageId) {
     const a = curAud(messageId), b = state.pvBasket || "electric", only = audFor(messageId);
     const seg = (attr, cur, opts) => `<div class="seg seg-light pv-seg">${opts.map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>`;
     sw.insertAdjacentHTML("beforeend", `<div class="pv-who"><span class="small muted">Customer</span>${only.length === 1
-      ? `<span class="small"><b>${only[0] === "annual" ? "Annual plan members" : "Free members"} only</b>: this email only goes to them</span>`
+      ? `<span class="small"><b>${{ annual: "Annual plan members", free: "Free members", non: "Non-members" }[only[0]]} only</b>: this email only goes to them</span>`
       : seg("pvaud", a, only.map((k) => [k, AUD_LABEL[k]]))}
-      <span class="small muted">Basket</span>${seg("pvbasket", b, [["electric", "Electric trolley"], ["push", "Push trolley"], ["clubs", "Clubs"], ["other", "Something else"]])}</div>`);
+      <span class="small muted">Basket</span>${seg("pvbasket", b, [["electric", "Electric trolley"], ["push", "Push trolley"], ["clubs", "Clubs"], ["other", "Something else"], ...(/^f8_/.test(messageId) ? [["custom", "Made to order"]] : [])])}</div>`);
   }
   document.querySelectorAll("#pane-width button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.w === state.pvWidth)));
   const fr = $("#pane-frame");
