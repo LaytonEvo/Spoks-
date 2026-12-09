@@ -223,18 +223,18 @@ DATE = "{{ if .renews_on }} on {{ .renews_on }}{{ else }} in about a month{{ end
 RENEWAL = {  # f2_pe5: exact approved text -> conditional text
     "Your membership renews in about a month": _renew("Your membership renews" + DATE, "Your membership ends" + DATE,
                                                       "Your membership renews in about a month"),
-    "We said we'd remind you before your £36 annual membership renews, so here it is.":
-        _renew("We said we'd remind you before your £36 annual membership renews, so here it is.",
-               "Your £36 annual membership doesn't renew by itself, so here's a reminder before it ends.",
-               "We said we'd remind you before your £36 annual membership renews, so here it is."),
-    "Happy with it? You don't need to do anything. Want to stop? You can cancel any time from your member portal before it renews.":
-        _renew("Happy with it? You don't need to do anything. Want to stop? You can cancel any time from your member portal before it renews.",
+    "We said we'd remind you before your £36 Annual plan renews, so here it is.":
+        _renew("We said we'd remind you before your £36 Annual plan renews, so here it is.",
+               "Your £36 Annual plan doesn't renew by itself, so here's a reminder before it ends.",
+               "We said we'd remind you before your £36 Annual plan renews, so here it is."),
+    "Happy with it? You don't need to do anything. Want to stop? You can cancel from your member portal before it renews.":
+        _renew("Happy with it? You don't need to do anything. Want to stop? You can cancel from your member portal before it renews.",
                "Want to keep it? Renew from your member portal before it ends to keep your monthly 10% and everything below.",
-               "Happy with it? You don't need to do anything. Want to stop? You can cancel any time from your member portal before it renews."),
-    "A reminder before your £36 annual membership renews. Nothing to do if you're staying.":
-        _renew("A reminder before your £36 annual membership renews. Nothing to do if you're staying.",
-               "A reminder before your £36 annual membership ends. Renew to keep it.",
-               "A reminder before your £36 annual membership renews. Nothing to do if you're staying."),
+               "Happy with it? You don't need to do anything. Want to stop? You can cancel from your member portal before it renews."),
+    "A reminder before your £36 Annual plan renews. Nothing to do if you're staying.":
+        _renew("A reminder before your £36 Annual plan renews. Nothing to do if you're staying.",
+               "A reminder before your £36 Annual plan ends. Renew to keep it.",
+               "A reminder before your £36 Annual plan renews. Nothing to do if you're staying."),
 }
 
 
@@ -285,6 +285,10 @@ def pack_templates(pack, prefix, skip=()):
             out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": t["subject"], "preview_text": t["preview"],
                       "html": _go_only(k, html), "from_name": t["sender"]}
             continue
+        if k == "f2_pe5":  # every RENEWAL sentence must still be in the email word for word, or the renew/ends swap silently stops
+            whole = t["subject"] + t["preview"] + html
+            missing = [o for o in RENEWAL if o not in whole]
+            assert not missing, f"f2_pe5: renewal sentence changed, update RENEWAL: {missing}"
         out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": _renewal(k, translate(t["subject"])),
                                        "preview_text": _renewal(k, translate(t["preview"])), "html": _cart_link(k, _renewal(k, _electric_only(k, translate(html)))),
                                        "from_name": t["sender"]}  # always explicit: "⛳ Evolution Golf" or "Alex at Evolution Golf"

@@ -344,7 +344,7 @@
   "f2_pe4": {
    "name": "F2 Annual E4 · Trade-ins are worth more",
    "subject": "Your trade-in bonus starts today",
-   "preview_text": "After 60 days, trade-ins are valued 5% higher. Plus this month's 10%.",
+   "preview_text": "After 60 days on the Annual plan, trade-ins are valued 5% higher.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_pem": {
@@ -356,7 +356,7 @@
   "f2_pe5": {
    "name": "F2 Annual E5 · Renewal reminder",
    "subject": "{{ with .Tx.Data.event }}{{ with .data }}{{ if .auto_renew }}Your membership renews{{ if .renews_on }} on {{ .renews_on }}{{ else }} in about a month{{ end }}{{ else }}Your membership ends{{ if .renews_on }} on {{ .renews_on }}{{ else }} in about a month{{ end }}{{ end }}{{ else }}Your membership renews in about a month{{ end }}{{ else }}Your membership renews in about a month{{ end }}",
-   "preview_text": "{{ with .Tx.Data.event }}{{ with .data }}{{ if .auto_renew }}A reminder before your £36 annual membership renews. Nothing to do if you're staying.{{ else }}A reminder before your £36 annual membership ends. Renew to keep it.{{ end }}{{ else }}A reminder before your £36 annual membership renews. Nothing to do if you're staying.{{ end }}{{ else }}A reminder before your £36 annual membership renews. Nothing to do if you're staying.{{ end }}",
+   "preview_text": "{{ with .Tx.Data.event }}{{ with .data }}{{ if .auto_renew }}A reminder before your £36 Annual plan renews. Nothing to do if you're staying.{{ else }}A reminder before your £36 Annual plan ends. Renew to keep it.{{ end }}{{ else }}A reminder before your £36 Annual plan renews. Nothing to do if you're staying.{{ end }}{{ else }}A reminder before your £36 Annual plan renews. Nothing to do if you're staying.{{ end }}",
    "from_name": "⛳ Evolution Golf"
   }
  }

@@ -69,7 +69,9 @@ def basket(ctx, big=True):
     rows = (f'{o}<tr><td width="{size + 16}" valign="middle" style="width:{size + 16}px;padding:12px 16px 12px 0;border-bottom:1px solid {BORDER};">'
             + ("{% if item.product.images.0.src %}" if ctx.live else "") + (f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="{SURF}" style="background:{SURF};border-radius:16px;padding:6px;">'
             f'<img src="{img}" width="{size - 12}" height="{size - 12}" alt="{t}" style="width:{size - 12}px;height:{size - 12}px;display:block;mix-blend-mode:multiply;"></td></tr></table>' if (ctx.live or img) else "")
-            + ("{% endif %}" if ctx.live else "") + '</td>'
+            + (f'{{% else %}}<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="{SURF}" width="{size}" height="{size}" '
+               f'style="background:{SURF};border-radius:16px;width:{size}px;height:{size}px;font-size:0;line-height:0;">&nbsp;</td></tr></table>{{% endif %}}'
+               if ctx.live else "") + '</td>'
             f'<td valign="middle" style="padding:12px 0;border-bottom:1px solid {BORDER};font:15px/22px {S};color:{INK};">'
             f'<span style="font:800 16px/21px {D};letter-spacing:-.01em;color:{INK};">{t}</span><br><span style="color:{TEXT};">Qty {q}</span></td>'
             f'<td align="right" valign="middle" style="padding:12px 0 12px 12px;border-bottom:1px solid {BORDER};font:800 17px/22px {D};color:{INK};white-space:nowrap;">{pr}</td></tr>{c}')
@@ -134,13 +136,13 @@ def checks(ctx, neither=True):
 # ---------------- the membership band for each path ----------------
 def annual_band(ctx):
     """£300+: join (or, for Free members, upgrade to) the Annual plan first and 10% comes off this basket (the first order on the plan)."""
-    note = ("The Annual plan is £36 a year, renews yearly, and you can cancel any time from your member portal. "
+    note = ("The Annual plan is £36 a year and renews yearly. Cancel from your member portal. "
             "Member discounts can't be combined with other offers.")
     rows = [("Then every month", "10% off one order"), ("Free shipping", "Orders over £10"), ("Free returns", "Four a year")]
     join = band(f"Your {value(ctx)} basket", "10%", "off it when you join the Annual plan before you check out", rows,
                 "Join the Annual plan first", JOIN, note=note, outline=True)
     up = band(f"Your {value(ctx)} basket", "10%", "off it when you upgrade to the Annual plan before you check out", rows,
-              "Upgrade first", JOIN, note=note, outline=True)
+              "Upgrade to the Annual plan first", JOIN, note=note, outline=True)
     return is_free(ctx, up, join)
 
 
@@ -151,11 +153,12 @@ def member_band(ctx):
 
 def free_band(ctx):
     """Under £300: join free (non-members); Free members see their own benefits (no upsell here: the £36 would be hidden)."""
-    join = band("Join before you check out", "Free", "to join: loyalty points on this basket, and free shipping on future orders over £30.",
-                [("Free shipping", "Orders over £30, not £50"), ("Loyalty points", "On this basket"), ("Member portal deals", "5% off")],
+    # 9 Dec QA: no claim about this basket's shipping on joining (unconfirmed); each fact once
+    join = band("Free membership", "Points", "on this basket when you join free before you check out.",
+                [("Costs", "Nothing to join"), ("Member shipping", "Free over £30"), ("Member portal deals", "5% off")],
                 "Join free, then check out", JOIN, outline=True)
-    mine = band("As a free member", "Points", "on this basket, and free shipping on orders over £30.",
-                [("Loyalty points", "On this basket"), ("Free shipping", "Orders over £30"), ("Member portal deals", "5% off")],
+    mine = band("As a free member", "Points", "on this basket when you check out.",
+                [("Member portal deals", "5% off"), ("Upgrade", "Any time")],
                 "Open my member portal", PORTAL, outline=True)
     return is_free(ctx, mine, join)
 

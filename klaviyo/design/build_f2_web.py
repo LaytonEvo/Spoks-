@@ -172,9 +172,9 @@ def compare(rows, pad="14px 40px 0"):
     return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>', pad)
 
 
-COMPARE = [("Off your first order", "–", "10%"), ("Off one order every month", "–", "10%"), ("Member portal deals", "5% off", "15% off"),
-           ("Free shipping", "Over £30", "Over £10"), ("Free returns", "–", "Four a year"), ("Giveaway", "–", "One entry a month"),
-           ("Loyalty points", "1x", "1.25x"), ("Partner perks", "–", "Yes"), ("Trade-in bonus", "–", "+5% after 60 days"),
+COMPARE = [("Off your first order on the plan", "Not included", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "5% off", "15% off"),
+           ("Free shipping", "Over £30", "Over £10"), ("Free returns", "Not included", "Four a year"), ("Giveaway", "Not included", "One entry a month"),
+           ("Loyalty points", "1x", "1.25x"), ("Partner perks", "Not included", "Yes"), ("Trade-in bonus", "Not included", "+5% after 60 days"),
            ("Price", "Free", "£36 a year")]
 
 
@@ -185,7 +185,7 @@ def fe1(ctx):
             + band("Everything your free membership includes", "5%", "off member portal deals, from today",
                    [("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"),
                     ("Your member portal", "Deals and points"), ("Upgrade", "Any time")], "Open my member portal", PORTAL)
-            + para(f'We also have an <b>Annual plan</b>, our full membership: 10% off your first order, then one order every month, '
+            + para(f'We also have an <b>Annual plan</b>, our full membership: 10% off your first order on the plan, then one order every month, '
                    f'free shipping over £10 and four free returns a year. <a href="{JOIN}" style="color:{GREEN};font-weight:700;">See the Annual plan</a>',
                    "28px 40px 0", TEXT, 15)
             + QUESTIONS
@@ -195,14 +195,13 @@ def fe1(ctx):
 
 def fe2(ctx):
     body = (head("Meet the Annual plan", "As well as free membership, there's our Annual plan. It's the full membership, and it gives you a lot more.")
-            + band("The Annual plan", "10%", "off your first order, then one order every month",
+            + band("The Annual plan", "10%", "off your first order on the plan, then one order every month",
                    [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
-                   "Join the Annual plan", JOIN)
+                   "Upgrade to the Annual plan", JOIN)
             + h2("Free and the Annual plan, side by side")
             + compare(COMPARE)
-            + para("Got a bigger buy coming up? Join first and your first order on the plan gets 10% off. For example, on a £360 order "
-                   "that's £36 off: the whole year's membership back in one go. The Annual plan is £36 a year, renews yearly, and you can "
-                   "cancel any time from your member portal.", "24px 40px 0")
+            + para("Got a bigger buy coming up? Upgrade first and your first order on the plan gets 10% off. For example, on a £360 order "
+                   "that's £36 off: the whole year's membership back in one go. " + "The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0")
             + QUESTIONS
             + END)
     return shell(ctx, body, "10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.")
@@ -219,9 +218,9 @@ def fe3(ctx):
                       "1.25x loyalty points, one giveaway entry every month, partner perks, and +5% on trade-ins once you've been a member for 60 days.")],
                     "16px 40px 0")
             + band("The Annual plan", "10%", "off one order every month, all year",
-                   [("Your first order", "10% off"), ("Free shipping", "Over £10"), ("Price", "£36 a year")],
+                   [("First order on the plan", "10% off"), ("Free shipping", "Over £10"), ("Price", "£36 a year")],
                    "Upgrade to the Annual plan", JOIN)
-            + para("The Annual plan is £36 a year, renews yearly, and you can cancel any time from your member portal.", "24px 40px 0", TEXT, 15)
+            + para("The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0", TEXT, 15)
             + QUESTIONS
             + END)
     return shell(ctx, body, "10% off one order every month, free shipping over £10, four free returns a year and more.")
@@ -262,12 +261,12 @@ def pe3(ctx):
 
 
 def pe4(ctx):
-    body = (head("Your trade-in bonus starts today", "Trade in your old clubs and put this month's 10% on the new ones.")
+    body = (head("Your trade-in bonus starts today", "Trade in your old clubs now and the valuation is 5% higher.")
             + band("Trade-in bonus", "+5%", "on trade-in valuations, now you've been a member for 60 days",
                    [("This month's 10%", "One order"), ("Member portal deals", "15% off"), ("Giveaway", "One entry a month")],
                    "Value my trade-in", TRADE_IN)
             + QUESTIONS + END)
-    return shell(ctx, body, "After 60 days, trade-ins are valued 5% higher. Plus this month's 10%.")
+    return shell(ctx, body, "After 60 days on the Annual plan, trade-ins are valued 5% higher.")
 
 
 def pem(ctx):
@@ -281,14 +280,14 @@ def pem(ctx):
 
 def pe5(ctx):
     # exact sentences: klaviyo/evoflows.py RENEWAL swaps them for the renew / ends versions (keep them word for word)
-    body = (head("Your membership renews in about a month", "We said we'd remind you before your £36 annual membership renews, so here it is.")
-            + para("Happy with it? You don't need to do anything. Want to stop? You can cancel any time from your member portal before it renews.",
+    body = (head("Your membership renews in about a month", "We said we'd remind you before your £36 Annual plan renews, so here it is.")
+            + para("Happy with it? You don't need to do anything. Want to stop? You can cancel from your member portal before it renews.",
                    "16px 40px 0")
             + band("Your Annual plan includes", "10%", "off one order every month",
                    [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Loyalty points", "1.25x")],
                    "Manage my membership", PORTAL)
             + QUESTIONS + END)
-    return shell(ctx, body, "A reminder before your £36 annual membership renews. Nothing to do if you're staying.")
+    return shell(ctx, body, "A reminder before your £36 Annual plan renews. Nothing to do if you're staying.")
 
 
 BR = "⛳ Evolution Golf"
@@ -306,11 +305,11 @@ EMAILS = [
     dict(key="pe3", fn=pe3, name="Annual E3 · A month in", timing="Annual · day 30", sender=BR,
          subject="A month in: anything big on the list?", preview="This month's 10% is ready. If a bigger buy is coming, this is what it's for.", slots=[]),
     dict(key="pe4", fn=pe4, name="Annual E4 · Trade-ins are worth more", timing="Annual · day 60", sender=BR,
-         subject="Your trade-in bonus starts today", preview="After 60 days, trade-ins are valued 5% higher. Plus this month's 10%.", slots=[]),
+         subject="Your trade-in bonus starts today", preview="After 60 days on the Annual plan, trade-ins are valued 5% higher.", slots=[]),
     dict(key="pem", fn=pem, name="Annual · Monthly 10% reminder", timing="Annual · months 3 to 10, every 30 days", sender=BR,
          subject="This month's 10% is ready", preview="One order this month gets 10% off. Your 10% is in your member portal.", slots=[]),
     dict(key="pe5", fn=pe5, name="Annual E5 · Renewal reminder", timing="Annual · day 335", sender=BR,
-         subject="Your membership renews in about a month", preview="A reminder before your £36 annual membership renews. Nothing to do if you're staying.", slots=[]),
+         subject="Your membership renews in about a month", preview="A reminder before your £36 Annual plan renews. Nothing to do if you're staying.", slots=[]),
 ]
 
 
