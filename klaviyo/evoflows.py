@@ -85,7 +85,7 @@ CUSTOM_CLUBS_H = ["custom-clubs", "mens-custom-fitted-golf-clubs"]  # F8: custom
 # (not only clubs: gloves, trolleys, travel covers too); some custom club builds aren't tagged, so club-builder products and the custom
 # clubs collections count as well. Needs Luke: order tags and product tags (FLOW_API §q: has_tag_<slug>-style precomputed flags).
 MADE_TO_ORDER = {"order_tags": ["custom-ordered"], "product_tags": ["club-builder"], "collections": ["custom-clubs", "mens-custom-fitted-golf-clubs"]}
-FLAGS = {"is_made_to_order": MADE_TO_ORDER, "has_trolley": {"collections": TROLLEY_H}, "has_custom_clubs": {"collections": CUSTOM_CLUBS_H}, "has_motocaddy_trolley": {"collections": MOTO_H},
+FLAGS = {"is_made_to_order": MADE_TO_ORDER, "has_trolley": {"collections": TROLLEY_H}, "has_custom_clubs": {"collections": CUSTOM_CLUBS_H, "product_tags": ["club-builder"]}, "has_motocaddy_trolley": {"collections": MOTO_H},
          "has_electric_trolley": {"collections": ELECTRIC_H},
          "has_clubs": {"collections": CLUBS_H}, "has_used_clubs": {"collections": USED_H}, "has_shoes": {"collections": SHOES_H}}
 

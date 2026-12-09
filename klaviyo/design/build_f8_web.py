@@ -124,8 +124,8 @@ def next_band(ctx):
     collect = ("24 hours", "In-stock items are usually ready to collect within 24 hours.",
                [("When it's ready", "We'll email you"), ("Opening hours", '<span style="white-space:nowrap;">Mon–Fri, 9am–5pm</span>')])
     # Made to order (Layton, 9 Dec 2026): sent to the manufacturer; we email when it's with us, then when it's out for delivery or ready to collect
-    made = ("Step 1", "We've sent your order to the manufacturer.",
-            [("Step 2", "We email you when it's here"), ("Step 3", "Out for delivery, or ready to collect")])
+    made = ("Step 1", "We've ordered your made-to-order items from the manufacturer.",
+            [("Step 2", "We'll email you when it reaches us"), ("Step 3", "Sent out to you, with tracking")])
     clubs_note = "Custom-built clubs usually take 7 to 14 working days."
     if not ctx.live:
         return (band("What happens next", dispatch[0], dispatch[1], dispatch[2], "View your order", status)
@@ -134,7 +134,7 @@ def next_band(ctx):
                 + band("Made to order", made[0], made[1], made[2], "View your order", status, note=clubs_note))
     pick = lambda i: "{{ if %s.pickup }}%s{{ else }}%s{{ end }}" % (O, collect[i], dispatch[i])
     rows = [(pick_row(collect[2][i][0], dispatch[2][i][0]), pick_row(collect[2][i][1], dispatch[2][i][1])) for i in range(2)]
-    step3 = pick_row("Ready to collect: we'll email you", "Out for delivery, with tracking")
+    step3 = pick_row("Ready to collect from our Ringwood shop", "Sent out to you, with tracking")
     made_band = band("Made to order", made[0], made[1], [made[2][0], ("Step 3", step3)], "View your order", status,
                      note="{{ if .Tx.Data.has_custom_clubs }}" + clubs_note + "{{ end }}")
     normal = band("What happens next", pick(0), pick(1), rows, "View your order", status)
