@@ -720,3 +720,4 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Checked: all 9 split into editor blocks and pass `builder.checks`; the Go render works, including pe5's renews/ends variants.
 - Drafts: `rollout.REBUILDS["f2_web"]` (`/review/rebuild/f2_web`) replaces today's F2 word-correction drafts, because the new
   build already carries the corrected facts.
+- **9 Dec:** F2 header switched back to the live emails' logo (white, on a green bar). Layton: the pack's EG mark is a placeholder. Drafts from `/review/rebuild/f2_logo`.

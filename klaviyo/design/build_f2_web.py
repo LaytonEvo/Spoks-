@@ -3,7 +3,7 @@
 Source of truth for the look: docs/source/website-design-pack/ (README.md, email.md, tokens.json): white body on a mist
 page, Schibsted Grotesk 800 headlines, Atkinson Hyperlegible text, pill buttons, 20px corners, one full-width green band per
 email with a fern figure (GreenBand; Layton chose option 4 for the member card, 9 Dec), dark green footer. No course artwork
-(Layton: "doesn't add any value"). Compact header: the EG mark beside "Evolution Golf" (the pack's option), so no logo image.
+(Layton: "doesn't add any value"). Header: the live emails' white logo on a green bar (Layton, 9 Dec: the pack's EG mark is a placeholder).
 Facts: the site's plans page (Layton, 9 Dec): Free = portal access, free shipping over £30, 5% off member portal deals,
 1x points. Annual £36/yr = 10% off the first order then one order a month, 15% off portal deals, free shipping over £10,
 four free returns a year, one giveaway entry a month, 1.25x points, partner perks, +5% trade-in valuation after 60 days.
@@ -65,12 +65,15 @@ body{{margin:0;padding:0;background:{SURF};-webkit-text-size-adjust:100%}} img{{
 </table></td></tr></table></body></html>"""
 
 
+LOGO = "https://cdn.shopify.com/s/files/1/0499/9014/0061/files/eg-email-logo-white.png?v=1791803434"  # the live emails' logo
+
+
 def header():
-    return (f'<tr><td class="px" style="padding:22px 40px;border-bottom:1px solid {BORDER};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
-            f'<td><a href="https://evolutiongolf.co.uk/" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
-            f'<td width="34" height="34" align="center" bgcolor="{GREEN}" style="width:34px;height:34px;border-radius:9px;background:{GREEN};font:800 15px/34px {D};color:#ffffff;letter-spacing:-.02em;">EG</td>'
-            f'<td style="padding-left:10px;font:800 19px/24px {D};letter-spacing:-.02em;color:{INK};">Evolution Golf</td></tr></table></a></td>'
-            f'<td align="right" style="font:700 14px/20px {S};"><a href="{PORTAL}" style="color:{GREEN};text-decoration:none;">Member portal</a></td>'
+    """The logo from the live emails (Layton, 9 Dec 2026: the pack's EG mark is a placeholder): white logo on a green bar."""
+    return (f'<tr><td class="px" bgcolor="{GREEN}" style="background:{GREEN};padding:22px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+            f'<td valign="middle"><a href="https://evolutiongolf.co.uk/" style="display:inline-block;"><img src="{LOGO}" width="170" alt="Evolution Golf" '
+            f'style="width:170px;height:auto;display:block;"></a></td>'
+            f'<td align="right" valign="middle" style="font:700 14px/20px {S};"><a href="{PORTAL}" style="color:#ffffff;text-decoration:none;">Member portal</a></td>'
             f'</tr></table></td></tr>')
 
 
