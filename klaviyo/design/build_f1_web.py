@@ -63,7 +63,7 @@ def trust_band(pad="32px 0 0"):
 # Layton (9 Dec): "welcome then 'join' appears contradicting without context that we have a members portal ... The full list of
 # benefits should be promoted too." So: say what membership is first, then both ways in, each with its full list (plans page facts).
 ANNUAL_ROWS = [("Off your first order on the plan", "10%"), ("Then off one order every month", "10%"), ("Member portal deals", "15% off"),
-               ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"), ("Loyalty points", "1.25x"),
+               ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"), ("Loyalty points", "1.25x points"),
                ("Partner perks", "Yes"), ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")]
 
 
@@ -71,10 +71,10 @@ def e1(ctx):
     body = (head(f"Welcome to Evolution Golf{name(ctx)}.",
                  "We're a golf shop run by people who play, and we'd rather help you into the right trolley than the expensive one.")
             + para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. One more thing worth knowing about: "
-                   "<b>Evolution Golf membership</b>. Members get a login to our member portal, where you'll find member portal deals "
+                   "<b>Evolution Golf membership</b>. Members get a login to our member portal, where you'll find extra deals "
                    "and your loyalty points. There are two ways in.", "20px 40px 0")
             + band("Way 1 · Free membership", "5%", "off member portal deals. Free to join.",
-                   [("Member portal deals", "5% off"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")],
+                   [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")],
                    "Join free", JOIN, note="Without membership, free UK shipping starts at £50.")
             + h2("Way 2 · The Annual plan")
             + para("Our full membership, for when you're buying more. Everything in Free, plus:", "10px 40px 0")
@@ -126,7 +126,7 @@ def e3(ctx):
     photo = (f'<td width="88" style="padding-right:16px;vertical-align:top;"><img src="{f3.PHOTOS["A1"]}" width="72" height="72" alt="Alex" '
              f'style="width:72px;height:72px;border-radius:50%;display:block;"></td>')
     body = row(f'<p style="{pp}">Hi {hi},</p>'
-               f'<p style="{pp}">Alex here, I run the online side at Evolution Golf. If you\'re thinking about a new trolley, some clubs or anything '
+               f'<p style="{pp}">Alex here. I run the online side at Evolution Golf. If you\'re thinking about a new trolley, some clubs or anything '
                f'else, reply to this email and tell me what you\'re looking at and how you\'ll use it: how often you play, what your course is like, '
                f'and what isn\'t working with what you\'ve got now. I\'ll give you an honest recommendation, even if it\'s "you don\'t need new kit".</p>'
                f'<p style="{pp}">Rather talk? Call us on {PHONE}.</p>'
@@ -136,7 +136,7 @@ def e3(ctx):
 
 
 # ---------------- E4 · Two ways to pay less (non-members only) ----------------
-SHORT = {"One entry a month": "Monthly entry", "+5% after 60 days": "+5% (60 days)", "Trade-in bonus": "Trade-in value"}
+SHORT = {"One entry a month": "One a month", "Giveaway": "Giveaway entry", "+5% after 60 days": "+5%", "Trade-in bonus": "Trade-in bonus (after 60 days)"}
 E4_COMPARE = [(SHORT.get(a, a), '<span style="color:#56605b;">No</span>' if f == "Not included" else f, SHORT.get(b, b)) for a, f, b in w.COMPARE]
 def e4(ctx):
     body = (head("Two ways to pay less at Evolution Golf", "Both are memberships. One's free. If you've got a bigger buy in mind, the Annual plan takes more off it.")
@@ -145,7 +145,7 @@ def e4(ctx):
                    "Join the Annual plan", JOIN, note="The Annual plan renews yearly. Cancel from your member portal.")
             + h2("Free and the Annual plan, side by side")
             + compare(E4_COMPARE)
-            + para(f"Rather start free? Free membership costs nothing: 5% off member portal deals and free shipping over £30. "
+            + para(f"Rather start free? Free membership costs nothing: 5% off member portal deals, free shipping over £30 and loyalty points. "
                    f"{link('Join free', JOIN)}", "16px 40px 0")
             + f3web.trust() + QUESTIONS + END)
     return shell(ctx, body, "Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.")
