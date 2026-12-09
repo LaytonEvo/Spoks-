@@ -44,7 +44,8 @@ def unsub(ctx):
     return '<a href="#" style="color:#ffffff;">Unsubscribe</a> · <a href="#" style="color:#ffffff;">Manage preferences</a>'
 
 
-def shell(ctx, body, pre):
+def shell(ctx, body, pre, right=("Member portal", PORTAL), line="You're receiving this as an Evolution Golf member.",
+          extra=("Manage my membership", PORTAL), top=True):
     return f"""<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <title>Evolution Golf</title>
@@ -61,34 +62,41 @@ body{{margin:0;padding:0;background:{SURF};-webkit-text-size-adjust:100%}} img{{
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{pre}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{SURF}" style="background:{SURF};"><tr><td align="center" style="padding:24px 0;">
 <table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="width:600px;background:#ffffff;">
-{header()}{body}{footer(ctx)}
+{header(right) if top else ""}{body}{footer(ctx, line, extra)}
 </table></td></tr></table></body></html>"""
 
 
 LOGO = "https://cdn.shopify.com/s/files/1/0499/9014/0061/files/eg-email-logo-white.png?v=1791803434"  # the live emails' logo
 
 
-def header():
+def header(right=("Member portal", PORTAL)):
     """The logo from the live emails (Layton, 9 Dec 2026: the pack's EG mark is a placeholder): white logo on a green bar."""
     return (f'<tr><td class="px" bgcolor="{GREEN}" style="background:{GREEN};padding:22px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
             f'<td valign="middle"><a href="https://evolutiongolf.co.uk/" style="display:inline-block;"><img src="{LOGO}" width="170" alt="Evolution Golf" '
             f'style="width:170px;height:auto;display:block;"></a></td>'
-            f'<td align="right" valign="middle" style="font:700 14px/20px {S};"><a href="{PORTAL}" style="color:#ffffff;text-decoration:none;">Member portal</a></td>'
+            f'<td align="right" valign="middle" style="font:700 14px/20px {S};"><a href="{right[1]}" style="color:#ffffff;text-decoration:none;">{right[0]}</a></td>'
             f'</tr></table></td></tr>')
 
 
-def footer(ctx):
+def footer(ctx, line="You're receiving this as an Evolution Golf member.", extra=("Manage my membership", PORTAL)):
     social = " · ".join(f'<a href="{u}" style="color:#ffffff;">{n}</a>' for n, u in SOCIAL.items())
     return (f'<tr><td class="px foot" bgcolor="{DARK}" style="background:{DARK};padding:28px 40px;font:14px/22px {S};color:#ffffff;">'
             f'<p style="margin:0 0 6px;font:800 16px/22px {D};color:#ffffff;">Evolution Golf</p>'
             f'<p style="margin:0 0 10px;">Free UK delivery over £50<br>0330 122 7089 · <a href="mailto:help@evolutiongolf.co.uk" style="color:#ffffff;">help@evolutiongolf.co.uk</a><br>{social}</p>'
             f'<p style="margin:0;color:{ON_MUTED};">Unit 3, Parvaneh Park, Embankment Way, Ringwood, Hampshire BH24 1WL<br>'
-            f'You\'re receiving this as an Evolution Golf member.<br><a href="{PORTAL}" style="color:#ffffff;">Manage my membership</a> · {unsub(ctx)}</p></td></tr>')
+            f'{line}<br>' + (f'<a href="{extra[1]}" style="color:#ffffff;">{extra[0]}</a> · ' if extra else "") + f'{unsub(ctx)}</p></td></tr>')
 
 
 def pill(label, href, bg=GREEN, fg="#ffffff", h=48):
     return (f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="{bg}" style="background:{bg};border-radius:999px;">'
             f'<a href="{href}" style="display:inline-block;padding:0 26px;font:700 16px/{h}px {S};color:{fg};text-decoration:none;border-radius:999px;">{label}</a>'
+            f'</td></tr></table>')
+
+
+def outline_pill(label, href):
+    """The pack's secondary button on green: a fern outline with white text (the email's main button is elsewhere)."""
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border:1.5px solid {FERN};border-radius:999px;">'
+            f'<a href="{href}" style="display:inline-block;padding:0 24px;font:700 16px/46px {S};color:#ffffff;text-decoration:none;border-radius:999px;">{label}</a>'
             f'</td></tr></table>')
 
 
@@ -123,7 +131,7 @@ def facts(items, pad="14px 40px 0"):
     return row(table(items), pad)
 
 
-def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0"):
+def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0", outline=False):
     """The pack's GreenBand, full width (Layton's option 4): fern kicker and big figure, an on-green panel of rows, a white pill."""
     panel = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border-radius:20px;'
              f'background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(167,227,195,.45);"><tr><td style="padding:6px 20px;">'
@@ -134,7 +142,7 @@ def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0"):
             f'<p style="margin:0 0 6px;font:700 15px/20px {S};color:{FERN};">{kicker}</p>'
             f'<p class="big" style="margin:0;font:800 96px/96px {D};letter-spacing:-.04em;color:{FERN};">{big}</p>'
             f'<p style="margin:6px 0 0;font:800 22px/28px {D};letter-spacing:-.02em;color:#ffffff;">{side}</p>'
-            f'{panel}{n}<div style="height:24px;line-height:24px;">&nbsp;</div>{pill(label, href, "#ffffff", GREEN, 52)}'
+            f'{panel}{n}<div style="height:24px;line-height:24px;">&nbsp;</div>{outline_pill(label, href) if outline else pill(label, href, "#ffffff", GREEN, 52)}'
             f'</td></tr></table></td></tr>')
 
 

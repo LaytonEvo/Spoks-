@@ -745,3 +745,22 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   with a note: its controls don't reach the new-design emails.
 - **9 Dec:** F2 Free E1 to E3 rewritten to promote the Annual plan, assuming the reader doesn't know it exists. E1 is the full Free breakdown in one band. E2 is 'Meet the Annual plan', with a Free vs Annual table. E3 is 'Upgrade to the Annual plan and get more'. It's called 'the Annual plan' throughout, and the price never leads. Email cards' 'edited vN' and 'draft vN' tags are replaced by one 'New version ready: review and publish' link. Drafts come from `/review/rebuild/f2_annual_plan`.
 - **9 Dec, 11:42:** Layton re-approved F2 Free. The flow now matches the build, but **Evoflows now shows F2 Free as switched OFF** (it was live). F2 Annual is still on. Re-approving a live flow switches it off, so the approve dialog and To do now warn about this, and To do asks for Luke to switch it back on.
+
+## 9 Dec 2026: F3 rebuilt in the website design pack (Layton: "Lets redo f3 now")
+
+- `klaviyo/design/build_f3_web.py`, written to `design/f3web/`. The F3 pack reads it; `build_f3.py` stays, because F4 and the
+  translation's collection lists use it.
+- **Main button:** "Back to my basket", a green pill under the basket, in every email.
+- **Basket:** product cut-outs on mist tiles.
+- **Green band** (with the secondary fern-outline button), by path:
+  - Annual members: "10% off one order this month".
+  - £300+: "Your £X basket · 10% off it when you join the Annual plan before you check out". The £36, renewal and
+    no-combining terms go in the band's small print.
+  - Under £300: "Join free before you check out · £30 free shipping", with loyalty points on this basket and 5% portal deals.
+    Free members get their own band instead.
+- **Trolley advice:** Range / Boot / Hills rows, with Range for electric trolleys only, through a new TITLE_SETS entry →
+  `has_electric_trolley`. `_electric_only` now runs only on the old markup.
+- **Unchanged:** "Good to know" and the Trustpilot link; E3 from Alex stays a plain letter (no header or band).
+- **Checked:** all 8 split into editor blocks and pass the checks. A Go render of 8 emails × 4 baskets (electric, push,
+  clubs + Free member, a glove) showed the right sections every time.
+- **Drafts:** from `/review/rebuild/f3_web`. They replace this morning's F3 correction drafts, which they include.

@@ -55,7 +55,7 @@
    "template_name": "EG · F3 · E1 £300+ · Join and save 10%",
    "name": "E1 £300+ · Join and save 10%",
    "subject": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-   "preview": "It's ready when you are. Join first and 10% comes off it.",
+   "preview": "It's ready when you are. Join the Annual plan first and 10% comes off it.",
    "when": "Non-members, basket £300+ · 1 hour after checkout",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e1hi.preview.html"
@@ -85,10 +85,10 @@
   {
    "key": "e1lo",
    "file": "f3-checkout/e1lo.html",
-   "template_name": "EG · F3 · E1 Under £300 · Join free, 5% off",
-   "name": "E1 Under £300 · Join free, 5% off",
+   "template_name": "EG · F3 · E1 Under £300 · Join free",
+   "name": "E1 Under £300 · Join free",
    "subject": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-   "preview": "Your basket's saved, and 5% can come off it.",
+   "preview": "Your basket's saved, and free membership earns you points on it.",
    "when": "Non-members, under £300 · 1 hour after checkout",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e1lo.preview.html"
@@ -96,10 +96,10 @@
   {
    "key": "e2lo",
    "file": "f3-checkout/e2lo.html",
-   "template_name": "EG · F3 · E2 Under £300 · 5% off, free",
-   "name": "E2 Under £300 · 5% off, free",
-   "subject": "5% off this order",
-   "preview": "5% off everything, this order included.",
+   "template_name": "EG · F3 · E2 Under £300 · Free membership",
+   "name": "E2 Under £300 · Free membership",
+   "subject": "Free membership, before you check out",
+   "preview": "Free shipping over £30 and loyalty points with free membership.",
    "when": "Non-members, under £300 · next day 09:30",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e2lo.preview.html"
@@ -110,7 +110,7 @@
    "template_name": "EG · F3 · E3 Under £300 · Last nudge",
    "name": "E3 Under £300 · Last nudge",
    "subject": "Still in your basket",
-   "preview": "Your basket's saved, and 5% can come off it with Free membership.",
+   "preview": "Your basket's saved. Free membership adds loyalty points and free shipping over £30.",
    "when": "Non-members, under £300 · day 3, 17:30",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e3lo.preview.html"
@@ -380,7 +380,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-       "preview_text": "It's ready when you are. Join first and 10% comes off it.",
+       "preview_text": "It's ready when you are. Join the Annual plan first and 10% comes off it.",
        "template_ref": "e1hi",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -510,12 +510,12 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-       "preview_text": "Your basket's saved, and 5% can come off it.",
+       "preview_text": "Your basket's saved, and free membership earns you points on it.",
        "template_ref": "e1lo",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F3 E1 Under £300 · Join free, 5% off"
+       "name": "F3 E1 Under £300 · Join free"
       }
      }
     },
@@ -545,13 +545,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "5% off this order",
-       "preview_text": "5% off everything, this order included.",
+       "subject_line": "Free membership, before you check out",
+       "preview_text": "Free shipping over £30 and loyalty points with free membership.",
        "template_ref": "e2lo",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F3 E2 Under £300 · 5% off, free"
+       "name": "F3 E2 Under £300 · Free membership"
       }
      }
     },
@@ -618,7 +618,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Still in your basket",
-       "preview_text": "Your basket's saved, and 5% can come off it with Free membership.",
+       "preview_text": "Your basket's saved. Free membership adds loyalty points and free shipping over £30.",
        "template_ref": "e3lo",
        "smart_sending_enabled": true,
        "transactional": false,

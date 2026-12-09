@@ -17,6 +17,7 @@ import build_f1 as f1  # noqa: E402
 import build_f2_web as f2  # noqa: E402  (F2 in the website design pack, 9 Dec 2026)
 import build_f3 as f3  # noqa: E402
 import build_f4 as f4  # noqa: E402
+import build_f3_web as f3web  # noqa: E402  (F3 in the website design pack, 9 Dec 2026)
 import build_f8 as f8  # noqa: E402
 import build_f9 as f9  # noqa: E402
 import build_f12 as f12  # noqa: E402
@@ -220,7 +221,7 @@ def f2_packs():
 
 
 def f3_pack():
-    pid, m = "f3-checkout", meta(f3.EMAILS)
+    pid, m = "f3-checkout", meta(f3web.EMAILS)
     E = lambda tid, key, nxt, sender=BRAND: email(tid, key, f"F3 {m[key]['name']}", m[key]["subject"], m[key]["preview"], nxt, sender)
     annual = all_of(tier("equals", "AnnualMember"))
     big = all_of(metric("SwrKKw", "greater-than-or-equal", 1, last(1),
@@ -254,7 +255,7 @@ def f3_pack():
                   "When happy, switch it on and switch off the live checkout flow."],
         "split_labels": {"mem": {"label": "Annual member?", "yes": "Annual member", "no": "Not an annual member"},
                          "big": {"label": "Basket £300 or more?", "yes": "£300+", "no": "Under £300"}},
-        "templates": templates(pid, f3.EMAILS, "EG · F3", ROOT / "design" / "f3"),
+        "templates": templates(pid, f3web.EMAILS, "EG · F3", ROOT / "design" / "f3web"),
         "flow": {"name": "EG · F3 Checkout abandonment", "definition": {
             "triggers": [{"type": "metric", "id": "SwrKKw", "trigger_filter": {"condition_groups": [{"conditions": [
                 {"type": "metric-property", "metric_id": "SwrKKw", "field": "$value",

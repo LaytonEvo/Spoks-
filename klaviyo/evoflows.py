@@ -24,6 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "design"))
 import build_f3 as f3  # noqa: E402
 import build_f4 as f4  # noqa: E402,F401  (F4 shares F3's collection lists)
+import build_f3_web as f3web  # noqa: E402
 import build_f9 as f9  # noqa: E402
 
 OUT = ROOT.parent / "dashboard" / "app" / "evoflows_out"  # shipped with the dashboard (Railway deploys dashboard/)
@@ -88,7 +89,8 @@ FLAGS = {"has_trolley": {"collections": TROLLEY_H}, "has_custom_clubs": {"collec
 TITLE_SETS = {frozenset(f3.TROLLEYS): ".Tx.Data.has_trolley", frozenset(f3.CLUBS): ".Tx.Data.has_clubs",
               frozenset(f3.USED): ".Tx.Data.has_used_clubs", frozenset(f3.HARDWARE): ".Tx.Data.has_hardware",
               frozenset(f9.MOTO_TROLLEYS): ".Tx.Data.has_motocaddy_trolley", frozenset(f9.SHOES): ".Tx.Data.has_shoes",
-              frozenset(f3.CLUBS + f3.USED): "(or .Tx.Data.has_clubs .Tx.Data.has_used_clubs)"}
+              frozenset(f3.CLUBS + f3.USED): "(or .Tx.Data.has_clubs .Tx.Data.has_used_clubs)",
+              frozenset(f3web.ELECTRIC): ".Tx.Data.has_electric_trolley"}
 
 A = 'style="color:#626862;"'
 FIXED = {
@@ -194,7 +196,7 @@ def _electric_only(key, html):
         html, n = re.subn(r"\{\{ if \.Tx\.Data\.has_motocaddy_trolley \}\}(\s*Your trolley and charger)",
                           r"{{ if (and .Tx.Data.has_motocaddy_trolley .Tx.Data.has_electric_trolley) }}\1", html)
         assert n == 1, key
-    if key in ("f3_e2hi", "f3_e2lo", "f3_e2m", "f4_e2hi", "f4_e2lo", "f4_e2m"):  # F3/F4 E2 trolley checks: "Range." (battery) for electric trolleys only (Layton, 23 Nov)
+    if key in ("f3_e2hi", "f3_e2lo", "f3_e2m", "f4_e2hi", "f4_e2lo", "f4_e2m") and "Range.</strong>" in html:  # old design only  # F3/F4 E2 trolley checks: "Range." (battery) for electric trolleys only (Layton, 23 Nov)
         r = html.index("<strong style=\"font-weight:600;color:#161816;\">Range.</strong>")
         start = html.rindex("<tr>", 0, r)
         end = html.index("</tr>", r) + len("</tr>")

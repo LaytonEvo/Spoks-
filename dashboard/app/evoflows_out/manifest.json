@@ -164,7 +164,7 @@
   "f3_e1hi": {
    "name": "F3 E1 £300+ · Join and save 10%",
    "subject": "Your basket's saved{{ if .Tx.Data.first_name }}, {{ .Tx.Data.first_name }}{{ end }}",
-   "preview_text": "It's ready when you are. Join first and 10% comes off it.",
+   "preview_text": "It's ready when you are. Join the Annual plan first and 10% comes off it.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2hi": {
@@ -180,21 +180,21 @@
    "from_name": "Alex at Evolution Golf"
   },
   "f3_e1lo": {
-   "name": "F3 E1 Under £300 · Join free, 5% off",
+   "name": "F3 E1 Under £300 · Join free",
    "subject": "Your basket's saved{{ if .Tx.Data.first_name }}, {{ .Tx.Data.first_name }}{{ end }}",
-   "preview_text": "Your basket's saved, and 5% can come off it.",
+   "preview_text": "Your basket's saved, and free membership earns you points on it.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2lo": {
-   "name": "F3 E2 Under £300 · 5% off, free",
-   "subject": "5% off this order",
-   "preview_text": "5% off everything, this order included.",
+   "name": "F3 E2 Under £300 · Free membership",
+   "subject": "Free membership, before you check out",
+   "preview_text": "Free shipping over £30 and loyalty points with free membership.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e3lo": {
    "name": "F3 E3 Under £300 · Last nudge",
    "subject": "Still in your basket",
-   "preview_text": "Your basket's saved, and 5% can come off it with Free membership.",
+   "preview_text": "Your basket's saved. Free membership adds loyalty points and free shipping over £30.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e1": {
