@@ -20,6 +20,7 @@ import build_f4 as f4  # noqa: E402
 import build_f3_web as f3web  # noqa: E402  (F3 in the website design pack, 9 Dec 2026)
 import build_f1_web as f1web  # noqa: E402  (F1 in the website design pack, 9 Dec 2026)
 import build_f9_web as f9web  # noqa: E402  (F9 in the website design pack, 9 Dec 2026)
+import build_f8_web as f8web  # noqa: E402  (F8 in the website design pack, 9 Dec 2026)
 import build_f8 as f8  # noqa: E402
 import build_f9 as f9  # noqa: E402
 import build_f12 as f12  # noqa: E402
@@ -316,7 +317,7 @@ def f8_pack():
         "after": ["Luke: the order fields this email reads, and a transactional send (no consent check, no unsubscribe link, no quiet hours).",
                   "Check whether Shopify's own order confirmation is on. If it is, customers already get two; decide which to keep.",
                   "Place a test order and check one confirmation arrives with the right items, totals and address."],
-        "templates": templates(pid, f8.EMAILS, "EG · F8", ROOT / "design" / "f8"),
+        "templates": templates(pid, f8web.EMAILS, "EG · F8", ROOT / "design" / "f8web"),  # website design pack (9 Dec 2026)
         "flow": {"name": "EG · F8 Order confirmation", "definition": {
             "triggers": [{"type": "metric", "id": "PLACED_ORDER", "trigger_filter": None}],
             "profile_filter": None, "entry_action_id": "e1",
