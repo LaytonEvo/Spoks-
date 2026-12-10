@@ -191,7 +191,7 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                                "f9_e2h", "f9_e1e", "f9_e1en", "f9_rem", "f9_rvh", "f9_rve"],
                               "Green bands (Layton, 9 Dec 2026): '5% off' together in the big figure, and a kicker that says what it is ('Become a "
                               "free member and get', 'Join the Annual plan and get'); F9 E2 shows in-stock accessories"),
-            "f3_soft": (["f3_e1hi", "f3_e2hi", "f3_e1lo", "f3_e2lo", "f3_e3lo"],
+            "f3_soft": (["f3_e1hi", "f3_e2hi", "f3_e1lo", "f3_e2lo", "f3_e3lo", "f3_e2m"],
                         "F3 softer (Layton, 10 Dec 2026): free membership for every non-Annual basket, nothing to pay to join (5% off member "
                         "portal deals); F2 Free then sells the Annual plan. No £36 pitch in checkout emails")}
 

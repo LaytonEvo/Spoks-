@@ -138,7 +138,7 @@ def checks(ctx, neither=True):
     out = ctx.when(f3.has(f3.TROLLEYS), trolley, "the basket has a trolley") + ctx.when(f3.has(f3.CLUBS), clubs, "the basket has new clubs")
     if neither and ctx.live:
         out += ("{% if " + f3.has_none(f3.TROLLEYS + f3.CLUBS) + " %}"
-                + para("Not sure it's the right one? Reply to this email and tell us how you play. A real golfer will answer.", "28px 40px 0")
+                + para("Not sure about size or which one to pick? Reply to this email and a golfer on our team will help.", "28px 40px 0")
                 + "{% endif %}")
     return out
 
@@ -179,7 +179,7 @@ def soft_band(ctx, kicker="It's free to join. Become a member and get"):
     """Layton, 10 Dec 2026: "softer: 5% off if you join as a member and you don't need to pay to join; when they join, the member flow
     (F2 Free) convinces them to go Annual." Every non-Annual basket, any value (F3 and F4). Free members see free_band's own version."""
     join = band(kicker, "5%", "off member portal deals.",
-                [("Joining fee", "None"), ("Free shipping", "Over £30, not £50"), ("Loyalty points", "On this basket")],
+                [("Joining fee", "None"), ("Member shipping", "Free over £30"), ("Loyalty points", "On this basket")],  # QA 10 Dec: no promise about this order
                 "Join free, then check out", JOIN, outline=True,
                 note="Members log in to our member portal for member deals and their loyalty points.")
     return is_free(ctx, free_band(ctx), join)
@@ -194,7 +194,7 @@ def e1m(ctx):
 
 def e2m(ctx):
     body = (head(f"Any questions{name(ctx)}?", "Your basket's below, and we're happy to help you choose.")
-            + basket_button(ctx, big=False) + checks(ctx) + member_band(ctx) + good_to_know(member=True) + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + member_band(ctx) + good_to_know(member=True, lead=False) + w.END)
     return shell(ctx, body, "We're happy to help you choose. And if this month's 10% is unused, it can go on it.", members=True)
 
 
@@ -207,8 +207,8 @@ def e1hi(ctx):
 
 def e2hi(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
-            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "Before you check out: it's free to join, and members get")
-            + good_to_know(ctx=ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "While you decide: it's free to join, and members get")
+            + good_to_know(ctx=ctx, lead=False) + trust() + w.END)
     return shell(ctx, body, "We're happy to help you choose. Your basket's below.")
 
 
@@ -242,14 +242,14 @@ def e1lo(ctx):
 
 def e2lo(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
-            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "Before you check out: it's free to join, and members get")
-            + good_to_know(ctx=ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "While you decide: it's free to join, and members get")
+            + good_to_know(ctx=ctx, lead=False) + trust() + w.END)
     return shell(ctx, body, "We're happy to help you choose. Your basket's below.")
 
 
 def e3lo(ctx):
     body = (head("Your basket's still here", "Pick up where you left off. We'll stop reminding you after this one.")
-            + basket_button(ctx, big=False) + soft_band(ctx, "Still thinking? It's free to join, and members get") + good_to_know(ctx=ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + soft_band(ctx, "Still thinking? Members join free and get") + good_to_know(ctx=ctx) + trust() + w.END)
     return shell(ctx, body, "Your basket's still saved. Pick up where you left off.")
 
 

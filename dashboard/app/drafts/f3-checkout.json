@@ -1,7 +1,7 @@
 {
  "id": "f3-checkout",
  "title": "F3 Checkout abandonment",
- "summary": "Anyone who starts a checkout worth £30 or more and doesn't order. Annual members are reminded their 10% can go on it; non-members with £300+ baskets are offered 10% off this order through membership; under £300, the Free membership's 5% off everything. Trolley and club advice shows only when the basket has them. No discount codes.",
+ "summary": "Anyone who starts a checkout worth £30 or more and doesn't order. Annual members are reminded their 10% can go on it; everyone else, any basket value, is told membership is free to join (5% off member portal deals); F2 Free then sells the Annual plan (Layton, 10 Dec 2026). Trolley and club advice shows only when the basket has them. No discount codes.",
  "replaces": "Replaces the live checkout flow and the September test draft “EG · F3 Checkout abandonment · Trolleys” (UXsJ3d), which you can delete once this is created.",
  "outline": [
   "Starts: Checkout Started worth £30 or more. Leaves the moment they order.",
