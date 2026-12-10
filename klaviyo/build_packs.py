@@ -277,8 +277,9 @@ def f4_pack():
                                                   "filter": {"type": "numeric", "operator": "greater-than-or-equal", "value": 300}}]}]}
     actions = [split("mem", annual, "w1m", "w1"),
                wait("w1m", 1, "hours", "e1m"), E("e1m", "e1m", "m1"), wait("m1", 1, "days", "e2m", at="09:30"), E("e2m", "e2m", None),
-               wait("w1", 1, "hours", "e1"), E("e1", "e1", "d1"), wait("d1", 1, "days", "big", at="09:30"),
-               split("big", big, "e2hi", "e2lo"), E("e2hi", "e2hi", None), E("e2lo", "e2lo", None)]
+               wait("w1", 1, "hours", "big"), split("big", big, "e1hi", "e1lo"),
+               E("e1hi", "e1hi", "d1b"), wait("d1b", 1, "days", "e2hi", at="09:30"), E("e2hi", "e2hi", None),
+               E("e1lo", "e1lo", "d1s"), wait("d1s", 1, "days", "e2lo", at="09:30"), E("e2lo", "e2lo", None)]
     return pid, {
         "id": pid, "title": "F4 Cart abandonment", "evoflows_only": True,
         "summary": "Anyone who adds £30 or more to their basket and doesn't start a checkout. Email 1 is a plain reminder (3 hours for "

@@ -343,13 +343,15 @@ def f4_flow():
         return [{"id": f"mem{t}", "type": "split", "branches": [
             {"id": f"annual{t}", "when": {"field": "flags.is_annual", "eq": True},
              "steps": [E4("e1m", f"e1m{t}"), W(f"m1{t}", days=1, at="09:30"), E4("e2m", f"e2m{t}")]},
-            {"id": f"other{t}", "steps": [E4("e1", f"e1{t}"), W(f"d1{t}", days=1, at="09:30"), {"id": f"val{t}", "type": "split", "branches": [
-                {"id": f"big{t}", "when": {"field": "cart.total", "gte": 300}, "steps": [E4("e2hi", f"e2hi{t}")]},
-                {"id": f"small{t}", "steps": [E4("e2lo", f"e2lo{t}")]}]}]}]}]
+            # Layton, 10 Dec 2026: split by basket value from E1, as F3 (membership promoted in both emails)
+            {"id": f"other{t}", "steps": [{"id": f"val{t}", "type": "split", "branches": [
+                {"id": f"big{t}", "when": {"field": "cart.total", "gte": 300},
+                 "steps": [E4("e1hi", f"e1hi{t}"), W(f"d1b{t}", days=1, at="09:30"), E4("e2hi", f"e2hi{t}")]},
+                {"id": f"small{t}", "steps": [E4("e1lo", f"e1lo{t}"), W(f"d1s{t}", days=1, at="09:30"), E4("e2lo", f"e2lo{t}")]}]}]}]}]
     return {
         "key": "f4_cart", "name": "F4 Cart abandonment", "version": 1,
-        "description": "Baskets worth £30+ with no checkout started. E1 a plain reminder (3 hours for trolleys and clubs, 1 hour otherwise); "
-                       "E2 next day: annual members' 10%, join-and-save 10% on £300+, Free membership's 5% under £300. No codes.",
+        "description": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next "
+                       "day 09:30. Both by audience and basket value, as F3: annual members' 10%, the Annual plan on £300+, free membership under £300. No codes.",
         "trigger": {"type": "cart_updated", "when": {"field": "cart.total", "gte": 30}},
         # F3 takes over once they start a checkout; ask Luke for the exit on checkout started (FLOW_API has no such field yet)
         "entry": {"one_active_per_contact": True, "reentry_after_days": 7, "not_while_active_in": ["f3_checkout"]},
@@ -523,7 +525,7 @@ FLOW_META = {
                                "Pack's coded FALLBACK path not built (member pricing only).",
                                "Pack's 'free delivery over £30' updated to £50 (£10 for members).",
                                "Not yet: leave F4 when a checkout starts (pack §3.4). Evoflows can't express it; Luke to add before go-live.",
-                               "E1 has no green band (a plain reminder, per the pack); the membership band is in E2."]},
+                               "E1 promotes membership by basket value, as F3 (Layton, 10 Dec 2026); the pack's E1 was a plain reminder."]},
     "f8_order_confirmation": {"programme": "F8", "pack": "f8-order-confirmation", "replaces": ["Order Confirmation - Standard"],
                               "deviations": ["Built for Evoflows only (Klaviyo ends Dec 2026).",
                                              "Needs a transactional send on Evoflows (no consent check, no unsubscribe link).",

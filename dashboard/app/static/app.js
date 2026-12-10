@@ -530,7 +530,7 @@ function audFor(id) {
   if (/^f2_fe/.test(id)) return ["free"];
   if (/^f1_/.test(id) || /^f9_(e1h|e1e|rem)$/.test(id)) return ["non"];  // F1: non-members only; F9 offer emails and reminder: non-members only
   if (/^f2_p/.test(id) || /^f[34]_e\dm$/.test(id)) return ["annual"];
-  if (/^f[34]_e\d(hi|lo|h)$/.test(id) || /^f4_e1$/.test(id)) return ["non", "free"];  // the non-annual paths (Free members included)
+  if (/^f[34]_e\d(hi|lo|h)$/.test(id)) return ["non", "free"];  // the non-annual paths (Free members included)
   return ["non", "free", "annual"];
 }
 const curAud = (id) => audFor(id).includes(state.pvAud) ? state.pvAud : audFor(id)[0];
