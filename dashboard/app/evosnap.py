@@ -35,7 +35,7 @@ OPS = {"eq": "is", "ne": "is not", "gt": "over", "gte": "at least", "lt": "under
 TRIGGER = {"checkout_abandoned": "When someone leaves a checkout without buying", "order_fulfilled": "When an order is fulfilled",
            "order_placed": "When an order is placed", "subscribed": "When someone subscribes to the mailing list"}
 BRANCH = {"variant_a": "A/B test: version A", "variant_b": "A/B test: version B", "annual": "Annual members", "big": "£300 or more", "small": "Under £300", "hardware": "Hardware",
-          "everything_else": "Everything else", "everything": "Everything else", "other": "Not Annual members"}
+          "everything_else": "Everything else", "everything": "Everything else", "other": "Not Annual members", "annual2": "Joined the Annual plan since Email 1", "other2": "Not Annual members"}
 BRANCH_SUFFIX = {"member": "Members", "offer": "Order 10 days old or less: 10% credit offer", "old": "Order over 10 days old: no offer (too late to join in the 14 days)",
                  "trolley": "Trolley: review at about 2 weeks", "clubs": "Clubs and the rest: review at about 4 weeks",
                  "remind": "Still not a member, order 12 days old or less: reminder", "skip": "Joined, or the 14-day offer has nearly closed: no reminder"}

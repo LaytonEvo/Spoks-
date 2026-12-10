@@ -44,24 +44,14 @@ def checks(ctx):
     return f3web.checks(ctx, neither=False) + other
 
 
-def annual_band(ctx):
-    """Join (or, for Free members, upgrade to) the Annual plan before checking out: everything it includes, price first (as F9)."""
-    note = "Members log in to our member portal for member deals and their loyalty points. " + f9web.RENEW
-    join = band("Join the Annual plan first and get", "10%", f"off this {f3web.value(ctx)} basket", f9web.ANNUAL_ROWS,
-                "Join the Annual plan first", JOIN, note=note, outline=True)
-    up = band("Upgrade to the Annual plan first and get", "10%", f"off this {f3web.value(ctx)} basket", f9web.ANNUAL_ROWS,
-              "Upgrade to the Annual plan first", JOIN, note=f9web.RENEW, outline=True)
-    return f3web.is_free(ctx, up, join)
-
-
-# ---------------- E1 (Layton, 10 Dec 2026: "follow the checkout abandonment" — promote membership from the first email, as F3) ----------------
-# Layton, 10 Dec 2026: "softer: 5% off if you join as a member, and you don't need to pay to join. Then when they join, the member
-# flow (F2 Free) tries to convince them to join the Annual plan." So every non-Annual basket gets the free-membership band, any value.
 soft_band = f3web.soft_band  # shared with F3 (Layton, 10 Dec 2026: soften F3 the same way)
 
 
 def e1(ctx):
-    body = (head(f"Left something behind{name(ctx)}?", "Your basket's still here when you're ready. And membership is free: there's nothing to pay to join.")
+    extra = " And membership is free: there's nothing to pay to join."
+    if ctx.live:  # QA 10 Dec: not for Free members (they've already joined)
+        extra = "{% if person|lookup:'MemberTier' == 'Free' %}{% else %}" + extra + "{% endif %}"
+    body = (head(f"Left something behind{name(ctx)}?", "Your basket's still here when you're ready." + extra)
             + f3web.basket_button(ctx) + soft_band(ctx) + f3web.good_to_know(ctx=ctx) + f3web.trust() + END)
     return shell(ctx, body, "Your basket's saved, and here's what membership gets you.")
 

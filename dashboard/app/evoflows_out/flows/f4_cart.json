@@ -109,9 +109,34 @@
            "until_time": "09:30"
           },
           {
-           "id": "e2h",
-           "type": "email",
-           "template": "f4_e2"
+           "id": "mem2h",
+           "type": "split",
+           "branches": [
+            {
+             "id": "annual2h",
+             "when": {
+              "field": "flags.is_annual",
+              "eq": true
+             },
+             "steps": [
+              {
+               "id": "e2mjh",
+               "type": "email",
+               "template": "f4_e2m"
+              }
+             ]
+            },
+            {
+             "id": "other2h",
+             "steps": [
+              {
+               "id": "e2h",
+               "type": "email",
+               "template": "f4_e2"
+              }
+             ]
+            }
+           ]
           }
          ]
         }
@@ -177,9 +202,34 @@
            "until_time": "09:30"
           },
           {
-           "id": "e2e",
-           "type": "email",
-           "template": "f4_e2"
+           "id": "mem2e",
+           "type": "split",
+           "branches": [
+            {
+             "id": "annual2e",
+             "when": {
+              "field": "flags.is_annual",
+              "eq": true
+             },
+             "steps": [
+              {
+               "id": "e2mje",
+               "type": "email",
+               "template": "f4_e2m"
+              }
+             ]
+            },
+            {
+             "id": "other2e",
+             "steps": [
+              {
+               "id": "e2e",
+               "type": "email",
+               "template": "f4_e2"
+              }
+             ]
+            }
+           ]
           }
          ]
         }

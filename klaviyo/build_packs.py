@@ -273,8 +273,6 @@ def f4_pack():
     pid, m = "f4-cart", meta(f4web.EMAILS)
     E = lambda tid, key, nxt: email(tid, key, f"F4 {m[key]['name']}", m[key]["subject"], m[key]["preview"], nxt)
     annual = all_of(tier("equals", "AnnualMember"))
-    big = {"condition_groups": [{"conditions": [{"type": "profile-property", "property": "event.$value",
-                                                  "filter": {"type": "numeric", "operator": "greater-than-or-equal", "value": 300}}]}]}
     actions = [split("mem", annual, "w1m", "w1"),
                wait("w1m", 1, "hours", "e1m"), E("e1m", "e1m", "m1"), wait("m1", 1, "days", "e2m", at="09:30"), E("e2m", "e2m", None),
                wait("w1", 1, "hours", "e1"), E("e1", "e1", "d1"), wait("d1", 1, "days", "e2", at="09:30"), E("e2", "e2", None)]

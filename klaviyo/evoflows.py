@@ -344,7 +344,11 @@ def f4_flow():
             {"id": f"annual{t}", "when": {"field": "flags.is_annual", "eq": True},
              "steps": [E4("e1m", f"e1m{t}"), W(f"m1{t}", days=1, at="09:30"), E4("e2m", f"e2m{t}")]},
             # Layton, 10 Dec 2026: soft — free membership for every non-Annual basket; F2 Free then sells the Annual plan
-            {"id": f"other{t}", "steps": [E4("e1", f"e1{t}"), W(f"d1{t}", days=1, at="09:30"), E4("e2", f"e2{t}")]}]}]
+            {"id": f"other{t}", "steps": [E4("e1", f"e1{t}"), W(f"d1{t}", days=1, at="09:30"),
+                # QA 10 Dec: someone who joins the Annual plan after E1 gets the member E2, not "it's free to join"
+                {"id": f"mem2{t}", "type": "split", "branches": [
+                    {"id": f"annual2{t}", "when": {"field": "flags.is_annual", "eq": True}, "steps": [E4("e2m", f"e2mj{t}")]},
+                    {"id": f"other2{t}", "steps": [E4("e2", f"e2{t}")]}]}]}]}]
     return {
         "key": "f4_cart", "name": "F4 Cart abandonment", "version": 1,
         "description": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next "
