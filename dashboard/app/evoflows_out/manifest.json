@@ -206,7 +206,7 @@
   "f4_e1m": {
    "name": "F4 E1 Members · Left something behind?",
    "subject": "Left something behind?",
-   "preview_text": "Your basket's still there. If this month's 10% is unused, it can go on this order.",
+   "preview_text": "Your basket's still here. If this month's 10% is unused, it can go on this order.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e2m": {
@@ -216,15 +216,15 @@
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e2hi": {
-   "name": "F4 E2 £300+ · Save 10% on this basket",
-   "subject": "10% off your basket with annual membership",
-   "preview_text": "Join for £36 a year before you check out and 10% comes off this basket, then one order every month.",
+   "name": "F4 E2 £300+ · Still deciding?",
+   "subject": "Still deciding? Here's how to take 10% off",
+   "preview_text": "We're happy to help you choose, and here's how to take 10% off this basket.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e2lo": {
-   "name": "F4 E2 Under £300 · 5% off, free",
-   "subject": "5% off your basket with free membership",
-   "preview_text": "Free membership takes 5% off everything, this basket included.",
+   "name": "F4 E2 Under £300 · Still deciding?",
+   "subject": "Any questions about your basket?",
+   "preview_text": "We're happy to help you choose. Your basket's saved for you.",
    "from_name": "⛳ Evolution Golf"
   },
   "f8_e1": {

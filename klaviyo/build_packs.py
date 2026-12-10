@@ -21,6 +21,7 @@ import build_f3_web as f3web  # noqa: E402  (F3 in the website design pack, 9 De
 import build_f1_web as f1web  # noqa: E402  (F1 in the website design pack, 9 Dec 2026)
 import build_f9_web as f9web  # noqa: E402  (F9 in the website design pack, 9 Dec 2026)
 import build_f8_web as f8web  # noqa: E402  (F8 in the website design pack, 9 Dec 2026)
+import build_f4_web as f4web  # noqa: E402  (F4 in the website design pack, 10 Dec 2026)
 import build_f8 as f8  # noqa: E402
 import build_f9 as f9  # noqa: E402
 import build_f12 as f12  # noqa: E402
@@ -269,7 +270,7 @@ def f3_pack():
 def f4_pack():
     """F4 Cart abandonment (8 Dec 2026). Built for Evoflows only (Klaviyo ends Dec 2026): the Klaviyo-shaped definition below is the
     record of the logic for the Drafts page; the engine's flow is klaviyo/evoflows.py f4_flow()."""
-    pid, m = "f4-cart", meta(f4.EMAILS)
+    pid, m = "f4-cart", meta(f4web.EMAILS)
     E = lambda tid, key, nxt: email(tid, key, f"F4 {m[key]['name']}", m[key]["subject"], m[key]["preview"], nxt)
     annual = all_of(tier("equals", "AnnualMember"))
     big = {"condition_groups": [{"conditions": [{"type": "profile-property", "property": "event.$value",
@@ -295,7 +296,7 @@ def f4_pack():
                   "Agree the hour with Luke; he switches it on."],
         "split_labels": {"mem": {"label": "Annual member?", "yes": "Annual member", "no": "Not an annual member"},
                          "big": {"label": "Basket £300 or more?", "yes": "£300+", "no": "Under £300"}},
-        "templates": templates(pid, f4.EMAILS, "EG · F4", ROOT / "design" / "f4"),
+        "templates": templates(pid, f4web.EMAILS, "EG · F4", ROOT / "design" / "f4web"),  # website design pack (10 Dec 2026)
         "flow": {"name": "EG · F4 Cart abandonment", "definition": {
             "triggers": [{"type": "metric", "id": "ADDED_TO_CART", "trigger_filter": None}],
             "profile_filter": all_of(NO_BOUNCE), "entry_action_id": "mem", "actions": actions}},
