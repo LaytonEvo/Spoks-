@@ -812,3 +812,10 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Alex (9 Dec): in-stock add-ons wait and ship with made-to-order items ("Anything else in your order waits and comes with them" added
   to F8's made-to-order band); `custom-ordered` is added later from the hub when he marks the item ordered, so it can't drive F8 at
   checkout — it can trigger an order-updates flow (proposed). Alex's longer-term idea: daily B2B checks / rep updates into the hub.
+
+## 10 Dec 2026 — F4 Cart abandonment in the website design pack (two agent QA rounds)
+- Built from F3's approved parts with its own copy (people can get both). E1/E1m plain reminders; E2m member band; E2hi the Annual
+  plan with the full list, price first; E2lo the free-membership band. Fixed old claims ("5% off everything, this basket included",
+  "Codes section"). Gloves/bags get "Not sure about size or which one to pick?" instead of "tell us how you play".
+- Before go-live (Luke): cart_updated events; leave F4 when a checkout starts. Layton: £300 vs £360 split (open since 9 Dec).
+- F3 good_to_know gained `lead=False` (F4's second emails); F3 output unchanged.

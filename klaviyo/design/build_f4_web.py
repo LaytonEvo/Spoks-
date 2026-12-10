@@ -57,7 +57,7 @@ def annual_band(ctx):
 def e1(ctx):
     body = (head(f"Left something behind{name(ctx)}?", "Your basket's still here when you're ready.")
             + f3web.basket_button(ctx) + f3web.good_to_know(ctx=ctx) + f3web.trust() + END)
-    return shell(ctx, body, "Your basket's still here when you're ready.")
+    return shell(ctx, body, "We've saved everything for you. Pick up where you left off.")
 
 
 def e1m(ctx):
@@ -90,7 +90,7 @@ def e2lo(ctx):
 BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="e1", fn=e1, name="E1 · Left something behind?", timing="Not Annual members · 3 hours (hardware) or 1 hour after adding to basket",
-         sender=BR, subject="Left something behind?", preview="Your basket's still here when you're ready.", slots=[]),
+         sender=BR, subject="Left something behind?", preview="We've saved everything for you. Pick up where you left off.", slots=[]),
     dict(key="e1m", fn=e1m, name="E1 Members · Left something behind?", timing="Annual members · 3 hours (hardware) or 1 hour after",
          sender=BR, subject="Left something behind?", preview="It's all still there. If this month's 10% is unused, it can go on this order.", slots=[]),
     dict(key="e2m", fn=e2m, name="E2 Members · Still thinking it over?", timing="Annual members · next day 09:30", sender=BR,

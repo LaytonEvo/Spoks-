@@ -15,7 +15,7 @@ Layton reviews, publishes emails and approves flows. Only Luke switches flows on
 | F3 Checkout abandonment | website pack | 8 published | **off** | Switched off when re-approved 9 Dec 12:26. **Urgent: Luke to switch on** (no checkout emails go out; Klaviyo's is off) |
 | F9 After delivery | website pack | 8 published, flow re-approved | off | Ready for Luke. Ask him for an exit on refund/cancel |
 | F8 Order confirmation | website pack | not pushed | — | Built + agent QA'd incl. made-to-order version. Layton to review and approve; then Luke's setup (below) |
-| F4 Cart abandonment | **old editorial** | not pushed | — | Next to rebuild in the website pack; waits on Luke's cart events |
+| F4 Cart abandonment | website pack (10 Dec, 2 QA rounds) | not pushed | — | Ready for Layton to review/approve; go-live waits on Luke's cart events **and an exit when a checkout starts** |
 
 ## How the build works
 - Builders `klaviyo/design/build_f{1,2,3,8,9}_web.py` → `python3 klaviyo/build_packs.py` → `python3 klaviyo/evoflows.py build`
@@ -58,7 +58,8 @@ Layton reviews, publishes emails and approves flows. Only Luke switches flows on
 5. Decisions still open from F3: the £300 split vs the £36 fee (£319–£349 baskets save less than £36).
 
 **Build (Claude)**
-1. **F4 Cart abandonment** in the website pack, with the QA gate.
+1. F4 done 10 Dec (Layton to review). Next candidates: F10 Cross-sell (runs on the existing order trigger), then F6/F12/F13 once
+   Luke has back-in-stock and daily (time-since-order / engagement) triggers; F5 needs product-view events.
 2. **Order updates for made-to-order items** (proposed 9 Dec, needs Layton's go-ahead and Luke's trigger on an order tag being added):
    email 1 when `custom-ordered` is added ("we've ordered it from the manufacturer"), email 2 when a tag such as `arrived-in-store`
    is added ("it's with us: sent out / ready to collect"). Later (Alex's idea): daily B2B portal checks / rep updates feeding the

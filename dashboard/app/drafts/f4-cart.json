@@ -33,7 +33,7 @@
    "template_name": "EG · F4 · E1 · Left something behind?",
    "name": "E1 · Left something behind?",
    "subject": "Left something behind?",
-   "preview": "Your basket's still here when you're ready.",
+   "preview": "We've saved everything for you. Pick up where you left off.",
    "when": "Not Annual members · 3 hours (hardware) or 1 hour after adding to basket",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f4-cart/e1.preview.html"
@@ -244,7 +244,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Left something behind?",
-       "preview_text": "Your basket's still here when you're ready.",
+       "preview_text": "We've saved everything for you. Pick up where you left off.",
        "template_ref": "e1",
        "smart_sending_enabled": true,
        "transactional": false,
