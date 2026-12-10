@@ -4,8 +4,8 @@ leaves on starting a checkout, when F3 takes over, or ordering).
 
 Built from F3's approved parts (build_f3_web.py): basket card with "Back to my basket" as the one main button, the green band per
 audience, "Good to know", trolley/club advice only when the basket has them, Trustpilot 4.8.
-  E1 by audience and basket value, as F3 (Layton, 10 Dec 2026): E1hi the Annual plan band, E1lo the free-membership band, E1m the
-  member band (the pack's plain-reminder E1 replaced on Layton's call).
+  Layton, 10 Dec 2026: soft. Every non-Annual basket (any value) gets free membership in both emails (5% off member portal deals,
+  nothing to pay); F2 Free then sells the Annual plan. Annual members get their monthly 10% (E1m, E2m). No basket-value split.
   E2m (Annual): questions + the member band.  E2hi (£300+, not Annual): the Annual plan band (join, or upgrade for Free members).
   E2lo (under £300, not Annual): the free-membership band (5% off member portal deals; points on this basket).
 Corrected from the old F4: Free's 5% is off member portal deals, never "off everything" or "this basket"; no "Codes section".
@@ -55,16 +55,20 @@ def annual_band(ctx):
 
 
 # ---------------- E1 (Layton, 10 Dec 2026: "follow the checkout abandonment" — promote membership from the first email, as F3) ----------------
-def e1hi(ctx):
-    body = (head(f"Left something behind{name(ctx)}?", "Your basket's saved. And if you join the Annual plan before you check out, 10% comes off it.")
-            + f3web.basket_button(ctx) + annual_band(ctx) + f3web.good_to_know(ctx=ctx) + f3web.trust() + END)
-    return shell(ctx, body, "Your basket's saved. On the £36 Annual plan, 10% comes off this order.")
+# Layton, 10 Dec 2026: "softer: 5% off if you join as a member, and you don't need to pay to join. Then when they join, the member
+# flow (F2 Free) tries to convince them to join the Annual plan." So every non-Annual basket gets the free-membership band, any value.
+def soft_band(ctx, kicker="It's free to join. Become a member and get"):
+    join = band(kicker, "5%", "off member portal deals.",
+                [("Joining fee", "None"), ("Free shipping", "Over £30, not £50"), ("Loyalty points", "On this basket")],
+                "Join free, then check out", JOIN, outline=True,
+                note="Members log in to our member portal for member deals and their loyalty points.")
+    return f3web.is_free(ctx, f3web.free_band(ctx), join)
 
 
-def e1lo(ctx):
-    body = (head(f"Left something behind{name(ctx)}?", "Your basket's still here when you're ready.")
-            + f3web.basket_button(ctx) + f3web.free_band(ctx) + f3web.good_to_know(ctx=ctx) + f3web.trust() + END)
-    return shell(ctx, body, "Your basket's saved. Free membership costs nothing and gets you 5% off member portal deals.")
+def e1(ctx):
+    body = (head(f"Left something behind{name(ctx)}?", "Your basket's still here when you're ready. And membership is free: there's nothing to pay to join.")
+            + f3web.basket_button(ctx) + soft_band(ctx) + f3web.good_to_know(ctx=ctx) + f3web.trust() + END)
+    return shell(ctx, body, "Your basket's saved, and here's what membership gets you.")
 
 
 def e1m(ctx):
@@ -80,34 +84,24 @@ def e2m(ctx):
     return shell(ctx, body, "Your basket's saved, and we're here if you have a question.", members=True)
 
 
-def e2hi(ctx):
-    body = (head(f"Still deciding{name(ctx)}?", "Ask us anything before you decide. And if you're buying, the Annual plan takes 10% off this order.")
-            + f3web.basket_button(ctx, big=False) + checks(ctx) + annual_band(ctx) + f3web.good_to_know(ctx=ctx, lead=False)
-            + f3web.trust() + END)
-    return shell(ctx, body, "Happy to help you choose. On the £36 Annual plan, 10% comes off this order.")
-
-
-def e2lo(ctx):
+def e2(ctx):
     body = (head(f"Still deciding{name(ctx)}?", "Your basket's saved below. If something's holding you back, reply and ask.")
-            + f3web.basket_button(ctx, big=False) + checks(ctx) + f3web.free_band(ctx) + f3web.good_to_know(ctx=ctx, lead=False)
+            + f3web.basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "Before you check out: it's free to join, and members get")
+            + f3web.good_to_know(ctx=ctx, lead=False)
             + f3web.trust() + END)
     return shell(ctx, body, "Your basket's saved. Reply with any question and we'll help you choose.")
 
 
 BR = "⛳ Evolution Golf"
 EMAILS = [
-    dict(key="e1hi", fn=e1hi, name="E1 £300+ · Left something behind?", timing="Not Annual members, basket £300+ · 3 hours (hardware) or 1 hour after",
-         sender=BR, subject="Left something behind?", preview="Your basket's saved. On the £36 Annual plan, 10% comes off this order.", slots=[]),
-    dict(key="e1lo", fn=e1lo, name="E1 Under £300 · Left something behind?", timing="Not Annual members, under £300 · 3 hours (hardware) or 1 hour after",
-         sender=BR, subject="Left something behind?", preview="Your basket's saved. Free membership costs nothing and gets you 5% off member portal deals.", slots=[]),
+    dict(key="e1", fn=e1, name="E1 · Left something behind?", timing="Not Annual members · 3 hours (hardware) or 1 hour after adding to basket",
+         sender=BR, subject="Left something behind?", preview="Your basket's saved, and here's what membership gets you.", slots=[]),
     dict(key="e1m", fn=e1m, name="E1 Members · Left something behind?", timing="Annual members · 3 hours (hardware) or 1 hour after",
          sender=BR, subject="Left something behind?", preview="It's all still there. If this month's 10% is unused, it can go on this order.", slots=[]),
+    dict(key="e2", fn=e2, name="E2 · Still deciding?", timing="Not Annual members · next day 09:30", sender=BR,
+         subject="Still deciding on your basket?", preview="Your basket's saved. Reply with any question and we'll help you choose.", slots=[]),
     dict(key="e2m", fn=e2m, name="E2 Members · Still thinking it over?", timing="Annual members · next day 09:30", sender=BR,
          subject="Still thinking it over?", preview="Your basket's saved, and we're here if you have a question.", slots=[]),
-    dict(key="e2hi", fn=e2hi, name="E2 £300+ · Still deciding?", timing="Not Annual members, basket £300+ · next day 09:30", sender=BR,
-         subject="Still deciding on your basket?", preview="Happy to help you choose. On the £36 Annual plan, 10% comes off this order.", slots=[]),
-    dict(key="e2lo", fn=e2lo, name="E2 Under £300 · Still deciding?", timing="Not Annual members, under £300 · next day 09:30", sender=BR,
-         subject="Still deciding on your basket?", preview="Your basket's saved. Reply with any question and we'll help you choose.", slots=[]),
 ]
 
 

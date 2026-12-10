@@ -19,11 +19,6 @@
    "label": "Annual member?",
    "yes": "Annual member",
    "no": "Not an annual member"
-  },
-  "big": {
-   "label": "Basket £300 or more?",
-   "yes": "£300+",
-   "no": "Under £300"
   }
  },
  "templates": [

@@ -256,7 +256,7 @@ def f3_pack():
                   "Send yourself tests with a trolley basket, a clubs basket and a small basket, to see the right sections show.",
                   "When happy, switch it on and switch off the live checkout flow."],
         "split_labels": {"mem": {"label": "Annual member?", "yes": "Annual member", "no": "Not an annual member"},
-                         "big": {"label": "Basket £300 or more?", "yes": "£300+", "no": "Under £300"}},
+},
         "templates": templates(pid, f3web.EMAILS, "EG · F3", ROOT / "design" / "f3web"),
         "flow": {"name": "EG · F3 Checkout abandonment", "definition": {
             "triggers": [{"type": "metric", "id": "SwrKKw", "trigger_filter": {"condition_groups": [{"conditions": [
@@ -277,26 +277,25 @@ def f4_pack():
                                                   "filter": {"type": "numeric", "operator": "greater-than-or-equal", "value": 300}}]}]}
     actions = [split("mem", annual, "w1m", "w1"),
                wait("w1m", 1, "hours", "e1m"), E("e1m", "e1m", "m1"), wait("m1", 1, "days", "e2m", at="09:30"), E("e2m", "e2m", None),
-               wait("w1", 1, "hours", "big"), split("big", big, "e1hi", "e1lo"),
-               E("e1hi", "e1hi", "d1b"), wait("d1b", 1, "days", "e2hi", at="09:30"), E("e2hi", "e2hi", None),
-               E("e1lo", "e1lo", "d1s"), wait("d1s", 1, "days", "e2lo", at="09:30"), E("e2lo", "e2lo", None)]
+               wait("w1", 1, "hours", "e1"), E("e1", "e1", "d1"), wait("d1", 1, "days", "e2", at="09:30"), E("e2", "e2", None)]
     return pid, {
         "id": pid, "title": "F4 Cart abandonment", "evoflows_only": True,
-        "summary": "Anyone who adds £30 or more to their basket and doesn't start a checkout. Email 1 is a plain reminder (3 hours for "
-                   "trolleys and clubs, 1 hour for everything else). Email 2 next morning is the membership route, as in F3: annual "
-                   "members' 10%, join-and-save 10% on £300+ baskets, the Free membership's 5% under £300. Trolley and club advice "
-                   "shows only when the basket has them. No discount codes.",
+        "summary": "Anyone who adds £30 or more to their basket and doesn't start a checkout. Email 1 after 3 hours for trolleys and "
+                   "clubs, 1 hour for everything else; Email 2 next morning. Annual members: their monthly 10%. Everyone else, any "
+                   "basket value: free membership, nothing to pay (5% off member portal deals); F2 Free then sells the Annual plan "
+                   "(Layton, 10 Dec 2026). Trolley and club advice shows only when the basket has them. No discount codes.",
         "replaces": "Replaces nothing that's live: Klaviyo's cart flows are off. Needs Evoflows' cart tracking (phase 2), which waits "
                     "on the cookie pop-up fix.",
-        "outline": ["Starts: something worth £30 or more added to the basket, no checkout started. Leaves on starting a checkout "
-                    "(F3 takes over) or ordering.",
+        "outline": ["Starts: something worth £30 or more added to the basket, no checkout started. Leaves on ordering; leaving when "
+                    "a checkout starts (F3 takes over) needs Luke before go-live.",
                     "Email 1: 3 hours later for trolleys, clubs and used clubs; 1 hour for everything else",
-                    "Email 2: next day 09:30, three versions: annual members · £300+ basket · under £300"],
+                    "Email 2: next day 09:30: annual members · everyone else"],
         "after": ["Luke: cart events on Evoflows (cart_updated) with the basket items, total and a link that rebuilds the basket.",
+                  "Luke: end F4 when someone starts a checkout, so F3 takes over and nobody gets both.",
                   "Send yourself tests with a trolley basket, a clubs basket and a small basket.",
                   "Agree the hour with Luke; he switches it on."],
         "split_labels": {"mem": {"label": "Annual member?", "yes": "Annual member", "no": "Not an annual member"},
-                         "big": {"label": "Basket £300 or more?", "yes": "£300+", "no": "Under £300"}},
+},
         "templates": templates(pid, f4web.EMAILS, "EG · F4", ROOT / "design" / "f4web"),  # website design pack (10 Dec 2026)
         "flow": {"name": "EG · F4 Cart abandonment", "definition": {
             "triggers": [{"type": "metric", "id": "ADDED_TO_CART", "trigger_filter": None}],

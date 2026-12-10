@@ -33,17 +33,15 @@
     "Pack's coded FALLBACK path not built (member pricing only).",
     "Pack's 'free delivery over £30' updated to £50 (£10 for members).",
     "Not yet: leave F4 when a checkout starts (pack §3.4). Evoflows can't express it; Luke to add before go-live.",
-    "E1 promotes membership by basket value, as F3 (Layton, 10 Dec 2026); the pack's E1 was a plain reminder."
+    "Soft (Layton, 10 Dec 2026): free membership in both emails for every non-Annual basket, no £300 split; the pack's E1 was a plain reminder and its E2 split by value."
    ],
    "name": "F4 Cart abandonment",
-   "summary": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next day 09:30. Both by audience and basket value, as F3: annual members' 10%, the Annual plan on £300+, free membership under £300. No codes.",
+   "summary": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next day 09:30. Annual members: their monthly 10%. Everyone else: free membership (5% off member portal deals, nothing to pay); F2 Free then sells the Annual plan. No codes.",
    "pack_title": "F4 Cart abandonment",
    "templates": [
-    "f4_e1hi",
-    "f4_e1lo",
+    "f4_e1",
     "f4_e1m",
-    "f4_e2hi",
-    "f4_e2lo",
+    "f4_e2",
     "f4_e2m"
    ]
   },
@@ -200,16 +198,10 @@
    "preview_text": "Your basket's still saved. Pick up where you left off.",
    "from_name": "⛳ Evolution Golf"
   },
-  "f4_e1hi": {
-   "name": "F4 E1 £300+ · Left something behind?",
+  "f4_e1": {
+   "name": "F4 E1 · Left something behind?",
    "subject": "Left something behind?",
-   "preview_text": "Your basket's saved. On the £36 Annual plan, 10% comes off this order.",
-   "from_name": "⛳ Evolution Golf"
-  },
-  "f4_e1lo": {
-   "name": "F4 E1 Under £300 · Left something behind?",
-   "subject": "Left something behind?",
-   "preview_text": "Your basket's saved. Free membership costs nothing and gets you 5% off member portal deals.",
+   "preview_text": "Your basket's saved, and here's what membership gets you.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e1m": {
@@ -218,22 +210,16 @@
    "preview_text": "It's all still there. If this month's 10% is unused, it can go on this order.",
    "from_name": "⛳ Evolution Golf"
   },
+  "f4_e2": {
+   "name": "F4 E2 · Still deciding?",
+   "subject": "Still deciding on your basket?",
+   "preview_text": "Your basket's saved. Reply with any question and we'll help you choose.",
+   "from_name": "⛳ Evolution Golf"
+  },
   "f4_e2m": {
    "name": "F4 E2 Members · Still thinking it over?",
    "subject": "Still thinking it over?",
    "preview_text": "Your basket's saved, and we're here if you have a question.",
-   "from_name": "⛳ Evolution Golf"
-  },
-  "f4_e2hi": {
-   "name": "F4 E2 £300+ · Still deciding?",
-   "subject": "Still deciding on your basket?",
-   "preview_text": "Happy to help you choose. On the £36 Annual plan, 10% comes off this order.",
-   "from_name": "⛳ Evolution Golf"
-  },
-  "f4_e2lo": {
-   "name": "F4 E2 Under £300 · Still deciding?",
-   "subject": "Still deciding on your basket?",
-   "preview_text": "Your basket's saved. Reply with any question and we'll help you choose.",
    "from_name": "⛳ Evolution Golf"
   },
   "f8_e1": {

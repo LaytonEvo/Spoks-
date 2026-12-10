@@ -819,3 +819,7 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   "Codes section"). Gloves/bags get "Not sure about size or which one to pick?" instead of "tell us how you play".
 - Before go-live (Luke): cart_updated events; leave F4 when a checkout starts. Layton: £300 vs £360 split (open since 9 Dec).
 - F3 good_to_know gained `lead=False` (F4's second emails); F3 output unchanged.
+- 10 Dec (Layton): F4 soft — "5% off if you join as a member and don't need to pay to join; when they join, the member flow
+  convinces them to go Annual". Every non-Annual basket (any value) gets the free-membership band in both emails (E1 "It's free to
+  join. Become a member and get 5% off member portal deals"; E2 "Before you check out…"); no £300 split; Annual members keep the
+  monthly 10%. Asked Layton whether Free's 5% applies to this basket (plans page: member portal deals only).

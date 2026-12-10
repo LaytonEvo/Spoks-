@@ -2,7 +2,7 @@
  "key": "f4_cart",
  "name": "F4 Cart abandonment",
  "version": 1,
- "description": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next day 09:30. Both by audience and basket value, as F3: annual members' 10%, the Annual plan on £300+, free membership under £300. No codes.",
+ "description": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next day 09:30. Annual members: their monthly 10%. Everyone else: free membership (5% off member portal deals, nothing to pay); F2 Free then sells the Annual plan. No codes.",
  "trigger": {
   "type": "cart_updated",
   "when": {
@@ -96,60 +96,22 @@
          "id": "otherh",
          "steps": [
           {
-           "id": "valh",
-           "type": "split",
-           "branches": [
-            {
-             "id": "bigh",
-             "when": {
-              "field": "cart.total",
-              "gte": 300
-             },
-             "steps": [
-              {
-               "id": "e1hih",
-               "type": "email",
-               "template": "f4_e1hi"
-              },
-              {
-               "id": "d1bh",
-               "type": "wait",
-               "for": {
-                "days": 1
-               },
-               "until_time": "09:30"
-              },
-              {
-               "id": "e2hih",
-               "type": "email",
-               "template": "f4_e2hi"
-              }
-             ]
-            },
-            {
-             "id": "smallh",
-             "steps": [
-              {
-               "id": "e1loh",
-               "type": "email",
-               "template": "f4_e1lo"
-              },
-              {
-               "id": "d1sh",
-               "type": "wait",
-               "for": {
-                "days": 1
-               },
-               "until_time": "09:30"
-              },
-              {
-               "id": "e2loh",
-               "type": "email",
-               "template": "f4_e2lo"
-              }
-             ]
-            }
-           ]
+           "id": "e1h",
+           "type": "email",
+           "template": "f4_e1"
+          },
+          {
+           "id": "d1h",
+           "type": "wait",
+           "for": {
+            "days": 1
+           },
+           "until_time": "09:30"
+          },
+          {
+           "id": "e2h",
+           "type": "email",
+           "template": "f4_e2"
           }
          ]
         }
@@ -202,60 +164,22 @@
          "id": "othere",
          "steps": [
           {
-           "id": "vale",
-           "type": "split",
-           "branches": [
-            {
-             "id": "bige",
-             "when": {
-              "field": "cart.total",
-              "gte": 300
-             },
-             "steps": [
-              {
-               "id": "e1hie",
-               "type": "email",
-               "template": "f4_e1hi"
-              },
-              {
-               "id": "d1be",
-               "type": "wait",
-               "for": {
-                "days": 1
-               },
-               "until_time": "09:30"
-              },
-              {
-               "id": "e2hie",
-               "type": "email",
-               "template": "f4_e2hi"
-              }
-             ]
-            },
-            {
-             "id": "smalle",
-             "steps": [
-              {
-               "id": "e1loe",
-               "type": "email",
-               "template": "f4_e1lo"
-              },
-              {
-               "id": "d1se",
-               "type": "wait",
-               "for": {
-                "days": 1
-               },
-               "until_time": "09:30"
-              },
-              {
-               "id": "e2loe",
-               "type": "email",
-               "template": "f4_e2lo"
-              }
-             ]
-            }
-           ]
+           "id": "e1e",
+           "type": "email",
+           "template": "f4_e1"
+          },
+          {
+           "id": "d1e",
+           "type": "wait",
+           "for": {
+            "days": 1
+           },
+           "until_time": "09:30"
+          },
+          {
+           "id": "e2e",
+           "type": "email",
+           "template": "f4_e2"
           }
          ]
         }
