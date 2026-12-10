@@ -91,7 +91,7 @@ def facts(rows, heading="Good to know before you check out", pad="36px 40px 0"):
     return h2(heading, pad) + row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>', "14px 40px 0")
 
 
-def good_to_know(member=False, ctx=None):
+def good_to_know(member=False, ctx=None, lead=True):
     plain = "Free UK delivery on orders over £50."
     if not member and ctx is not None and ctx.live:
         plain = "{% if person|lookup:'MemberTier' == 'Free' %}Free on orders over £30, as a free member.{% else %}" + plain + "{% endif %}"
@@ -99,7 +99,7 @@ def good_to_know(member=False, ctx=None):
     if member:
         rows.append(("Returns", "Four free returns a year."))
     rows += [("Paying for it", "Pay in 3 interest-free instalments with Klarna at checkout."),
-             ("Questions?", f"Not sure it's the right one, or seen it cheaper? Reply to this email or call us on {PHONE}. "
+             ("Questions?", (f"Not sure it's the right one, or seen it cheaper? " if lead else "") + f"Reply to this email or call us on {PHONE}. "
                             "We'll help you choose, and see if we can match a lower price.")]
     return facts(rows)
 

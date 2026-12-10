@@ -206,25 +206,25 @@
   "f4_e1m": {
    "name": "F4 E1 Members · Left something behind?",
    "subject": "Left something behind?",
-   "preview_text": "Your basket's still here. If this month's 10% is unused, it can go on this order.",
+   "preview_text": "It's all still there. If this month's 10% is unused, it can go on this order.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e2m": {
-   "name": "F4 E2 Members · Any questions?",
-   "subject": "Any questions about your basket?",
-   "preview_text": "We're happy to help you choose. And if this month's 10% is unused, it can go on it.",
+   "name": "F4 E2 Members · Still thinking it over?",
+   "subject": "Still thinking it over?",
+   "preview_text": "Your basket's saved, and we're here if you have a question.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e2hi": {
    "name": "F4 E2 £300+ · Still deciding?",
-   "subject": "Still deciding? Here's how to take 10% off",
-   "preview_text": "We're happy to help you choose, and here's how to take 10% off this basket.",
+   "subject": "Still deciding on your basket?",
+   "preview_text": "Happy to help you choose. On the £36 Annual plan, 10% comes off this order.",
    "from_name": "⛳ Evolution Golf"
   },
   "f4_e2lo": {
    "name": "F4 E2 Under £300 · Still deciding?",
-   "subject": "Any questions about your basket?",
-   "preview_text": "We're happy to help you choose. Your basket's saved for you.",
+   "subject": "Still deciding on your basket?",
+   "preview_text": "Your basket's saved. Reply with any question and we'll help you choose.",
    "from_name": "⛳ Evolution Golf"
   },
   "f8_e1": {
