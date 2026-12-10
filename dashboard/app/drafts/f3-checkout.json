@@ -47,10 +47,10 @@
   {
    "key": "e1hi",
    "file": "f3-checkout/e1hi.html",
-   "template_name": "EG · F3 · E1 £300+ · Join and save 10%",
-   "name": "E1 £300+ · Join and save 10%",
+   "template_name": "EG · F3 · E1 £300+ · Your basket's saved",
+   "name": "E1 £300+ · Your basket's saved",
    "subject": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-   "preview": "It's ready when you are, and here's how to take 10% off it.",
+   "preview": "It's ready when you are, and here's what membership gets you.",
    "when": "Non-members, basket £300+ · 1 hour after checkout",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e1hi.preview.html"
@@ -61,7 +61,7 @@
    "template_name": "EG · F3 · E2 £300+ · Any questions?",
    "name": "E2 £300+ · Any questions?",
    "subject": "Any questions before you buy?",
-   "preview": "We're happy to help you choose, and here's how to take 10% off.",
+   "preview": "We're happy to help you choose. Your basket's below.",
    "when": "Non-members, basket £300+ · next day 09:30",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e2hi.preview.html"
@@ -80,10 +80,10 @@
   {
    "key": "e1lo",
    "file": "f3-checkout/e1lo.html",
-   "template_name": "EG · F3 · E1 Under £300 · Join free",
-   "name": "E1 Under £300 · Join free",
+   "template_name": "EG · F3 · E1 Under £300 · Your basket's saved",
+   "name": "E1 Under £300 · Your basket's saved",
    "subject": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-   "preview": "It's ready when you are.",
+   "preview": "It's ready when you are, and here's what membership gets you.",
    "when": "Non-members, under £300 · 1 hour after checkout",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f3-checkout/e1lo.preview.html"
@@ -375,12 +375,12 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-       "preview_text": "It's ready when you are, and here's how to take 10% off it.",
+       "preview_text": "It's ready when you are, and here's what membership gets you.",
        "template_ref": "e1hi",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F3 E1 £300+ · Join and save 10%"
+       "name": "F3 E1 £300+ · Your basket's saved"
       }
      }
     },
@@ -411,7 +411,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Any questions before you buy?",
-       "preview_text": "We're happy to help you choose, and here's how to take 10% off.",
+       "preview_text": "We're happy to help you choose. Your basket's below.",
        "template_ref": "e2hi",
        "smart_sending_enabled": true,
        "transactional": false,
@@ -505,12 +505,12 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}",
-       "preview_text": "It's ready when you are.",
+       "preview_text": "It's ready when you are, and here's what membership gets you.",
        "template_ref": "e1lo",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F3 E1 Under £300 · Join free"
+       "name": "F3 E1 Under £300 · Your basket's saved"
       }
      }
     },

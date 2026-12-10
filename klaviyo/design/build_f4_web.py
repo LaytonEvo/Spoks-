@@ -57,12 +57,7 @@ def annual_band(ctx):
 # ---------------- E1 (Layton, 10 Dec 2026: "follow the checkout abandonment" — promote membership from the first email, as F3) ----------------
 # Layton, 10 Dec 2026: "softer: 5% off if you join as a member, and you don't need to pay to join. Then when they join, the member
 # flow (F2 Free) tries to convince them to join the Annual plan." So every non-Annual basket gets the free-membership band, any value.
-def soft_band(ctx, kicker="It's free to join. Become a member and get"):
-    join = band(kicker, "5%", "off member portal deals.",
-                [("Joining fee", "None"), ("Free shipping", "Over £30, not £50"), ("Loyalty points", "On this basket")],
-                "Join free, then check out", JOIN, outline=True,
-                note="Members log in to our member portal for member deals and their loyalty points.")
-    return f3web.is_free(ctx, f3web.free_band(ctx), join)
+soft_band = f3web.soft_band  # shared with F3 (Layton, 10 Dec 2026: soften F3 the same way)
 
 
 def e1(ctx):

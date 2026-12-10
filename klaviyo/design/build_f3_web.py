@@ -175,6 +175,16 @@ def free_band(ctx):
     return is_free(ctx, mine, join)
 
 
+def soft_band(ctx, kicker="It's free to join. Become a member and get"):
+    """Layton, 10 Dec 2026: "softer: 5% off if you join as a member and you don't need to pay to join; when they join, the member flow
+    (F2 Free) convinces them to go Annual." Every non-Annual basket, any value (F3 and F4). Free members see free_band's own version."""
+    join = band(kicker, "5%", "off member portal deals.",
+                [("Joining fee", "None"), ("Free shipping", "Over £30, not £50"), ("Loyalty points", "On this basket")],
+                "Join free, then check out", JOIN, outline=True,
+                note="Members log in to our member portal for member deals and their loyalty points.")
+    return is_free(ctx, free_band(ctx), join)
+
+
 # ---------------- Annual members ----------------
 def e1m(ctx):
     body = (head(f"Your basket's saved{name(ctx)}", "It's ready when you are.")
@@ -191,14 +201,15 @@ def e2m(ctx):
 # ---------------- Non-members, £300+ ----------------
 def e1hi(ctx):
     body = (head(f"Your basket's saved{name(ctx)}", "It's ready when you are.")
-            + basket_button(ctx) + annual_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
-    return shell(ctx, body, "It's ready when you are, and here's how to take 10% off it.")
+            + basket_button(ctx) + soft_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+    return shell(ctx, body, "It's ready when you are, and here's what membership gets you.")
 
 
 def e2hi(ctx):
-    body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose, and here's how to take 10% off.")
-            + basket_button(ctx, big=False) + checks(ctx) + annual_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
-    return shell(ctx, body, "We're happy to help you choose, and here's how to take 10% off.")
+    body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
+            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "Before you check out: it's free to join, and members get")
+            + good_to_know(ctx=ctx) + trust() + w.END)
+    return shell(ctx, body, "We're happy to help you choose. Your basket's below.")
 
 
 def e3h(ctx):
@@ -225,19 +236,20 @@ def e3h(ctx):
 # ---------------- Non-members, under £300 ----------------
 def e1lo(ctx):
     body = (head(f"Your basket's saved{name(ctx)}", "It's ready when you are.")
-            + basket_button(ctx) + free_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
-    return shell(ctx, body, "It's ready when you are.")
+            + basket_button(ctx) + soft_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+    return shell(ctx, body, "It's ready when you are, and here's what membership gets you.")
 
 
 def e2lo(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
-            + basket_button(ctx, big=False) + checks(ctx) + free_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "Before you check out: it's free to join, and members get")
+            + good_to_know(ctx=ctx) + trust() + w.END)
     return shell(ctx, body, "We're happy to help you choose. Your basket's below.")
 
 
 def e3lo(ctx):
     body = (head("Your basket's still here", "Pick up where you left off. We'll stop reminding you after this one.")
-            + basket_button(ctx, big=False) + free_band(ctx) + good_to_know(ctx=ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + soft_band(ctx, "Still thinking? It's free to join, and members get") + good_to_know(ctx=ctx) + trust() + w.END)
     return shell(ctx, body, "Your basket's still saved. Pick up where you left off.")
 
 
@@ -248,14 +260,14 @@ EMAILS = [
          subject="Your basket's saved", preview="It's ready when you are. If this month's 10% is unused, it can go on it.", slots=[]),
     dict(key="e2m", fn=e2m, name="E2 Members · Any questions?", timing="Annual members · next day 09:30", sender=BR,
          subject="Any questions about your basket?", preview="We're happy to help you choose. And if this month's 10% is unused, it can go on it.", slots=[]),
-    dict(key="e1hi", fn=e1hi, name="E1 £300+ · Join and save 10%", timing="Non-members, basket £300+ · 1 hour after checkout", sender=BR,
-         subject=SAVED, preview="It's ready when you are, and here's how to take 10% off it.", slots=[]),
+    dict(key="e1hi", fn=e1hi, name="E1 £300+ · Your basket's saved", timing="Non-members, basket £300+ · 1 hour after checkout", sender=BR,
+         subject=SAVED, preview="It's ready when you are, and here's what membership gets you.", slots=[]),
     dict(key="e2hi", fn=e2hi, name="E2 £300+ · Any questions?", timing="Non-members, basket £300+ · next day 09:30", sender=BR,
-         subject="Any questions before you buy?", preview="We're happy to help you choose, and here's how to take 10% off.", slots=[]),
+         subject="Any questions before you buy?", preview="We're happy to help you choose. Your basket's below.", slots=[]),
     dict(key="e3h", fn=e3h, name="E3 £300+ · From Alex", timing="Non-members, basket £300+ · day 3, 09:30", sender=ALEX,
          subject="Want a second opinion on that?", preview="Tell me your course and how you play and I'll tell you if it's the right one.", slots=[]),
-    dict(key="e1lo", fn=e1lo, name="E1 Under £300 · Join free", timing="Non-members, under £300 · 1 hour after checkout", sender=BR,
-         subject=SAVED, preview="It's ready when you are.", slots=[]),
+    dict(key="e1lo", fn=e1lo, name="E1 Under £300 · Your basket's saved", timing="Non-members, under £300 · 1 hour after checkout", sender=BR,
+         subject=SAVED, preview="It's ready when you are, and here's what membership gets you.", slots=[]),
     dict(key="e2lo", fn=e2lo, name="E2 Under £300 · Any questions?", timing="Non-members, under £300 · next day 09:30", sender=BR,
          subject="Any questions before you check out?", preview="We're happy to help you choose. Your basket's below.", slots=[]),
     dict(key="e3lo", fn=e3lo, name="E3 Under £300 · Last nudge", timing="Non-members, under £300 · day 3, 17:30", sender=BR,
