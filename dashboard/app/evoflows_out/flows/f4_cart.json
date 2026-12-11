@@ -4,7 +4,7 @@
  "version": 1,
  "description": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next day 09:30. Annual members: their monthly 10%. Everyone else: free membership (5% off member portal deals, nothing to pay); F2 Free then sells the Annual plan. No codes.",
  "trigger": {
-  "type": "cart_updated",
+  "type": "cart_abandoned",
   "when": {
    "field": "cart.total",
    "gte": 30

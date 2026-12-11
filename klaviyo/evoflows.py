@@ -354,7 +354,8 @@ def f4_flow():
         "description": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next "
                        "day 09:30. Annual members: their monthly 10%. Everyone else: free membership (5% off member portal deals, nothing to pay); "
                        "F2 Free then sells the Annual plan. No codes.",
-        "trigger": {"type": "cart_updated", "when": {"field": "cart.total", "gte": 30}},
+        # Evoflows' validator (11 Dec 2026): the cart trigger is "cart_abandoned" (FLOW_API v1 said "cart_updated", phase 2)
+        "trigger": {"type": "cart_abandoned", "when": {"field": "cart.total", "gte": 30}},
         # F3 takes over once they start a checkout; ask Luke for the exit on checkout started (FLOW_API has no such field yet)
         "entry": {"one_active_per_contact": True, "reentry_after_days": 7, "not_while_active_in": ["f3_checkout"]},
         "consent": "soft_opt_in",

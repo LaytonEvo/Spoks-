@@ -32,7 +32,7 @@ FIELD = {  # condition fields in plain words
 }
 OPS = {"eq": "is", "ne": "is not", "gt": "over", "gte": "at least", "lt": "under", "lte": "at most", "in": "is one of",
        "nin": "is none of", "contains": "includes", "not_contains": "doesn't include", "exists": "is set"}
-TRIGGER = {"checkout_abandoned": "When someone leaves a checkout without buying", "order_fulfilled": "When an order is fulfilled",
+TRIGGER = {"checkout_abandoned": "When someone leaves a checkout without buying", "cart_abandoned": "When someone leaves a basket without starting a checkout", "order_fulfilled": "When an order is fulfilled",
            "order_placed": "When an order is placed", "subscribed": "When someone subscribes to the mailing list"}
 BRANCH = {"variant_a": "A/B test: version A", "variant_b": "A/B test: version B", "annual": "Annual members", "big": "£300 or more", "small": "Under £300", "hardware": "Hardware",
           "everything_else": "Everything else", "everything": "Everything else", "other": "Not Annual members", "annual2": "Joined the Annual plan since Email 1", "other2": "Not Annual members"}
