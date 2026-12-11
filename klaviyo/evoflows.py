@@ -333,7 +333,7 @@ def f3_flow():
 
 
 def f4_flow():
-    """F4 Cart abandonment (8 Dec 2026). Needs Evoflows' cart events (FLOW_API: cart_updated, phase 2, gated on the cookie
+    """F4 Cart abandonment (8 Dec 2026). Needs Evoflows' cart events (trigger cart_abandoned; FLOW_API said cart_updated, phase 2, gated on the cookie
     pop-up fix). E1 at 3 hours for hardware carts, 1 hour otherwise (pack §3.4); E2 next day 09:30 by membership and basket value."""
     E4 = lambda k, i=None: E("f4", k, i)
     hardware = {"any": [{"field": "flags.has_trolley", "eq": True}, {"field": "flags.has_clubs", "eq": True},
@@ -354,7 +354,8 @@ def f4_flow():
         "description": "Baskets worth £30+ with no checkout started. E1 3 hours later for trolleys and clubs, 1 hour otherwise; E2 next "
                        "day 09:30. Annual members: their monthly 10%. Everyone else: free membership (5% off member portal deals, nothing to pay); "
                        "F2 Free then sells the Annual plan. No codes.",
-        "trigger": {"type": "cart_updated", "when": {"field": "cart.total", "gte": 30}},
+        # Evoflows only accepts cart_abandoned as the trigger (validation, 11 Dec 2026: cart_updated is "bad_trigger")
+        "trigger": {"type": "cart_abandoned", "when": {"field": "cart.total", "gte": 30}},
         # F3 takes over once they start a checkout; ask Luke for the exit on checkout started (FLOW_API has no such field yet)
         "entry": {"one_active_per_contact": True, "reentry_after_days": 7, "not_while_active_in": ["f3_checkout"]},
         "consent": "soft_opt_in",
