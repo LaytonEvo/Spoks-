@@ -1066,6 +1066,14 @@ def review_evo_diff(key: str, who=Depends(review_auth)):
 
 
 # ---------- go-live checks (read-only; switching flows on stays with Luke/Layton in the Evoflows admin) ----------
+@app.get("/review/evoflows/validate/{key}")
+def review_evo_validate(key: str, who=Depends(review_auth)):
+    """Read-only: ask Evoflows to validate a built flow (POST /flows/{key}/validate changes nothing), to see why an approve stopped."""
+    if key not in evoflows.manifest()["flows"]:
+        raise HTTPException(404)
+    return evoflows.validate_flow(key)
+
+
 @app.get("/review/golive/{flow}")
 def review_golive_gate(flow: str, who=Depends(review_auth)):
     try:
