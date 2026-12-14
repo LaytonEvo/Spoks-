@@ -147,7 +147,7 @@ E4_COMPARE = [(SHORT.get(a, a), '<span style="color:#56605b;">No</span>' if f ==
 def e4(ctx):
     body = (head("Two ways to pay less at Evolution Golf", "Both are memberships. One's free. If you've got a bigger buy in mind, the Annual plan takes more off it.")
             + band("Join the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
-                   [("Example: a £360 first order", "£36 off"), ("Price", "£36 a year")],
+                   [("Example: a £360 first order", "£36 off: the plan, paid for"), ("Price", "£36 a year")],
                    "Join the Annual plan", JOIN, note="The Annual plan renews yearly. Cancel from your member portal.")
             + h2("Free and the Annual plan, side by side")
             + compare(E4_COMPARE)
