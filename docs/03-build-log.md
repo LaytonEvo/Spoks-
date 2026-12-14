@@ -850,3 +850,6 @@ free_band carried its own join band that no one could reach (soft_band already s
 
 ## 14 Dec 2026 — Annual portal deals: exclusive, improved (no 15%)
 Layton: replace the Annual plan's "15% off member portal deals" with exclusive, improved portal deals. F1, F2 (fe2/fe3, all Annual emails; pe2 big figure "Better"), F3/F4 member emails, F9. QA facts updated. Rebuild renamed `deals_and_bands_14dec` (26 emails, includes the F3/F4 band fix).
+
+## 14 Dec 2026 — editor shows who sees each branch
+Layton: the renewal email's branches ran together in the editor. Control tokens now show as labelled chips ("If it renews automatically:", "Otherwise:", "If the details are missing:", "End"); data checks (`with`) stay hidden. Customers were never affected (Go renders one branch). No new drafts needed.

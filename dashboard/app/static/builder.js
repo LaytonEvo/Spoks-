@@ -11,7 +11,7 @@ const PH_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http
 
 function bTokLabel(t) {
   const inner = t.replace(/^\{\{-?\s*|\s*-?\}\}$/g, "");
-  const map = { ".discount_code": "their 5% code", ".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "qty", ".line_total": "line price", ".price": "price",
+  const map = { ".discount_code": "their 5% code", ".renews_on": "renewal date", ".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "qty", ".line_total": "line price", ".price": "price",
     ".Tx.Data.total": "basket total", ".Tx.Data.order.first_item.title": "product name", ".Tx.Data.recovery_url": "basket link" };
   if (inner.includes("(index .Tx.Data.items 0).title")) return "product name";
   return map[inner] || inner.replace(".Tx.Data.", "").replace(/_/g, " ");
@@ -27,13 +27,13 @@ function textToSubj(t) { let s = t; for (const [label, tok] of B.subjMap) s = s.
 
 function blockHtml(b) { return b.segs.map((x) => x[1]).join(""); }
 function displayHtml(b, bi) {
-  return b.segs.map(([k, v], si) => {
+  return b.segs.map(([k, v, label], si) => {
     if (k === "tag") {
       let out = dsFill(v, B.vals).replace(/src="\{\{[^"]*\}\}"/g, `src="${PH_IMG}"`).replace(/href="[^"]*"/g, 'href="#"');
       if (/^<img\b/i.test(v) && /src="https?:/.test(v) && !/eg-email-logo/.test(v)) out = out.replace(/^<img/i, `<img data-img="${bi}:${si}" title="Click to swap this image"`);
       return out;
     }
-    if (k === "ctl") return "";
+    if (k === "ctl") return label ? `<span class="ctlchip" contenteditable="false" title="Only some customers see the words after this">${esc(label)}</span>` : "";
     if (k === "tok") return `<span class="tokchip" contenteditable="false" title="Filled in for each customer">${esc(bTokLabel(v))}</span>`;
     return `<span class="edt" contenteditable="true" spellcheck="true" data-b="${bi}" data-s="${si}">${esc(unesc(v))}</span>`;
   }).join("");

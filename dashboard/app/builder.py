@@ -142,7 +142,23 @@ def unwrap(block):
 GO_FIELD = {"is_annual": "annual member", "is_free_member": "Free member", "is_member": "member (Free or annual)",
             "has_trolley": "has a trolley", "has_motocaddy_trolley": "has a Motocaddy trolley", "has_electric_trolley": "has an electric trolley", "has_clubs": "has clubs",
             "has_used_clubs": "has used clubs", "has_hardware": "has a trolley, clubs or used clubs", "has_shoes": "has shoes",
-            "first_name": "we have their first name", "items": "the basket has items", "preferences_url": "a preferences page exists"}
+            "first_name": "we have their first name", "auto_renew": "it renews automatically", "renews_on": "we know the date",
+            "discount_code": "they have a code", "items": "the basket has items", "preferences_url": "a preferences page exists"}
+
+
+def ctl_label(word, rest, stack):
+    """Editor label for one control token; `stack` tracks the open if/with/range blocks of the segment list."""
+    if word in ("if", "with", "range"):
+        stack.append(word)
+        return f"If {go_label(rest)}:" if word == "if" else ("For each item:" if word == "range" else "")
+    top = stack[-1] if stack else "if"
+    if word == "else":
+        if rest.startswith("if "):
+            return f"Otherwise, if {go_label(rest[3:])}:"
+        return "If the details are missing:" if top == "with" else "Otherwise:"
+    if stack:
+        stack.pop()
+    return "" if top == "with" else "End"
 
 
 def go_label(expr):
@@ -183,16 +199,18 @@ def block_meta(b):
 
 
 def segments(b):
-    """The block as [kind, value] parts: "tag" and control tokens are locked; "text" is editable; "tok" shows as a chip."""
-    out = []
+    """The block as [kind, value] parts: "tag" and control tokens are locked; "text" is editable; "tok" shows as a chip.
+    Control tokens carry a third item, a plain label for the editor (Layton, 14 Dec 2026: the renewal email's branches ran
+    together into one sentence). `with` (a data check) and its `end` get "" (hidden); its `else` is the missing-data fallback."""
+    out, stack = [], []
     for part in SEG.split(b):
         if not part:
             continue
         if part.startswith("<"):
             out.append(["tag", part])
         elif part.startswith("{{"):
-            ctl = re.match(r"\{\{-?\s*(if|else|end|range|with)\b", part)
-            out.append(["ctl" if ctl else "tok", part])
+            ctl = re.match(r"\{\{-?\s*(if|else|end|range|with)\b\s*(.*?)\s*-?\}\}", part, re.S)
+            out.append(["ctl", part, ctl_label(ctl.group(1), ctl.group(2), stack)] if ctl else ["tok", part])
         elif part.strip():
             out.append(["text", part])
         else:
@@ -200,7 +218,7 @@ def segments(b):
     return out
 
 
-TOK_LABEL = {".discount_code": "their 5% code", ".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "quantity", ".line_total": "line price",
+TOK_LABEL = {".discount_code": "their 5% code", ".renews_on": "renewal date", ".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "quantity", ".line_total": "line price",
              ".price": "price", ".Tx.Data.total": "basket total", ".Tx.Data.order.first_item.title": "product name",
              ".image": "product photo", ".Tx.Data.recovery_url": "basket link", ".Tx.Data.unsubscribe_url": "unsubscribe link"}
 
