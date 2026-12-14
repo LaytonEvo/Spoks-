@@ -50,9 +50,10 @@ async function renderBuilder() {
 async function loadBuilder(key) {
   const d = await api(`/api/builder/${encodeURIComponent(key)}`);
   // open the preview on the audience the email is sent to: F2 Free emails go to Free members, F2 Annual to annual members
-  if (key !== B.key) B.audience = /^f2_fe/.test(key) ? "free" : /^f2_p/.test(key) ? "annual" : "non";
+  if (key !== B.key) B.audience = null;
   Object.assign(B, { key, doc: d, blocks: d.editing.blocks.map((x) => ({ src: x.src, segs: x.segments, meta: x.meta, set: x.settings, cond: x.cond || "" })), subject: subjToText(d.editing.subject),
     preview: d.editing.preview_text, from: d.editing.from_name, dirty: false, sel: null, overrides: d.design.overrides || {}, hist: [], fut: [], typing: null });
+  if (!B.audience || (d.audiences && !d.audiences.includes(B.audience))) B.audience = (d.audiences || ["non"])[0];
   bTheme();
   try { B.comments = (await api(`/api/builder/${encodeURIComponent(key)}/comments`)).comments; } catch (err) { B.comments = []; }
 }
@@ -93,17 +94,19 @@ function quickChecks() {
 function drawBuilder() {
   const d = B.doc, f = flowOf(B.key), ed = d.editing;
   const st = { "approved build": ["skip", B.key.endsWith("_b") ? "Test version B, not edited yet" : "Approved build"], draft: ["todo", "Draft, waiting for approval"], approved: ["draft", "Approved, not published"], published: ["live", "Published"] }[ed.status] || ["skip", ed.status];
-  const vrow = (v) => `<li><b>v${v.n}</b> <span class="stat ${{ draft: "todo", approved: "draft", published: "live" }[v.status] || "skip"}">${esc(v.status)}</span>
+  const VSTAT = { replaced: "older draft (replaced)", superseded: "was live before", draft: "draft", approved: "approved", published: "live now" };
+  const vrow = (v) => `<li><b>v${v.n}</b> <span class="stat ${{ draft: "todo", approved: "draft", published: "live" }[v.status] || "skip"}">${esc(VSTAT[v.status] || v.status)}</span>
       <span class="muted small">saved by ${esc(v.by)} ${esc((v.at || "").slice(0, 16).replace("T", " "))}${v.approved_by ? ` · approved by ${esc(v.approved_by)}` : ""}${v.published_by ? ` · published by ${esc(v.published_by)} ${esc((v.published_at || "").slice(0, 16).replace("T", " "))}` : ""}</span>
       <span class="bv-actions"><button type="button" class="link-btn" data-bv-preview="${v.n}">Preview</button>
-      ${v.status === "draft" || v.status === "replaced" ? `<button type="button" class="link-btn" data-bv-approve="${v.n}">Approve</button>` : ""}
+      ${v.status === "draft" ? `<button type="button" class="link-btn" data-bv-approve="${v.n}">Approve</button>` : ""}
       ${v.status === "approved" || (v.status === "superseded" && v.approved_by) ? `<button type="button" class="link-btn" data-bv-publish="${v.n}">${v.status === "superseded" ? "Publish again" : "Publish"}</button>` : ""}</span></li>`;
   const qc = B.dirty ? quickChecks() : [], checks = B.dirty ? { errors: [], warnings: [] } : d.checks || { errors: [], warnings: [] };
   $("#main").innerHTML = `
     <p class="eyebrow">${f ? `<a href="#flow/${esc(f.id)}">← ${esc(f.name)}</a> · ` : ""}<a href="#emails">All emails</a></p>
     <div class="flow-head"><div><h1>${esc(d.name)} <span class="stat ${st[0]}">${esc(st[1])}${ed.n ? ` · v${ed.n}` : ""}</span></h1>
       ${d.custom ? `<p class="flag medium" style="max-width:90ch">A new email: not used by any flow yet. Once published, a flow can send it by its key <code>${esc(B.key)}</code>.</p>` : ""}
-      <p class="meta">Edit the words in place, move or remove blocks, add brand blocks. Save makes a draft; it goes to customers only after it's approved and published.${d.published_n ? ` Customers currently get v${d.published_n}.` : " Customers currently get the approved build."}</p></div></div>
+      <p class="meta">Edit the words in place, move or remove blocks, add brand blocks. Save makes a draft; it goes to customers only after it's approved and published.${d.published_n ? ` Customers currently get v${d.published_n}.` : " Customers currently get the approved build."}</p>
+      <p class="meta"><b>Sent to:</b> ${esc((d.audiences || []).map((a) => ({ non: "customers who aren't members", free: "Free members", annual: "Annual members" })[a]).join(", "))}.</p></div></div>
     <div class="b-fields panel">
       <label>Subject line <input id="b-subject" value="${esc(B.subject)}" maxlength="200"></label>
       <label>Preview text <input id="b-preview" value="${esc(B.preview)}" maxlength="250"></label>
@@ -111,7 +114,7 @@ function drawBuilder() {
       <p class="muted small">Words in [brackets] are filled in for each customer and can't be edited.</p>
     </div>
     <div class="b-bar">
-      <div class="seg seg-light" id="b-mode">${[["edit", "Edit"], ["non", "Preview: not a member"], ["free", "Free member"], ["annual", "Annual member"]].map(([k, l]) => `<button type="button" data-bmode="${k}" aria-pressed="${(B.mode === "edit" ? "edit" : B.audience) === k}">${l}</button>`).join("")}</div>
+      <div class="seg seg-light" id="b-mode">${[["edit", "Edit"], ["non", "Preview: not a member"], ["free", "Free member"], ["annual", "Annual member"]].map(([k, l]) => { const off = k !== "edit" && d.audiences && !d.audiences.includes(k); return `<button type="button" data-bmode="${k}" aria-pressed="${(B.mode === "edit" ? "edit" : B.audience) === k}" ${off ? `disabled title="${esc(l.replace("Preview: ", ""))}: they don't get this email"` : ""}>${l}</button>`; }).join("")}</div>
       <div class="seg seg-light" id="b-width"><button type="button" data-bw="600" aria-pressed="${B.width === "600"}">Desktop</button><button type="button" data-bw="375" aria-pressed="${B.width === "375"}">Phone</button></div>
       <span class="b-undo"><button type="button" class="btn-line" id="b-undo" title="Undo (Ctrl+Z)" ${B.hist.length ? "" : "disabled"}>↶ Undo</button><button type="button" class="btn-line" id="b-redo" title="Redo (Ctrl+Shift+Z)" ${B.fut.length ? "" : "disabled"}>↷ Redo</button></span>
       <button type="button" class="btn" id="b-save" ${B.dirty ? "" : "disabled"}>Save draft</button>
@@ -120,7 +123,7 @@ function drawBuilder() {
     <div class="b-wrap">
       <div class="b-canvas" id="b-canvas" style="max-width:${B.width}px"></div>
       <aside class="b-side">
-        ${checks.errors.length || checks.warnings.length || qc.length ? `<div class="panel"><h3>Checks</h3>${checks.errors.map((x) => `<div class="flag high">${esc(x)}</div>`).join("")}${[...new Set([...checks.warnings, ...qc])].map((x) => `<div class="flag medium">${esc(x)}</div>`).join("")}</div>` : ""}
+        ${checks.errors.length || checks.warnings.length || qc.length ? `<div class="panel"><h3>Checks <span class="muted small">on v${ed.n || "build"} (${B.dirty ? "your unsaved changes" : esc(st[1].toLowerCase())})</span></h3>${checks.errors.map((x) => `<div class="flag high">${esc(x)}</div>`).join("")}${[...new Set([...checks.warnings, ...qc])].map((x) => `<div class="flag medium">${esc(x)}</div>`).join("")}</div>` : ""}
         <div id="b-setp">${bSettingsPanel()}</div>
         <div id="b-aip">${bAiPanel()}</div>
         <div id="b-comp">${bCommentsPanel()}</div>
@@ -144,7 +147,9 @@ function drawCanvas() {
   if (!c) return;
   c.style.maxWidth = B.width + "px";
   if (B.mode !== "edit") {
-    c.innerHTML = `<iframe id="b-frame" title="Preview" sandbox="" style="width:${B.width}px;height:1400px;border:0;background:#fff"></iframe>`;
+    const ed = B.doc.editing, pub = B.doc.published_n;
+    const banner = B.previewN != null && B.previewN !== ed.n ? `<p class="flag medium">Previewing v${B.previewN} (an older version). You're editing v${ed.n}${pub ? `; customers get v${pub}` : ""}. <button type="button" class="link-btn" id="b-back-current">Back to v${ed.n}</button></p>` : "";
+    c.innerHTML = banner + `<iframe id="b-frame" title="Preview" sandbox="" style="width:${B.width}px;height:1400px;border:0;background:#fff"></iframe>`;
     previewInto($("#b-frame"), B.previewN != null ? { n: B.previewN } : { html: B.blocks.map(wrapHtml).join(""), overrides: B.overrides });
     return;
   }
@@ -153,7 +158,7 @@ function drawCanvas() {
     const s = b.set || DEF_SET, nc = B.comments.filter((c) => !c.resolved && !c.reply_to && c.block === blockLabel(b)).length;
     const st = `padding:${s.pt}px 0 ${s.pb}px 0;${s.bg === "s" ? `background:${B.vals["c:stone"] || "#F1F3F1"};` : ""}${s.al === "c" ? "text-align:center;" : ""}`;
     return `<div class="bblock${B.sel === i ? " sel" : ""}" data-bi="${i}">
-      <div class="bblock-bar"><span class="bdrag" draggable="true" data-drag="${i}" title="Drag to move">⠿</span><span class="bk">${esc(b.meta.kind)}</span>${b.meta.only_if ? `<span class="bcond">Only if: ${esc(b.meta.only_if)}</span>` : ""}${b.cond ? `<span class="bcond aud">Only: ${esc(condLabel(b.cond))}</span>` : ""}${nc ? `<span class="bcom" title="Open comments">💬 ${nc}</span>` : ""}
+      <div class="bblock-bar"><span class="bdrag" draggable="true" data-drag="${i}" title="Drag to move">⠿</span><span class="bk">${esc(b.meta.kind)}</span>${b.meta.only_if ? `<span class="bcond">Only if: ${esc(b.meta.only_if)}</span>` : ""}${b.cond ? `<span class="bcond aud">Only if: ${esc(condLabel(b.cond))}</span>` : ""}${nc ? `<span class="bcom" title="Open comments">💬 ${nc}</span>` : ""}
         <span class="bctl"><button type="button" data-bop="up" data-bi="${i}" title="Move up" ${i === 0 ? "disabled" : ""}>↑</button><button type="button" data-bop="down" data-bi="${i}" title="Move down" ${i === B.blocks.length - 1 ? "disabled" : ""}>↓</button>
         ${fixed ? "" : `<button type="button" data-bop="dup" data-bi="${i}" title="Duplicate">⧉</button><button type="button" data-bop="del" data-bi="${i}" title="Remove">✕</button>`}</span></div>
       <div style="${st}"><table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" style="width:100%;background:transparent"><tbody>${displayHtml(b, i)}</tbody></table></div></div>`;
@@ -235,7 +240,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const m = e.target.closest("[data-bmode]");
-  if (m) { if (m.dataset.bmode === "edit") B.mode = "edit"; else { B.mode = "preview"; B.audience = m.dataset.bmode; B.previewN = null; } drawBuilder(); return; }
+  if (m) { if (m.dataset.bmode === "edit") B.mode = "edit"; else { B.mode = "preview"; B.audience = m.dataset.bmode; } if (m.dataset.bmode === "edit") B.previewN = null; drawBuilder(); return; }
   const w = e.target.closest("[data-bw]");
   if (w) { B.width = w.dataset.bw; drawBuilder(); return; }
   if (e.target.id === "b-save") {
@@ -248,6 +253,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const pv = e.target.closest("[data-bv-preview]");
+  if (e.target.closest && e.target.closest("#b-back-current")) { B.previewN = null; drawBuilder(); return; }
   if (pv) { B.mode = "preview"; B.previewN = +pv.dataset.bvPreview; drawBuilder(); window.scrollTo({ top: $("#b-canvas").offsetTop - 80 }); return; }
   const ap = e.target.closest("[data-bv-approve]"), pu = e.target.closest("[data-bv-publish]");
   if (ap || pu) {

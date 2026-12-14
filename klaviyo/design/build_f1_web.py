@@ -52,7 +52,7 @@ def free_band(pad="32px 0 0"):
     # Layton (9 Dec, F3): "5% off will be the converter". QA (9 Dec): say plainly it's off member-only deals, not off their order.
     # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member (Layton, 14 Dec: no expiry)
     return band("Become a free member and get", "5%", "off your first order as a member.",
-                [("Costs", "Nothing to join"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30 (usually £50)"),
+                [("Joining fee", "Free"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30 (usually £50)"),
                  ("Loyalty points", "On every order")],
                 "Join free", JOIN, pad=pad, note=CODE_NOTE)
 
@@ -60,7 +60,7 @@ def free_band(pad="32px 0 0"):
 def trust_band(pad="32px 0 0"):
     """E2 (QA 9 Dec): don't repeat E1's free-membership band the next day; reassure instead. Trustpilot figures as of 9 Dec 2026."""
     return band("Shop with confidence", f3web.TP_SCORE, f"out of 5 from {f3web.TP_COUNT} reviews on Trustpilot.",
-                [("Reviews", f'<a href="{f3web.TP_URL}" style="color:#a7e3c3;">Read them</a>'), ("Free UK shipping", "Over £50"),
+                [("Reviews", f'<a href="{f3web.TP_URL}" style="color:#a7e3c3;">Read them</a>'), ("Free UK shipping", "Over £50 (£30 for members)"),
                  ("Membership", "Free to join")], "Shop now", URL["shop"], pad=pad)
 
 
@@ -69,7 +69,7 @@ def trust_band(pad="32px 0 0"):
 # benefits should be promoted too." So: say what membership is first, then both ways in, each with its full list (plans page facts).
 ANNUAL_ROWS = [("Off your first order on the plan", "10%"), ("Then one order every month", "10% off"), ("Member portal deals", "Exclusive, improved"),
                ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"), ("Loyalty points", "1.25x points"),
-               ("Partner perks", "Yes"), ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")]
+               ("Partner perks", "Included"), ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")]
 
 
 def e1(ctx):
@@ -79,11 +79,11 @@ def e1(ctx):
                    "<b>Evolution Golf membership</b>. Members get a login to our member portal, where you'll find extra deals "
                    "and your loyalty points. There are two ways in.", "20px 40px 0")
             + band("Way 1 · Become a free member and get", "5%", "off your first order as a member.",
-                   [("Costs", "Nothing to join"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"),
+                   [("Joining fee", "Free"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"),
                     ("Loyalty points", "On every order")],
                    "Join free", JOIN, note=CODE_NOTE + " Without membership, free UK shipping starts at £50.")
             + h2("Way 2 · The Annual plan")
-            + para("Our full membership, for when you're buying more. Everything in Free, plus the list below. Its 10% first-order discount replaces Free's 5% code.", "10px 40px 0")
+            + para("Our full membership, for when you're buying more. Everything in Free, plus the list below. Join on the Annual plan and your first order gets 10% off instead of 5%.", "10px 40px 0")
             + w.facts(ANNUAL_ROWS)
             + para("The Annual plan renews yearly. Cancel from your member portal.", "12px 40px 0", TEXT, 15)
             + para(link("Join the Annual plan →", JOIN), "12px 40px 0")
@@ -142,12 +142,12 @@ def e3(ctx):
 
 
 # ---------------- E4 · Two ways to pay less (non-members only) ----------------
-SHORT = {"One entry a month": "One a month", "Giveaway": "Giveaway entry", "+5% after 60 days": "+5%", "Trade-in bonus": "Trade-in bonus (after 60 days)"}
-E4_COMPARE = [(SHORT.get(a, a), '<span style="color:#56605b;">No</span>' if f == "Not included" else f, SHORT.get(b, b)) for a, f, b in w.COMPARE]
+SHORT = {"Giveaway": "Giveaway entry", "+5% after 60 days": "+5%", "Trade-in bonus": "Trade-in bonus (after 60 days)"}
+E4_COMPARE = [(SHORT.get(a, a), '<span style="color:#56605b;">Not included</span>' if f == "Not included" else f, SHORT.get(b, b)) for a, f, b in w.COMPARE]
 def e4(ctx):
     body = (head("Two ways to pay less at Evolution Golf", "Both are memberships. One's free. If you've got a bigger buy in mind, the Annual plan takes more off it.")
             + band("Join the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
-                   [("Example: a £360 first order", "£36 off: the plan, paid for"), ("Price", "£36 a year")],
+                   [("A £360 first order", "£36 off: your plan paid for"), ("Price", "£36 a year")],
                    "Join the Annual plan", JOIN, note="The Annual plan renews yearly. Cancel from your member portal.")
             + h2("Free and the Annual plan, side by side")
             + compare(E4_COMPARE)

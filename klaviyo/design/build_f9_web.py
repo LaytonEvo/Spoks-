@@ -95,7 +95,7 @@ def membership(ctx, offer):
                        f"points (no store credit on Free). {link('Join free', JOIN)}", "20px 40px 0", TEXT, 15))
     else:
         none = (band("Become a free member and get", "5%", "off your first order as a member.",
-                     [("Costs", "Nothing to join"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
+                     [("Joining fee", "Free"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
                      note=PORTAL_LINE + " Without membership, free UK shipping starts at £50.")
                 + para(f"Buying more? The Annual plan (£36 a year) takes 10% off your first order on the plan, then 10% off one order every month. "
                        f"{link('See both plans', JOIN)}", "20px 40px 0", TEXT, 15))
@@ -201,7 +201,7 @@ def e1e(ctx, offer=True):
 def rem(ctx):
     body = (head("Get 10% of your order back", "Join the Annual plan within 14 days of ordering and our team adds 10% of your order to your "
                  "account as store credit. Here's everything else the plan includes.")
-            + band("Join the Annual plan and get", "10%", "off one order every month, from the day you join",
+            + band("Join the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
                    [r for r in ANNUAL_ROWS if r[0] != "Then every month"], "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
             + para(f"Not for you? Free membership costs nothing: 5% off your first order as a member, exclusive deals in your member portal and free shipping over £30. "
                    f"{link('Join free', JOIN)}", "24px 40px 0", TEXT, 15)

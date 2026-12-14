@@ -147,18 +147,30 @@ GO_FIELD = {"is_annual": "annual member", "is_free_member": "Free member", "is_m
 
 
 def ctl_label(word, rest, stack):
-    """Editor label for one control token; `stack` tracks the open if/with/range blocks of the segment list."""
+    """Editor label for one control token; `stack` tracks the open if/with/range blocks of the segment list.
+    `with` is a data check: hidden, its else reads "If the details are missing:". An `end` reads "Everyone again:" when it
+    closes the last visible choice, else names the choice it closes (UX review, 14 Dec 2026)."""
     if word in ("if", "with", "range"):
-        stack.append(word)
+        stack.append({"w": word, "what": go_label(rest) if word == "if" else "", "else": False})
         return f"If {go_label(rest)}:" if word == "if" else ("For each item:" if word == "range" else "")
-    top = stack[-1] if stack else "if"
+    top = stack[-1] if stack else {"w": "if", "what": "", "else": False}
     if word == "else":
+        top["else"] = True
         if rest.startswith("if "):
             return f"Otherwise, if {go_label(rest[3:])}:"
-        return "If the details are missing:" if top == "with" else "Otherwise:"
+        if top["w"] == "with":  # nested data checks: the inner fallback and the outer one each get their own wording
+            return "If some details are missing:" if any(x["w"] == "with" for x in stack[:-1]) else "If the details are missing:"
+        return "Otherwise:"
     if stack:
         stack.pop()
-    return "" if top == "with" else "End"
+    outer = [x for x in stack if x["w"] != "with" or x["else"]]
+    if top["w"] == "with" and not top["else"]:
+        return ""
+    if any(x["w"] == "with" and not x["else"] for x in stack) and not outer:
+        return ""  # a with's fallback may still follow: its own end says "Everyone again"
+    if top["w"] == "range":
+        return "End of the item list"
+    return "Everyone again:" if not outer else (f"End of \u201cif {top['what']}\u201d" if top["what"] else "End")
 
 
 def go_label(expr):
@@ -178,12 +190,28 @@ def go_label(expr):
     return GO_FIELD.get(name, name.replace("_", " "))
 
 
+def _whole_block_if(rest):
+    """True if the `if` just before `rest` has no top-level else and its end closes the block."""
+    depth = 1
+    for m in re.finditer(r"\{\{-?\s*(if|with|range|else|end)\b.*?-?\}\}", rest, re.S):
+        w = m.group(1)
+        if w in ("if", "with", "range"):
+            depth += 1
+        elif w == "else" and depth == 1:
+            return False
+        elif w == "end":
+            depth -= 1
+            if depth == 0:
+                return not re.sub(r"<[^>]+>", "", rest[m.end():]).strip()
+    return False
+
+
 def block_meta(b):
     s = b.lstrip()
     conds = []
     while True:
         m = re.match(r"\{\{-?\s*if (.+?)\s*-?\}\}", s, re.S)
-        if not m:
+        if not m or not _whole_block_if(s[m.end():]):  # an if with an else isn't a condition on the whole block (UX review, 14 Dec)
             break
         conds.append(go_label(m.group(1)))
         s = s[m.end():].lstrip()
@@ -592,7 +620,7 @@ def doc(key):
     head, blocks, tail = split(_ht(start))
     br = design.brand()
     opts = design.theme_doc()["options"]
-    return {"key": key, "name": cur["name"], "senders": SENDERS, "published_n": rec.get("published"),
+    return {"key": key, "name": cur["name"], "senders": SENDERS, "published_n": rec.get("published"), "audiences": audiences(key),
             "design": {"brand": br, "overrides": start.get("overrides") or {}, "options": opts,
                        "stacks": design.stacks()},
             "editing": {"n": start["n"], "status": start["status"], "subject": start["subject"], "preview_text": start["preview_text"],
@@ -746,7 +774,9 @@ def approve(key, n, who):
         c = checks(_final(v), v["subject"], key)
         if c["errors"]:
             raise ValueError("Fix these first: " + " ".join(c["errors"]))
-        if v["status"] not in ("draft", "superseded", "replaced"):
+        if v["status"] == "replaced":
+            raise ValueError(f"Version {n} is an older draft that a newer one replaced. Open the newest draft instead.")
+        if v["status"] not in ("draft", "superseded"):
             raise ValueError(f"Version {n} is {v['status']}.")
         v.update(status="approved", approved_by=who, approved_at=_now())
         _save(key, rec)
@@ -810,12 +840,67 @@ def test(key, n, to, who):
     return {"status": st, "response": res}
 
 
+AUDIENCE_NAME = {"non": "Customers who aren't members", "free": "Free members", "annual": "Annual members"}
+
+
+def audiences(key):
+    """Which preview audiences can actually get this email, from the flow definitions: a split branch on flags.is_annual = true
+    holds the Annual members' emails and its sibling branches go to everyone else; F2 Free/Annual go to their own tier.
+    (Layton, 14 Dec 2026: previewing F3 E1 as an Annual member showed the non-member email, which they never get.)"""
+    k = key.split("__")[0]
+    if k.startswith("f2_fe"):
+        return ["free"]
+    if k.startswith("f2_p"):
+        return ["annual"]
+
+    def walk(steps):
+        for st in steps or []:
+            if st.get("type") == "split":
+                brs = st.get("branches") or []
+                annual = [b for b in brs if (b.get("when") or {}).get("field") == "flags.is_annual" and (b.get("when") or {}).get("eq") is True]
+                for b in brs:
+                    if any(t == k for t in _templates(b.get("steps"))):
+                        if annual:
+                            return ["annual"] if b in annual else ["non", "free"]
+                        return walk(b.get("steps"))
+            elif st.get("type") == "email" and st.get("template") == k:
+                return None
+        return None
+
+    for f in sorted((OUT / "flows").glob("*.json")):
+        try:
+            got = walk(json.loads(f.read_text()).get("steps"))
+        except Exception:
+            got = None
+        if got:
+            return got
+    return ["non", "free", "annual"]
+
+
+def _templates(steps):
+    for st in steps or []:
+        if st.get("type") == "email":
+            yield st.get("template")
+        for b in st.get("branches") or []:
+            yield from _templates(b.get("steps"))
+
+
+def _not_sent(key, audience):
+    who = ", ".join(AUDIENCE_NAME[a] for a in audiences(key))
+    return (f'<!doctype html><html><body style="margin:0;background:#f3f5f4;font:16px/24px Arial,Helvetica,sans-serif;color:#16201b;">'
+            f'<div style="max-width:520px;margin:60px auto;padding:28px 32px;background:#fff;border-radius:16px;">'
+            f'<p style="margin:0;font-weight:700;font-size:18px;">{AUDIENCE_NAME[audience]} don\'t get this email.</p>'
+            f'<p style="margin:10px 0 0;">The flow sends it to: {htmllib.escape(who)}. Pick one of those to preview it.</p></div></body></html>')
+
+
 def preview(key, n=None, audience="non", html_t=None, overrides=None, theme=None, basket="electric"):
     """html_t: tokenised blocks from the editor (with head/tail); theme: a whole theme (brand theme drafts)."""
     if html_t is None:
         rec = _load(key)
         v = live(key) if n is None else (base(key) if n == 0 else _version(rec, n))
         html_t, overrides = _ht(v), v.get("overrides") if overrides is None else overrides
+    if audience in AUDIENCE_NAME and audience not in audiences(key):
+        return _not_sent(key, audience)
     th = design.merge(theme if theme is not None else design.brand(), overrides or {})
     data = sample(audience, basket=basket, path=path_of(key))
     if key in PERSONAL_CODE:  # an example of the member's own code (a real one comes on the membership event)

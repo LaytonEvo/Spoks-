@@ -138,7 +138,7 @@ def checks(ctx, neither=True):
     out = ctx.when(f3.has(f3.TROLLEYS), trolley, "the basket has a trolley") + ctx.when(f3.has(f3.CLUBS), clubs, "the basket has new clubs")
     if neither and ctx.live:
         out += ("{% if " + f3.has_none(f3.TROLLEYS + f3.CLUBS) + " %}"
-                + para("Not sure about size or which one to pick? Reply to this email and a golfer on our team will help.", "28px 40px 0")
+                + para("Not sure which one to pick? Reply to this email and a golfer on our team will help.", "28px 40px 0")
                 + "{% endif %}")
     return out
 
@@ -171,7 +171,7 @@ def free_band(ctx):
     # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member, kept in the portal under Codes.
     # Layton, 14 Dec: Free gets exclusive deals in the portal (no 5% on them). Members who joined before 12 Dec may have no code,
     # so the band only says it can go on this basket if it's in their portal. 9 Dec QA: no claim about this basket's shipping.
-    return band("As a free member, you get", "5%", "off your first order as a member. If your code is in your member portal, under Codes, it can go on this basket.",
+    return band("Free members get", "5%", "off a first order as a member. Check Codes in your member portal: if there's an unused code there, it can go on this basket.",
                 [("Free shipping", "Over £30"), ("Member deals", "Exclusive, in your portal"), ("This basket", "Earns loyalty points")],
                 "Open my member portal", PORTAL, outline=True)
 
@@ -181,7 +181,7 @@ def soft_band(ctx, kicker="It's free to join. Become a member and get"):
     (F2 Free) convinces them to go Annual." Every non-Annual basket, any value (F3 and F4). Free members see free_band's own version.
     14 Dec 2026: the 5% is now the new member's first-order code (Luke, 12 Dec), so it can go on the basket they left."""
     join = band(kicker, "5%", "off your first order as a member. It can go on this basket.",
-                [("Joining fee", "None"), ("Member deals", "Exclusive, in your portal"), ("Member shipping", "Free over £30")],
+                [("Joining fee", "Free"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30")],
                 "Join free, then check out", JOIN, outline=True, note=CODE_NOTE)
     return is_free(ctx, free_band(ctx), join)
 
@@ -258,7 +258,7 @@ BR, ALEX = "⛳ Evolution Golf", "Alex at Evolution Golf"
 SAVED = "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}"
 EMAILS = [
     dict(key="e1m", fn=e1m, name="E1 Members · Your basket's saved", timing="Annual members · 1 hour after checkout", sender=BR,
-         subject="Your basket's saved", preview="It's ready when you are. If this month's 10% is unused, it can go on it.", slots=[]),
+         subject=SAVED, preview="It's ready when you are. If this month's 10% is unused, it can go on it.", slots=[]),
     dict(key="e2m", fn=e2m, name="E2 Members · Any questions?", timing="Annual members · next day 09:30", sender=BR,
          subject="Any questions about your basket?", preview="We're happy to help you choose. And if this month's 10% is unused, it can go on it.", slots=[]),
     dict(key="e1hi", fn=e1hi, name="E1 £300+ · Your basket's saved", timing="Non-members, basket £300+ · 1 hour after checkout", sender=BR,

@@ -179,11 +179,11 @@ def compare(rows, pad="14px 40px 0"):
 # portal under Codes; later: Free gets exclusive portal deals, no 5% on them). A paid join swaps an unused 5% code for the 10%.
 COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "Exclusive", "Exclusive, improved"),
            ("Free shipping", "Over £30", "Over £10"), ("Free returns", "Not included", "Four a year"), ("Giveaway", "Not included", "One entry a month"),
-           ("Loyalty points", "1x", "1.25x"), ("Partner perks", "Not included", "Yes"), ("Trade-in bonus", "Not included", "+5% after 60 days"),
+           ("Loyalty points", "1x", "1.25x"), ("Partner perks", "Not included", "Included"), ("Trade-in bonus", "Not included", "+5% after 60 days"),
            ("Price", "Free", "£36 a year")]
 
 
-FREE_ROWS = [("Member deals", "Exclusive, in your portal"), ("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")]
+FREE_ROWS = [("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")]
 CODE_NOTE = "Your code is in your member portal, under Codes. One use, on your first order as a member. It can't be combined with other discounts and it doesn't expire."
 CODE_IF, CODE_END, CODE_VALUE = "<!--EVO_CODE_IF-->", "<!--EVO_CODE_END-->", "<!--EVO_CODE_VALUE-->"
 
@@ -241,8 +241,8 @@ def fe3(ctx):
                      ("More points, a monthly giveaway and partner perks",
                       "1.25x loyalty points, one giveaway entry every month, partner perks, and +5% on trade-ins once you've been a member for 60 days.")],
                     "16px 40px 0")
-            + band("Upgrade to the Annual plan and get", "10%", "off one order every month, all year",
-                   [("First order on the plan", "10% off"), ("Free shipping", "Over £10"), ("Price", "£36 a year")],
+            + band("Upgrade to the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
+                   [("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Price", "£36 a year")],
                    "Upgrade to the Annual plan", JOIN)
             + para("The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0", TEXT, 15)
             + QUESTIONS
