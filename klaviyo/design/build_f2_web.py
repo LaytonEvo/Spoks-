@@ -131,7 +131,7 @@ def facts(items, pad="14px 40px 0"):
     return row(table(items), pad)
 
 
-def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0", outline=False):
+def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0", outline=False, code=None):
     """The pack's GreenBand, full width (Layton's option 4): fern kicker and big figure, an on-green panel of rows, a white pill."""
     panel = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border-radius:20px;'
              f'background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(167,227,195,.45);"><tr><td style="padding:6px 20px;">'
@@ -144,6 +144,9 @@ def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0", outli
             f'<p style="margin:0 0 6px;font:700 15px/20px {S};color:{FERN};">{kicker}</p>'
             f'<p class="big" style="margin:0;font:800 96px/96px {D};letter-spacing:-.04em;color:{FERN};">{big}</p>'
             f'<p style="margin:6px 0 0;font:800 22px/28px {D};letter-spacing:-.02em;color:#ffffff;">{side}</p>'
+            + (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px;"><tr><td style="padding:14px 22px;'
+               f'background:#ffffff;border-radius:14px;font:800 24px/28px {D};letter-spacing:.04em;color:{GREEN};">{code}</td></tr></table>'
+               if code else "") +
             f'{panel}{n}<div style="height:24px;line-height:24px;">&nbsp;</div>{outline_pill(label, href) if outline else pill(label, href, "#ffffff", GREEN, 52)}'
             f'</td></tr></table></td></tr>')
 
@@ -174,25 +177,42 @@ def compare(rows, pad="14px 40px 0"):
     return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>', pad)
 
 
-COMPARE = [("Off your first order on the plan", "Not included", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "5% off", "15% off"),
+# Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member (Layton, 14 Dec: no expiry, kept in the
+# portal under Codes; Free keeps 5% off portal deals too). A paid join swaps an unused 5% code for the 10%.
+COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "5% off", "15% off"),
            ("Free shipping", "Over £30", "Over £10"), ("Free returns", "Not included", "Four a year"), ("Giveaway", "Not included", "One entry a month"),
            ("Loyalty points", "1x", "1.25x"), ("Partner perks", "Not included", "Yes"), ("Trade-in bonus", "Not included", "+5% after 60 days"),
            ("Price", "Free", "£36 a year")]
+
+
+FREE_ROWS = [("Also", "5% off member portal deals"), ("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")]
+CODE_NOTE = "One use, on your first order as a member. It can't be combined with other discounts and it doesn't expire. It's also in your member portal, under Codes."
+CODE_IF, CODE_ELSE, CODE_END, CODE_VALUE = "<!--EVO_CODE_IF-->", "<!--EVO_CODE_ELSE-->", "<!--EVO_CODE_END-->", "<!--EVO_CODE_VALUE-->"
+
+
+def code_band(ctx):
+    """F2 Free E1 (Luke, 12 Dec 2026): the portal sends the member's own 5% code with the join (event.data.discount_code). With a
+    code: show it. Without one (someone who'd had a welcome code before): the plain free-membership band. klaviyo/evoflows.py turns
+    the markers into Go."""
+    with_code = band("Your free membership gives you", "5%", "off your first order as a member. Use this code at checkout:",
+                     FREE_ROWS, "Open my member portal", PORTAL, note=CODE_NOTE, code=CODE_VALUE if ctx.live else "EVO-SIGNUP-7Q2K")
+    plain = band("As a free member, you get", "5%", "off member portal deals, from today",
+                 [("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"),
+                  ("Your member portal", "Deals and points"), ("Upgrade", "Any time")], "Open my member portal", PORTAL)
+    return CODE_IF + with_code + CODE_ELSE + plain + CODE_END if ctx.live else with_code
 
 
 # ---------------- Free (Layton, 9 Dec 2026: E1 a full breakdown; E2 and E3 clearly promote the Annual plan, assuming the
 # reader doesn't know it exists or how much more it gives; call it "the Annual plan" and don't lead with the price) ----------------
 def fe1(ctx):
     body = (head(f"You're in{name(ctx)}.", "Your free Evolution Golf membership is live. Here's everything it gives you, from today.")
-            + band("As a free member, you get", "5%", "off member portal deals, from today",
-                   [("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"),
-                    ("Your member portal", "Deals and points"), ("Upgrade", "Any time")], "Open my member portal", PORTAL)
+            + code_band(ctx)
             + para(f'We also have an <b>Annual plan</b>, our full membership: 10% off your first order on the plan, then one order every month, '
                    f'free shipping over £10 and four free returns a year. <a href="{JOIN}" style="color:{GREEN};font-weight:700;">See the Annual plan</a>',
                    "28px 40px 0", TEXT, 15)
             + QUESTIONS
             + END)
-    return shell(ctx, body, "Free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.")
+    return shell(ctx, body, "Your free membership is live: free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.")
 
 
 def fe2(ctx):
@@ -203,7 +223,8 @@ def fe2(ctx):
             + h2("Free and the Annual plan, side by side")
             + compare(COMPARE)
             + para("Got a bigger buy coming up? Upgrade first and your first order on the plan gets 10% off. For example, on a £360 order "
-                   "that's £36 off. " + "The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0")
+                   "that's £36 off. Haven't used your 5% first-order code yet? Upgrading swaps it for a 10% code. "
+                   "The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0")
             + QUESTIONS
             + END)
     return shell(ctx, body, "10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.")
@@ -295,7 +316,7 @@ def pe5(ctx):
 BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="fe1", fn=fe1, name="Free E1 · You're in", timing="Free · straight away", sender=BR,
-         subject="You're in: your free Evolution Golf membership", preview="Free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.", slots=[]),
+         subject="You're in: your free Evolution Golf membership", preview="Your free membership is live: free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.", slots=[]),
     dict(key="fe2", fn=fe2, name="Free E2 · Meet the Annual plan", timing="Free · day 4 · still on Free", sender=BR,
          subject="Meet the Annual plan", preview="10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.", slots=[]),
     dict(key="fe3", fn=fe3, name="Free E3 · Upgrade and get more", timing="Free · day 12 · still on Free", sender=BR,

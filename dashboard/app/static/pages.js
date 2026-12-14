@@ -680,7 +680,8 @@ async function renderTodo() {
   const card = (i) => `<article class="panel todo-item todo-${i.group}">
       <div class="todo-main"><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p>
         ${i.items && i.items.length > 1 ? `<details><summary class="small">The ${i.items.length} emails</summary><ul class="small">${i.items.map((x) => `<li><a href="${esc(x.href)}">${esc(x.label)}</a></li>`).join("")}</ul></details>` : ""}</div>
-      ${i.action ? `<a class="${i.group === "now" ? "btn" : "btn-line"} todo-act" href="${esc(i.action.href)}">${esc(i.action.label)}</a>` : ""}</article>`;
+      ${i.action && i.action.post ? `<button type="button" class="btn todo-act" data-todo-post="${esc(i.action.post)}">${esc(i.action.label)}</button>`
+        : i.action ? `<a class="${i.group === "now" ? "btn" : "btn-line"} todo-act" href="${esc(i.action.href)}">${esc(i.action.label)}</a>` : ""}</article>`;
   const group = (g, title, note) => {
     const list = d.items.filter((i) => i.group === g);
     return `<h2 class="fix-h">${title} <span class="muted">(${list.length})</span></h2>${note ? `<p class="muted" style="max-width:80ch">${note}</p>` : ""}
@@ -691,4 +692,9 @@ async function renderTodo() {
     ${group("now", "Do now", "Customers are affected, or a live flow is behind what you approved.")}
     ${group("next", "Next", "Ready when you are.")}
     ${group("waiting", "Waiting on others", "Nothing for you to do until these land.")}`;
+  document.querySelectorAll("[data-todo-post]").forEach((bt) => bt.addEventListener("click", async () => {
+    bt.disabled = true; bt.textContent = "Creating drafts…";
+    try { const r = await api(bt.dataset.todoPost, { method: "POST" }); bt.textContent = `${(r.drafts || []).length} drafts made`; setTimeout(renderTodo, 1500); }
+    catch (err) { bt.disabled = false; bt.textContent = err.message; }
+  }));
 }

@@ -823,3 +823,15 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
   convinces them to go Annual". Every non-Annual basket (any value) gets the free-membership band in both emails (E1 "It's free to
   join. Become a member and get 5% off member portal deals"; E2 "Before you check out…"); no £300 split; Annual members keep the
   monthly 10%. Asked Layton whether Free's 5% applies to this basket (plans page: member portal deals only).
+
+## 14 Dec 2026 — Free members' 5% first-order code
+- Luke (12 Dec): a free join creates a one-use 5% code for that customer (no combining), shown on screen, kept in the portal under
+  Codes and sent on `membership_changed` as `data.discount_code`. Layton (14 Dec): Free keeps 5% off portal deals too; no expiry.
+  A paid join swaps an unused 5% code for the 10%. The site's footer/blog/pop-up sign-ups now do a free join.
+- F2 Free E1 shows the member's own code (`code_band`; markers turned into Go `with` blocks by `_signup_code` in evoflows.py; falls back
+  to the plain band when the event has no code). F2 E2: upgrading swaps an unused 5% code for 10%. F1 E1/E4, F3 and F4 bands: "5% off
+  your first order as a member. It can go on this basket." plus 5% off portal deals. Free members in F3/F4: code reminder.
+- builder.checks allows the one personal-code token in f2_fe1 only (PERSONAL_CODE); public codes are still refused everywhere.
+- Drafts: Layton presses "Create the drafts" on To do (rollout.OFFERED `free_5pct_code`; no reviewer token needed), then publishes.
+- Agent QA (60 renders): fixed the F3/F4 free-member band contradiction, F2 E1 preview line, one name ("5% first-order code"),
+  F1 Way 2 wording, F4 E1's third "free" line. Go render checked with and without a code.

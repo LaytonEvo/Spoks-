@@ -48,10 +48,8 @@ soft_band = f3web.soft_band  # shared with F3 (Layton, 10 Dec 2026: soften F3 th
 
 
 def e1(ctx):
-    extra = " And membership is free: there's nothing to pay to join."
-    if ctx.live:  # QA 10 Dec: not for Free members (they've already joined)
-        extra = "{% if person|lookup:'MemberTier' == 'Free' %}{% else %}" + extra + "{% endif %}"
-    body = (head(f"Left something behind{name(ctx)}?", "Your basket's still here when you're ready." + extra)
+    # QA 14 Dec: the band already says it's free to join (and the 5% first-order code), so no third "free" line here
+    body = (head(f"Left something behind{name(ctx)}?", "Your basket's still here when you're ready.")
             + f3web.basket_button(ctx) + soft_band(ctx) + f3web.good_to_know(ctx=ctx) + f3web.trust() + END)
     return shell(ctx, body, "Your basket's saved, and here's what membership gets you.")
 
@@ -71,7 +69,7 @@ def e2m(ctx):
 
 def e2(ctx):
     body = (head(f"Still deciding{name(ctx)}?", "Your basket's saved below. If something's holding you back, reply and ask.")
-            + f3web.basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "Before you check out: it's free to join, and members get")
+            + f3web.basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "Before you check out: it's free to join, and you get")
             + f3web.good_to_know(ctx=ctx, lead=False)
             + f3web.trust() + END)
     return shell(ctx, body, "Your basket's saved. Reply with any question and we'll help you choose.")

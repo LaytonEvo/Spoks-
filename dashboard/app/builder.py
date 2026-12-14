@@ -25,6 +25,9 @@ BUTTON_SIG = "display:inline-block;padding:15px 30px"
 PANEL_SIG = 'bgcolor="[[c:stone]]"'  # emails are stored tokenised (see design.py)
 IMG_SRC = re.compile(r'<img[^>]+src="([^"]*)"', re.I)
 CODE_RE = re.compile(r"coupon_code|discount_code|/discount/|\bcode\s+[A-Z0-9]{4,}\b")
+# Luke, 12 Dec 2026: a free join's own 5% code (single use, that customer only) arrives on the membership event; F2 Free E1 shows it.
+PERSONAL_CODE = ("f2_fe1",)
+PERSONAL_CODE_TOKEN = "{{ with .discount_code }}"
 URGENCY_RE = re.compile(r"ends tonight|expires? (in|tomorrow|today|soon)|last chance|only \d+ (left|hours)|hurry|don't miss out", re.I)
 ALLOWED_IMG = ("https://cdn.shopify.com/", "https://evolutiongolf.co.uk/")
 SENDERS = ["⛳ Evolution Golf", "Alex at Evolution Golf"]
@@ -640,6 +643,8 @@ def checks(html, subject, key=None):
         if not src.startswith(ALLOWED_IMG) and not src.startswith("{{"):
             errors.append(f"Image not on Shopify Files: {src[:80]}")
     text = htmllib.unescape(re.sub(r"<[^>]+>", " ", html)) + " " + (subject or "")
+    if key in PERSONAL_CODE:  # the member's own one-use code from the portal (not a public code): only this exact token is allowed
+        text = text.replace(PERSONAL_CODE_TOKEN, " ")
     if CODE_RE.search(text):
         errors.append("Looks like a discount code: codes aren't allowed in flows.")
     if URGENCY_RE.search(text):
@@ -793,7 +798,10 @@ def preview(key, n=None, audience="non", html_t=None, overrides=None, theme=None
         v = live(key) if n is None else (base(key) if n == 0 else _version(rec, n))
         html_t, overrides = _ht(v), v.get("overrides") if overrides is None else overrides
     th = design.merge(theme if theme is not None else design.brand(), overrides or {})
-    return render(design.render(html_t, th), sample(audience, basket=basket, path=path_of(key)))
+    data = sample(audience, basket=basket, path=path_of(key))
+    if key in PERSONAL_CODE:  # an example of the member's own code (a real one comes on the membership event)
+        data["event"] = {"data": {"tier": "free", "discount_code": "EVO-SIGNUP-7Q2K", "discount_percent": "5"}}
+    return render(design.render(html_t, th), data)
 
 
 def republish_for_theme(key, who, note):

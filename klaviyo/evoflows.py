@@ -252,6 +252,23 @@ def _renewal(key, text):
     return text
 
 
+CODE_BLOCK = re.compile(r"<!--EVO_CODE_IF-->(.*?)<!--EVO_CODE_ELSE-->(.*?)<!--EVO_CODE_END-->", re.S)
+
+
+def _signup_code(html):
+    """F2 Free E1 (Luke, 12 Dec 2026): the portal's membership_changed event carries the free member's own 5% code as
+    data.discount_code. Show the code block when it's there; otherwise the plain band. Each level is checked with `with`, so a missing
+    event, data or code falls back instead of failing the render."""
+    def sub(m):
+        code, plain = m.group(1).replace("<!--EVO_CODE_VALUE-->", "{{ . }}"), m.group(2)
+        return ("{{ with .Tx.Data.event }}{{ with .data }}{{ with .discount_code }}" + code + "{{ else }}" + plain + "{{ end }}"
+                "{{ else }}" + plain + "{{ end }}{{ else }}" + plain + "{{ end }}")
+    html = CODE_BLOCK.sub(sub, html)
+    if "<!--EVO_CODE" in html:
+        raise ValueError("unmatched EVO_CODE marker")
+    return html
+
+
 GO_NATIVE = ("f8",)  # templates written in Go tags (no Klaviyo translation)
 CART = "https://evolutiongolf.co.uk/cart"
 
@@ -296,7 +313,7 @@ def pack_templates(pack, prefix, skip=()):
             missing = [o for o in RENEWAL if o not in whole]
             assert not missing, f"f2_pe5: renewal sentence changed, update RENEWAL: {missing}"
         out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": _renewal(k, translate(t["subject"])),
-                                       "preview_text": _renewal(k, translate(t["preview"])), "html": _cart_link(k, _renewal(k, _electric_only(k, translate(html)))),
+                                       "preview_text": _renewal(k, translate(t["preview"])), "html": _signup_code(_cart_link(k, _renewal(k, _electric_only(k, translate(html))))),
                                        "from_name": t["sender"]}  # always explicit: "⛳ Evolution Golf" or "Alex at Evolution Golf"
     return out
 
