@@ -844,3 +844,6 @@ Layton: the code lives in the member portal, not in the email. The band now says
 
 ## 14 Dec 2026 — Free: exclusive portal deals, no 5% on them
 Layton: remove "5% off portal deals"; say exclusive deals in the portal. Free = 5% first-order code (in portal under Codes), free shipping over £30, exclusive portal deals, points. Changed F1, F2 (fe1-fe3 compare), F3/F4 bands, F8, F9. QA assistant facts updated (Free £30 is right; no "5% off everything"). One To do rebuild `free_exclusive_deals` (18 emails) replaces the earlier ones.
+
+## 14 Dec 2026 — F3/F4 two 5% bands, not three
+free_band carried its own join band that no one could reach (soft_band already shows non-members theirs); the editor showed it as a third section. Removed. Rebuild `free_join_one_band` (7 emails).
