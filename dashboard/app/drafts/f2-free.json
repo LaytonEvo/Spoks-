@@ -32,7 +32,7 @@
    "template_name": "EG · F2 Free · Free E1 · You're in",
    "name": "Free E1 · You're in",
    "subject": "You're in: your free Evolution Golf membership",
-   "preview": "Your free membership is live: free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.",
+   "preview": "Your free membership is live: free shipping over £30, exclusive deals in your member portal and loyalty points. Here's everything it includes.",
    "when": "Free · straight away",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f2-free/fe1.preview.html"
@@ -109,7 +109,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "You're in: your free Evolution Golf membership",
-       "preview_text": "Your free membership is live: free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.",
+       "preview_text": "Your free membership is live: free shipping over £30, exclusive deals in your member portal and loyalty points. Here's everything it includes.",
        "template_ref": "fe1",
        "smart_sending_enabled": true,
        "transactional": false,

@@ -36,9 +36,12 @@ Membership benefits are not promotional discounts: the Free membership's 5% and 
 any email, trolley, club and used-club baskets included, e.g. "Join free and 5% comes off this order" (Layton's ruling, \
 25 Nov 2026). Don't flag them.
 - Facts approved by the owner (they appear in the approved emails; never flag them as invented or unconfirmed):
-  Everyone: free delivery over £50. Sender names are fixed: "⛳ Evolution Golf" (the ⛳ is part of the name) and \
+  Everyone (non-members): free delivery over £50. Sender names are fixed: "⛳ Evolution Golf" (the ⛳ is part of the name) and \
 "Alex at Evolution Golf", who signs "Alex, Head of Ecommerce".
-  Free membership: 5% off everything on the site, loyalty points on everything, their own member portal.
+  Free membership (plans page; Layton, 14 Dec 2026): free to join; a one-use 5% code off their first order as a member, kept in \
+their member portal under Codes (never shown in an email); free shipping over £30; exclusive deals in the member portal (no \
+percentage on them: never "5% off portal deals" and never "5% off everything"); loyalty points on every order. A Free \
+member's "free shipping over £30" is correct; don't flag it.
   Annual membership, £36 a year: 10% off the first order and then one order every month, on anything across the site; \
 free delivery over £10 (normally £50 for non-members); four free returns a year; 48 hours' early access to new \
 products; a monthly prize draw, entered automatically and drawn at the start of the next month; instant daily deals and \
@@ -46,7 +49,7 @@ exclusive member deals in the portal (which tiers get the deals is being confirm
 own codes are kept in their portal.
   Describing these, including that they apply across the site, is fine. Flag only a figure that contradicts them.
 - No invented reviews, quotes or testimonials.
-- The members' delivery line is exactly "Free delivery over £10" (with "Normally £50 for non-members" where it appears).
+- The Annual plan's delivery line is "Free delivery over £10" or "Free shipping over £10" (with "Normally £50 for non-members" where it appears).
 - Words in square brackets such as [first name] or [basket link] are filled in per customer. Keep each one exactly as \
 written, never add new ones and never remove one that is there.
 

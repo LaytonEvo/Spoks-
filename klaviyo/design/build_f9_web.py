@@ -91,11 +91,11 @@ def membership(ctx, offer):
     if offer:
         none = (band("Join the Annual plan within 14 days and get", "10%", "of this order back as store credit",
                      ANNUAL_ROWS, "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
-                + para(f"Or start free: free membership costs nothing, with 5% off member portal deals, free shipping over £30 and loyalty "
+                + para(f"Or start free: free membership costs nothing, with 5% off your first order as a member, exclusive deals in your member portal, free shipping over £30 and loyalty "
                        f"points (no store credit on Free). {link('Join free', JOIN)}", "20px 40px 0", TEXT, 15))
     else:
-        none = (band("Become a free member and get", "5%", "off member portal deals.",
-                     [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
+        none = (band("Become a free member and get", "5%", "off your first order as a member.",
+                     [("Costs", "Nothing to join"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")], "Join free", JOIN,
                      note=PORTAL_LINE + " Without membership, free UK shipping starts at £50.")
                 + para(f"Buying more? The Annual plan (£36 a year) takes 10% off your first order on the plan, then 10% off one order every month. "
                        f"{link('See both plans', JOIN)}", "20px 40px 0", TEXT, 15))
@@ -203,7 +203,7 @@ def rem(ctx):
                  "account as store credit. Here's everything else the plan includes.")
             + band("Join the Annual plan and get", "10%", "off one order every month, from the day you join",
                    [r for r in ANNUAL_ROWS if r[0] != "Then every month"], "Join the Annual plan", JOIN, note=PORTAL_LINE + " " + CREDIT)
-            + para(f"Not for you? Free membership costs nothing: 5% off member portal deals and free shipping over £30. "
+            + para(f"Not for you? Free membership costs nothing: 5% off your first order as a member, exclusive deals in your member portal and free shipping over £30. "
                    f"{link('Join free', JOIN)}", "24px 40px 0", TEXT, 15)
             + f3web.trust() + END)
     return shell(ctx, body, "Join the Annual plan within 14 days of your order and we'll credit the 10% you'd have saved.")

@@ -176,14 +176,14 @@ def compare(rows, pad="14px 40px 0"):
 
 
 # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member (Layton, 14 Dec: no expiry, kept in the
-# portal under Codes; Free keeps 5% off portal deals too). A paid join swaps an unused 5% code for the 10%.
-COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "5% off", "15% off"),
+# portal under Codes; later: Free gets exclusive portal deals, no 5% on them). A paid join swaps an unused 5% code for the 10%.
+COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "Exclusive deals", "15% off"),
            ("Free shipping", "Over £30", "Over £10"), ("Free returns", "Not included", "Four a year"), ("Giveaway", "Not included", "One entry a month"),
            ("Loyalty points", "1x", "1.25x"), ("Partner perks", "Not included", "Yes"), ("Trade-in bonus", "Not included", "+5% after 60 days"),
            ("Price", "Free", "£36 a year")]
 
 
-FREE_ROWS = [("Also", "5% off member portal deals"), ("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")]
+FREE_ROWS = [("Member deals", "Exclusive, in your portal"), ("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")]
 CODE_NOTE = "Your code is in your member portal, under Codes. One use, on your first order as a member. It can't be combined with other discounts and it doesn't expire."
 CODE_IF, CODE_END, CODE_VALUE = "<!--EVO_CODE_IF-->", "<!--EVO_CODE_END-->", "<!--EVO_CODE_VALUE-->"
 
@@ -213,7 +213,7 @@ def fe1(ctx):
                    "28px 40px 0", TEXT, 15)
             + QUESTIONS
             + END)
-    return shell(ctx, body, "Your free membership is live: free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.")
+    return shell(ctx, body, "Your free membership is live: free shipping over £30, exclusive deals in your member portal and loyalty points. Here's everything it includes.")
 
 
 def fe2(ctx):
@@ -237,7 +237,7 @@ def fe3(ctx):
                       "Save it for the bigger buy, like a trolley or new irons, and it goes furthest."),
                      ("Free shipping over £10", "Down from £30 on Free, so smaller orders ship free too."),
                      ("Four free returns a year", "Order two sizes, keep the one that fits and send the other back free."),
-                     ("15% off member portal deals", "Three times the 5% you get on Free."),
+                     ("15% off member portal deals", "Free members see the deals; on the Annual plan, 15% comes off them too."),
                      ("More points, a monthly giveaway and partner perks",
                       "1.25x loyalty points, one giveaway entry every month, partner perks, and +5% on trade-ins once you've been a member for 60 days.")],
                     "16px 40px 0")
@@ -317,7 +317,7 @@ def pe5(ctx):
 BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="fe1", fn=fe1, name="Free E1 · You're in", timing="Free · straight away", sender=BR,
-         subject="You're in: your free Evolution Golf membership", preview="Your free membership is live: free shipping over £30, 5% off member portal deals and loyalty points. Here's everything it includes.", slots=[]),
+         subject="You're in: your free Evolution Golf membership", preview="Your free membership is live: free shipping over £30, exclusive deals in your member portal and loyalty points. Here's everything it includes.", slots=[]),
     dict(key="fe2", fn=fe2, name="Free E2 · Meet the Annual plan", timing="Free · day 4 · still on Free", sender=BR,
          subject="Meet the Annual plan", preview="10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.", slots=[]),
     dict(key="fe3", fn=fe3, name="Free E3 · Upgrade and get more", timing="Free · day 12 · still on Free", sender=BR,
