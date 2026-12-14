@@ -163,7 +163,7 @@ def good_to_know(ctx):
 
 def join_line(ctx):
     """The one non-transactional line the pack allows: non-members only."""
-    line = para(f"Not a member yet? Membership is free: free shipping on orders over £30 and 5% off the deals in our members-only portal. "
+    line = para(f"Not a member yet? Membership is free: free shipping on orders over £30, 5% off your first order as a member and exclusive deals in our members-only portal. "
                 f'<a href="{JOIN}" style="color:{GREEN};font-weight:700;">Join free</a>', "28px 40px 0", TEXT, 15)
     return ("{{ if not .Tx.Data.is_member }}" + line + "{{ end }}") if ctx.live else line
 

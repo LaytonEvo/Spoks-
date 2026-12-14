@@ -52,7 +52,7 @@ def free_band(pad="32px 0 0"):
     # Layton (9 Dec, F3): "5% off will be the converter". QA (9 Dec): say plainly it's off member-only deals, not off their order.
     # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member (Layton, 14 Dec: no expiry)
     return band("Become a free member and get", "5%", "off your first order as a member.",
-                [("Costs", "Nothing to join"), ("Also", "5% off member portal deals"), ("Free shipping", "Over £30 (usually £50)"),
+                [("Costs", "Nothing to join"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30 (usually £50)"),
                  ("Loyalty points", "On every order")],
                 "Join free", JOIN, pad=pad, note=CODE_NOTE)
 
@@ -79,7 +79,7 @@ def e1(ctx):
                    "<b>Evolution Golf membership</b>. Members get a login to our member portal, where you'll find extra deals "
                    "and your loyalty points. There are two ways in.", "20px 40px 0")
             + band("Way 1 · Become a free member and get", "5%", "off your first order as a member.",
-                   [("Costs", "Nothing to join"), ("Also", "5% off member portal deals"), ("Free shipping", "Over £30"),
+                   [("Costs", "Nothing to join"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"),
                     ("Loyalty points", "On every order")],
                    "Join free", JOIN, note=CODE_NOTE + " Without membership, free UK shipping starts at £50.")
             + h2("Way 2 · The Annual plan")
@@ -151,7 +151,7 @@ def e4(ctx):
                    "Join the Annual plan", JOIN, note="The Annual plan renews yearly. Cancel from your member portal.")
             + h2("Free and the Annual plan, side by side")
             + compare(E4_COMPARE)
-            + para(f"Rather start free? Free membership costs nothing: 5% off your first order as a member, 5% off member portal deals, "
+            + para(f"Rather start free? Free membership costs nothing: 5% off your first order as a member, exclusive deals in your member portal, "
                    f"free shipping over £30 and loyalty points. "
                    f"{link('Join free', JOIN)}", "16px 40px 0")
             + f3web.trust() + QUESTIONS + END)

@@ -167,15 +167,16 @@ CODE_NOTE = "Your code shows on screen when you join, and stays in your member p
 def free_band(ctx):
     """Non-members: join free; Free members see their own benefits (no upsell here: the £36 would be hidden)."""
     # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member, shown on screen and kept in the portal
-    # under Codes (Layton, 14 Dec: no expiry; Free keeps 5% off member portal deals too). 9 Dec QA: no claim about this basket's shipping.
+    # under Codes (Layton, 14 Dec: no expiry; later: Free gets exclusive portal deals, no 5% on them). 9 Dec QA: no claim about this basket's shipping.
     join = band("Become a free member and get", "5%", "off your first order as a member. It can go on this basket.",
-                [("Costs", "Nothing to join"), ("Also", "5% off member portal deals"), ("Member shipping", "Free over £30")],
+                [("Costs", "Nothing to join"), ("Member deals", "Exclusive, in your portal"), ("Member shipping", "Free over £30")],
                 "Join free, then check out", JOIN, outline=True, note=CODE_NOTE)
     # QA 14 Dec: lead with the code (it can go on the basket); portal deals second. Members who joined before 12 Dec have no code.
-    mine = band("As a free member, you get", "5%", "off member portal deals. This basket earns you loyalty points.",
-                [("Free shipping", "Over £30"), ("Your 5% first-order code", "In your member portal, under Codes")],
-                "Open my member portal", PORTAL, outline=True,
-                note="Haven't used your 5% first-order code yet? It can go on this basket.")
+    # Layton, 14 Dec: no "5% off portal deals" (Free gets exclusive deals in the portal). Members who joined before 12 Dec may have no
+    # code, so the band only says it can go on this basket if it's in their portal.
+    mine = band("As a free member, you get", "5%", "off your first order as a member. If your code is in your member portal, under Codes, it can go on this basket.",
+                [("Free shipping", "Over £30"), ("Member deals", "Exclusive, in your portal"), ("This basket", "Earns loyalty points")],
+                "Open my member portal", PORTAL, outline=True)
     return is_free(ctx, mine, join)
 
 
@@ -184,7 +185,7 @@ def soft_band(ctx, kicker="It's free to join. Become a member and get"):
     (F2 Free) convinces them to go Annual." Every non-Annual basket, any value (F3 and F4). Free members see free_band's own version.
     14 Dec 2026: the 5% is now the new member's first-order code (Luke, 12 Dec), so it can go on the basket they left."""
     join = band(kicker, "5%", "off your first order as a member. It can go on this basket.",
-                [("Joining fee", "None"), ("Also", "5% off member portal deals"), ("Member shipping", "Free over £30")],
+                [("Joining fee", "None"), ("Member deals", "Exclusive, in your portal"), ("Member shipping", "Free over £30")],
                 "Join free, then check out", JOIN, outline=True, note=CODE_NOTE)
     return is_free(ctx, free_band(ctx), join)
 

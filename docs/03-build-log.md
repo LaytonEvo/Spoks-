@@ -841,3 +841,6 @@ Layton asked why the Free welcome draft showed three sections. The with/else fal
 
 ## 14 Dec 2026 — F2 Free E1 no code in the email
 Layton: the code lives in the member portal, not in the email. The band now says the code is waiting in the portal under Codes; no code box. Rebuild `free_5pct_code_v3` (f2_fe1).
+
+## 14 Dec 2026 — Free: exclusive portal deals, no 5% on them
+Layton: remove "5% off portal deals"; say exclusive deals in the portal. Free = 5% first-order code (in portal under Codes), free shipping over £30, exclusive portal deals, points. Changed F1, F2 (fe1-fe3 compare), F3/F4 bands, F8, F9. QA assistant facts updated (Free £30 is right; no "5% off everything"). One To do rebuild `free_exclusive_deals` (18 emails) replaces the earlier ones.
