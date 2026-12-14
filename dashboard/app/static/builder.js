@@ -11,7 +11,7 @@ const PH_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http
 
 function bTokLabel(t) {
   const inner = t.replace(/^\{\{-?\s*|\s*-?\}\}$/g, "");
-  const map = { ".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "qty", ".line_total": "line price", ".price": "price",
+  const map = { ".discount_code": "their 5% code", ".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "qty", ".line_total": "line price", ".price": "price",
     ".Tx.Data.total": "basket total", ".Tx.Data.order.first_item.title": "product name", ".Tx.Data.recovery_url": "basket link" };
   if (inner.includes("(index .Tx.Data.items 0).title")) return "product name";
   return map[inner] || inner.replace(".Tx.Data.", "").replace(/_/g, " ");

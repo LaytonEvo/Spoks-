@@ -27,7 +27,7 @@ IMG_SRC = re.compile(r'<img[^>]+src="([^"]*)"', re.I)
 CODE_RE = re.compile(r"coupon_code|discount_code|/discount/|\bcode\s+[A-Z0-9]{4,}\b")
 # Luke, 12 Dec 2026: a free join's own 5% code (single use, that customer only) arrives on the membership event; F2 Free E1 shows it.
 PERSONAL_CODE = ("f2_fe1",)
-PERSONAL_CODE_TOKEN = "{{ with .discount_code }}"
+PERSONAL_CODE_TOKENS = ("{{ if .discount_code }}", "{{ .discount_code }}")
 URGENCY_RE = re.compile(r"ends tonight|expires? (in|tomorrow|today|soon)|last chance|only \d+ (left|hours)|hurry|don't miss out", re.I)
 ALLOWED_IMG = ("https://cdn.shopify.com/", "https://evolutiongolf.co.uk/")
 SENDERS = ["⛳ Evolution Golf", "Alex at Evolution Golf"]
@@ -200,7 +200,7 @@ def segments(b):
     return out
 
 
-TOK_LABEL = {".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "quantity", ".line_total": "line price",
+TOK_LABEL = {".discount_code": "their 5% code", ".Tx.Data.first_name": "first name", ".title": "product name", ".qty": "quantity", ".line_total": "line price",
              ".price": "price", ".Tx.Data.total": "basket total", ".Tx.Data.order.first_item.title": "product name",
              ".image": "product photo", ".Tx.Data.recovery_url": "basket link", ".Tx.Data.unsubscribe_url": "unsubscribe link"}
 
@@ -644,7 +644,8 @@ def checks(html, subject, key=None):
             errors.append(f"Image not on Shopify Files: {src[:80]}")
     text = htmllib.unescape(re.sub(r"<[^>]+>", " ", html)) + " " + (subject or "")
     if key in PERSONAL_CODE:  # the member's own one-use code from the portal (not a public code): only this exact token is allowed
-        text = text.replace(PERSONAL_CODE_TOKEN, " ")
+        for t in PERSONAL_CODE_TOKENS:
+            text = text.replace(t, " ")
     if CODE_RE.search(text):
         errors.append("Looks like a discount code: codes aren't allowed in flows.")
     if URGENCY_RE.search(text):

@@ -144,9 +144,7 @@ def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0", outli
             f'<p style="margin:0 0 6px;font:700 15px/20px {S};color:{FERN};">{kicker}</p>'
             f'<p class="big" style="margin:0;font:800 96px/96px {D};letter-spacing:-.04em;color:{FERN};">{big}</p>'
             f'<p style="margin:6px 0 0;font:800 22px/28px {D};letter-spacing:-.02em;color:#ffffff;">{side}</p>'
-            + (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:18px;"><tr><td style="padding:14px 22px;'
-               f'background:#ffffff;border-radius:14px;font:800 24px/28px {D};letter-spacing:.04em;color:{GREEN};">{code}</td></tr></table>'
-               if code else "") +
+            + (code_box(code) if code else "") +
             f'{panel}{n}<div style="height:24px;line-height:24px;">&nbsp;</div>{outline_pill(label, href) if outline else pill(label, href, "#ffffff", GREEN, 52)}'
             f'</td></tr></table></td></tr>')
 
@@ -187,19 +185,22 @@ COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order ev
 
 FREE_ROWS = [("Also", "5% off member portal deals"), ("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")]
 CODE_NOTE = "One use, on your first order as a member. It can't be combined with other discounts and it doesn't expire. It's also in your member portal, under Codes."
-CODE_IF, CODE_ELSE, CODE_END, CODE_VALUE = "<!--EVO_CODE_IF-->", "<!--EVO_CODE_ELSE-->", "<!--EVO_CODE_END-->", "<!--EVO_CODE_VALUE-->"
+CODE_IF, CODE_END, CODE_VALUE = "<!--EVO_CODE_IF-->", "<!--EVO_CODE_END-->", "<!--EVO_CODE_VALUE-->"
+
+
+def code_box(code):
+    """The member's code under the 5%: only shown when the join event carries one (klaviyo/evoflows.py turns the markers into Go)."""
+    box = (f'<p style="margin:18px 0 0;font:700 15px/20px {S};color:#ffffff;">Use this code at checkout:</p>'
+           f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:10px;"><tr><td style="padding:14px 22px;'
+           f'background:#ffffff;border-radius:14px;font:800 24px/28px {D};letter-spacing:.04em;color:{GREEN};">{code}</td></tr></table>')
+    return CODE_IF + box + CODE_END if code == CODE_VALUE else box
 
 
 def code_band(ctx):
-    """F2 Free E1 (Luke, 12 Dec 2026): the portal sends the member's own 5% code with the join (event.data.discount_code). With a
-    code: show it. Without one (someone who'd had a welcome code before): the plain free-membership band. klaviyo/evoflows.py turns
-    the markers into Go."""
-    with_code = band("Your free membership gives you", "5%", "off your first order as a member. Use this code at checkout:",
-                     FREE_ROWS, "Open my member portal", PORTAL, note=CODE_NOTE, code=CODE_VALUE if ctx.live else "EVO-SIGNUP-7Q2K")
-    plain = band("As a free member, you get", "5%", "off member portal deals, from today",
-                 [("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"),
-                  ("Your member portal", "Deals and points"), ("Upgrade", "Any time")], "Open my member portal", PORTAL)
-    return CODE_IF + with_code + CODE_ELSE + plain + CODE_END if ctx.live else with_code
+    """F2 Free E1 (Luke, 12 Dec 2026): the portal sends the member's own 5% code with the join (event.data.discount_code). One band;
+    only the code box depends on the event (Layton, 14 Dec: the editor showed the old fallback bands as extra sections)."""
+    return band("Your free membership gives you", "5%", "off your first order as a member.",
+                FREE_ROWS, "Open my member portal", PORTAL, note=CODE_NOTE, code=CODE_VALUE if ctx.live else "EVO-SIGNUP-7Q2K")
 
 
 # ---------------- Free (Layton, 9 Dec 2026: E1 a full breakdown; E2 and E3 clearly promote the Annual plan, assuming the
