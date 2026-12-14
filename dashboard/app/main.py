@@ -587,6 +587,16 @@ def api_todo(user=Depends(auth)):
     return todo.items()
 
 
+@app.post("/api/rebuilds/{name}")
+def api_rebuild(name: str, user=Depends(auth)):
+    """Layton's own button for an offered rebuild (rollout.OFFERED): drafts each email from the rebuilt build. Never publishes."""
+    if name not in rollout.OFFERED or name not in rollout.REBUILDS:
+        raise HTTPException(404)
+    if name in rollout.done():
+        raise HTTPException(409, "Those drafts were already made. Open To do or the flow to publish them.")
+    return {"drafts": rollout.from_build(name, user)}
+
+
 @app.get("/api/emails")
 def api_emails(user=Depends(auth)):
     return {"emails": builder.emails(), "flows": {f: m.get("name", f) for f, m in evoflows.manifest()["flows"].items()}}

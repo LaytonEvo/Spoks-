@@ -45,11 +45,16 @@ def qa(items, pad="8px 40px 0"):
     return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>', pad)
 
 
+CODE_NOTE = "Your code shows on screen when you join, and stays in your member portal under Codes. One use; it can't be combined with other discounts."
+
+
 def free_band(pad="32px 0 0"):
     # Layton (9 Dec, F3): "5% off will be the converter". QA (9 Dec): say plainly it's off member-only deals, not off their order.
-    return band("Become a free member and get", "5%", "off member portal deals.",
-                [("Costs", "Nothing to join"), ("Free shipping", "Over £30 (usually £50)"), ("Loyalty points", "On every order")],
-                "Join free", JOIN, pad=pad)
+    # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member (Layton, 14 Dec: no expiry)
+    return band("Become a free member and get", "5%", "off your first order as a member.",
+                [("Costs", "Nothing to join"), ("Also", "5% off member portal deals"), ("Free shipping", "Over £30 (usually £50)"),
+                 ("Loyalty points", "On every order")],
+                "Join free", JOIN, pad=pad, note=CODE_NOTE)
 
 
 def trust_band(pad="32px 0 0"):
@@ -73,16 +78,17 @@ def e1(ctx):
             + para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. One more thing worth knowing about: "
                    "<b>Evolution Golf membership</b>. Members get a login to our member portal, where you'll find extra deals "
                    "and your loyalty points. There are two ways in.", "20px 40px 0")
-            + band("Way 1 · Become a free member and get", "5%", "off member portal deals.",
-                   [("Costs", "Nothing to join"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")],
-                   "Join free", JOIN, note="Without membership, free UK shipping starts at £50.")
+            + band("Way 1 · Become a free member and get", "5%", "off your first order as a member.",
+                   [("Costs", "Nothing to join"), ("Also", "5% off member portal deals"), ("Free shipping", "Over £30"),
+                    ("Loyalty points", "On every order")],
+                   "Join free", JOIN, note=CODE_NOTE + " Without membership, free UK shipping starts at £50.")
             + h2("Way 2 · The Annual plan")
-            + para("Our full membership, for when you're buying more. Everything in Free, plus:", "10px 40px 0")
+            + para("Our full membership, for when you're buying more. Everything in Free, plus the list below. Its 10% first-order discount replaces Free's 5% code.", "10px 40px 0")
             + w.facts(ANNUAL_ROWS)
             + para("The Annual plan renews yearly. Cancel from your member portal.", "12px 40px 0", TEXT, 15)
             + para(link("Join the Annual plan →", JOIN), "12px 40px 0")
             + f3web.trust() + QUESTIONS + END)
-    return shell(ctx, body, "It's free to join: free shipping over £30 (not £50), loyalty points, and 5% off the deals in our member portal.")
+    return shell(ctx, body, "It's free to join: 5% off your first order as a member, free shipping over £30 (not £50) and loyalty points.")
 
 
 # ---------------- E2 · next day (everyone gets E2 Everything else; E2 Hardware is kept in the builder) ----------------
@@ -145,7 +151,8 @@ def e4(ctx):
                    "Join the Annual plan", JOIN, note="The Annual plan renews yearly. Cancel from your member portal.")
             + h2("Free and the Annual plan, side by side")
             + compare(E4_COMPARE)
-            + para(f"Rather start free? Free membership costs nothing: 5% off member portal deals, free shipping over £30 and loyalty points. "
+            + para(f"Rather start free? Free membership costs nothing: 5% off your first order as a member, 5% off member portal deals, "
+                   f"free shipping over £30 and loyalty points. "
                    f"{link('Join free', JOIN)}", "16px 40px 0")
             + f3web.trust() + QUESTIONS + END)
     return shell(ctx, body, "Free membership, or the Annual plan for 10% off one order every month. Here's how they compare.")
@@ -155,7 +162,7 @@ BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="e1", fn=e1, name="E1 · Welcome", timing="Straight away", sender=BR,
          subject="Welcome to Evolution Golf: here's what membership gets you",
-         preview="It's free to join: free shipping over £30 (not £50), loyalty points, and 5% off the deals in our member portal.", slots=[]),
+         preview="It's free to join: 5% off your first order as a member, free shipping over £30 (not £50) and loyalty points.", slots=[]),
     dict(key="e2h", fn=e2h, name="E2 Hardware · Trolleys and clubs", timing="Day 1 · looked at trolleys or clubs", sender=BR,
          subject="Trolleys and clubs: how we'd help you choose", preview="How to choose a trolley, why we fit clubs first, and the used route in.",
          slots=[]),

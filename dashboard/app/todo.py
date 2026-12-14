@@ -105,5 +105,12 @@ def items():
         out.append({"id": f"fixfail:{x['id']}", "group": "next", "rank": 7, "title": f"An agent fix didn't work: {x['key']}",
                     "why": (x.get("summary") or "")[:240], "action": {"label": "Open the email", "href": f"#edit/{x['key']}"}})
 
+    # 6. Rebuilt emails ready to become drafts (one button; drafts only, nothing is published).
+    from . import rollout
+    for n, note in rollout.offered():
+        out.append({"id": f"rebuild:{n}", "group": "now", "rank": 1, "title": "Create drafts for the rebuilt emails",
+                    "why": note[:300] + ". This only makes drafts; you review and publish each flow as usual.",
+                    "action": {"label": "Create the drafts", "post": f"/api/rebuilds/{n}"}})
+
     out.sort(key=lambda i: ({"now": 0, "next": 1, "waiting": 2}[i["group"]], i["rank"]))
     return {"items": out, "counts": {g: sum(1 for i in out if i["group"] == g) for g in ("now", "next", "waiting")}}

@@ -161,27 +161,31 @@ def member_band(ctx):
                 [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL, outline=True)
 
 
+CODE_NOTE = "Your code shows on screen when you join, and stays in your member portal under Codes. One use; it can't be combined with other discounts."
+
+
 def free_band(ctx):
-    """Under £300: join free (non-members); Free members see their own benefits (no upsell here: the £36 would be hidden)."""
-    # 9 Dec QA: no claim about this basket's shipping on joining (unconfirmed); each fact once
-    # Layton, 9 Dec 2026: "5% off will be the converter, not points" (5% is off member portal deals: the plans page)
-    join = band("Become a free member and get", "5%", "off member portal deals.",
-                [("Costs", "Nothing to join"), ("Member shipping", "Free over £30"), ("Loyalty points", "On this basket")],
-                "Join free, then check out", JOIN, outline=True,
-                note="Members log in to our member portal for member deals and their loyalty points.")
-    mine = band("As a free member, you get", "5%", "off member portal deals. They're separate from your basket, which earns you loyalty points.",
-                [("Free shipping", "Over £30"), ("Upgrade", "Any time")],
-                "Open my member portal", PORTAL, outline=True)
+    """Non-members: join free; Free members see their own benefits (no upsell here: the £36 would be hidden)."""
+    # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member, shown on screen and kept in the portal
+    # under Codes (Layton, 14 Dec: no expiry; Free keeps 5% off member portal deals too). 9 Dec QA: no claim about this basket's shipping.
+    join = band("Become a free member and get", "5%", "off your first order as a member. It can go on this basket.",
+                [("Costs", "Nothing to join"), ("Also", "5% off member portal deals"), ("Member shipping", "Free over £30")],
+                "Join free, then check out", JOIN, outline=True, note=CODE_NOTE)
+    # QA 14 Dec: lead with the code (it can go on the basket); portal deals second. Members who joined before 12 Dec have no code.
+    mine = band("As a free member, you get", "5%", "off member portal deals. This basket earns you loyalty points.",
+                [("Free shipping", "Over £30"), ("Your 5% first-order code", "In your member portal, under Codes")],
+                "Open my member portal", PORTAL, outline=True,
+                note="Haven't used your 5% first-order code yet? It can go on this basket.")
     return is_free(ctx, mine, join)
 
 
 def soft_band(ctx, kicker="It's free to join. Become a member and get"):
     """Layton, 10 Dec 2026: "softer: 5% off if you join as a member and you don't need to pay to join; when they join, the member flow
-    (F2 Free) convinces them to go Annual." Every non-Annual basket, any value (F3 and F4). Free members see free_band's own version."""
-    join = band(kicker, "5%", "off member portal deals.",
-                [("Joining fee", "None"), ("Member shipping", "Free over £30"), ("Loyalty points", "On this basket")],  # QA 10 Dec: no promise about this order
-                "Join free, then check out", JOIN, outline=True,
-                note="Members log in to our member portal for member deals and their loyalty points.")
+    (F2 Free) convinces them to go Annual." Every non-Annual basket, any value (F3 and F4). Free members see free_band's own version.
+    14 Dec 2026: the 5% is now the new member's first-order code (Luke, 12 Dec), so it can go on the basket they left."""
+    join = band(kicker, "5%", "off your first order as a member. It can go on this basket.",
+                [("Joining fee", "None"), ("Also", "5% off member portal deals"), ("Member shipping", "Free over £30")],
+                "Join free, then check out", JOIN, outline=True, note=CODE_NOTE)
     return is_free(ctx, free_band(ctx), join)
 
 
@@ -207,7 +211,7 @@ def e1hi(ctx):
 
 def e2hi(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
-            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "While you decide: it's free to join, and members get")
+            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "While you decide: it's free to join, and you get")
             + good_to_know(ctx=ctx, lead=False) + trust() + w.END)
     return shell(ctx, body, "We're happy to help you choose. Your basket's below.")
 
@@ -242,14 +246,14 @@ def e1lo(ctx):
 
 def e2lo(ctx):
     body = (head(f"Any questions{name(ctx)}?", "We're happy to help you choose. Your basket's below.")
-            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "While you decide: it's free to join, and members get")
+            + basket_button(ctx, big=False) + checks(ctx) + soft_band(ctx, "While you decide: it's free to join, and you get")
             + good_to_know(ctx=ctx, lead=False) + trust() + w.END)
     return shell(ctx, body, "We're happy to help you choose. Your basket's below.")
 
 
 def e3lo(ctx):
     body = (head("Your basket's still here", "Pick up where you left off. We'll stop reminding you after this one.")
-            + basket_button(ctx, big=False) + soft_band(ctx, "Still thinking? Members join free and get") + good_to_know(ctx=ctx) + trust() + w.END)
+            + basket_button(ctx, big=False) + soft_band(ctx, "Still thinking? Join free and get") + good_to_know(ctx=ctx) + trust() + w.END)
     return shell(ctx, body, "Your basket's still saved. Pick up where you left off.")
 
 
