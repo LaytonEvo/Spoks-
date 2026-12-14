@@ -212,10 +212,12 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                                       "portal deals are 'exclusive, improved' (no 15%)"),
             "full_check_14dec": (None, "Full check (Layton, 14 Dec 2026): free members' 5% first-order code (kept in the portal), exclusive "
                                  "portal deals (no %), one offer band per customer, consistent labels; drafts only emails that changed"),
+            "f1_free_member_14dec": (["f1_e1", "f1_e2e"], "F1 Welcome for someone who is already a Free member (Layton, 14 Dec 2026: "
+                                     "footer and pop-up sign-ups join free): no 'join free' pitch; their code is in the portal"),
             "plan_paid_for": (["f1_e4", "f2_fe2", "f2_pe1"], "£360 example: '£36 off: your plan paid for in one go' (Layton, 14 Dec 2026)")}
 
 # Rebuilds Layton can turn into drafts himself from To do (no reviewer token needed). Each shows until it has been drafted once.
-OFFERED = ("full_check_14dec",)  # replaces the earlier 14 Dec buttons: one press drafts every email whose rebuilt version differs
+OFFERED = ("full_check_14dec", "f1_free_member_14dec")  # replaces the earlier 14 Dec buttons: one press drafts every email whose rebuilt version differs
 
 
 def _done_path():

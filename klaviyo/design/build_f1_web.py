@@ -60,8 +60,7 @@ def free_band(pad="32px 0 0"):
 def trust_band(pad="32px 0 0"):
     """E2 (QA 9 Dec): don't repeat E1's free-membership band the next day; reassure instead. Trustpilot figures as of 9 Dec 2026."""
     return band("Shop with confidence", f3web.TP_SCORE, f"out of 5 from {f3web.TP_COUNT} reviews on Trustpilot.",
-                [("Reviews", f'<a href="{f3web.TP_URL}" style="color:#a7e3c3;">Read them</a>'), ("Free UK shipping", "Over £50 (£30 for members)"),
-                 ("Membership", "Free to join")], "Shop now", URL["shop"], pad=pad)
+                [("Reviews", f'<a href="{f3web.TP_URL}" style="color:#a7e3c3;">Read them</a>'), ("Free UK shipping", "Over £50 (£30 for members)")], "Shop now", URL["shop"], pad=pad)
 
 
 # ---------------- E1 · Welcome (straight away) ----------------
@@ -72,10 +71,9 @@ ANNUAL_ROWS = [("Off your first order on the plan", "10%"), ("Then one order eve
                ("Partner perks", "Included"), ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")]
 
 
-def e1(ctx):
-    body = (head(f"Welcome to Evolution Golf{name(ctx)}.",
-                 "We're a golf shop run by people who play, and we'd rather help you into the right trolley than the expensive one.")
-            + para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. One more thing worth knowing about: "
+def old_e1_offer():
+    """Non-members: what membership is, then both ways in."""
+    return (para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. One more thing worth knowing about: "
                    "<b>Evolution Golf membership</b>. Members get a login to our member portal, where you'll find extra deals "
                    "and your loyalty points. There are two ways in.", "20px 40px 0")
             + band("Way 1 · Become a free member and get", "5%", "off your first order as a member.",
@@ -86,9 +84,31 @@ def e1(ctx):
             + para("Our full membership, for when you're buying more. Everything in Free, plus the list below. Join on the Annual plan and your first order gets 10% off instead of 5%.", "10px 40px 0")
             + w.facts(ANNUAL_ROWS)
             + para("The Annual plan renews yearly. Cancel from your member portal.", "12px 40px 0", TEXT, 15)
-            + para(link("Join the Annual plan →", JOIN), "12px 40px 0")
+            + para(link("Join the Annual plan →", JOIN), "12px 40px 0"))
+
+
+def free_member_e1():
+    """Layton, 14 Dec 2026: footer, blog and pop-up sign-ups now join free, so a new subscriber may already be a Free member.
+    They get their own version: no "join free" pitch; where their code is, and the Annual plan as the next step."""
+    return (para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. You're also a free "
+                 "<b>Evolution Golf member</b>, so your member portal is ready.", "20px 40px 0")
+            + band("As a free member, you get", "5%", "off your first order as a member. Your code is in your member portal, under Codes, until you use it.",
+                   [("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")],
+                   "Open my member portal", w.PORTAL, note="One use; it can't be combined with other discounts.")
+            + h2("Want more? The Annual plan")
+            + para("Our full membership, for when you're buying more. Everything in Free, plus the list below. Upgrade and your 5% code "
+                   "becomes 10% off your first order on the plan.", "10px 40px 0")
+            + w.facts(ANNUAL_ROWS)
+            + para("The Annual plan renews yearly. Cancel from your member portal.", "12px 40px 0", TEXT, 15)
+            + para(link("Upgrade to the Annual plan →", JOIN), "12px 40px 0"))
+
+
+def e1(ctx):
+    body = (head(f"Welcome to Evolution Golf{name(ctx)}.",
+                 "We're a golf shop run by people who play, and we'd rather help you into the right trolley than the expensive one.")
+            + f3web.is_free(ctx, free_member_e1(), old_e1_offer())
             + f3web.trust() + QUESTIONS + END)
-    return shell(ctx, body, "It's free to join: 5% off your first order as a member, free shipping over £30 (not £50) and loyalty points.")
+    return shell(ctx, body, "Welcome. Membership gets you 5% off your first order as a member, free shipping over £30 and loyalty points.")
 
 
 # ---------------- E2 · next day (everyone gets E2 Everything else; E2 Hardware is kept in the builder) ----------------
@@ -162,7 +182,7 @@ BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="e1", fn=e1, name="E1 · Welcome", timing="Straight away", sender=BR,
          subject="Welcome to Evolution Golf: here's what membership gets you",
-         preview="It's free to join: 5% off your first order as a member, free shipping over £30 (not £50) and loyalty points.", slots=[]),
+         preview="Welcome. Membership gets you 5% off your first order as a member, free shipping over £30 and loyalty points.", slots=[]),
     dict(key="e2h", fn=e2h, name="E2 Hardware · Trolleys and clubs", timing="Day 1 · looked at trolleys or clubs", sender=BR,
          subject="Trolleys and clubs: how we'd help you choose", preview="How to choose a trolley, why we fit clubs first, and the used route in.",
          slots=[]),
