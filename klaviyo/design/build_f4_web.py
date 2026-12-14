@@ -38,7 +38,7 @@ def name(ctx):
 # QA 10 Dec: F4's own pieces, so F4 doesn't read as a copy of F3 (someone can get both) and sells the plan with its full list
 def checks(ctx):
     """F3's trolley/club advice, without its 'tell us how you play' line (meaningless for gloves or a bag); a plain ask instead."""
-    ask = row(f'<p style="margin:0;font:16px/24px {S};color:{INK};">Not sure about size or which one to pick? Reply to this email and a golfer '
+    ask = row(f'<p style="margin:0;font:16px/24px {S};color:{INK};">Not sure which one to pick? Reply to this email and a golfer '
               f'on our team will help.</p>', "28px 40px 0")
     other = ("{% if " + f3.has_none(f3.TROLLEYS + f3.CLUBS) + " %}" + ask + "{% endif %}") if ctx.live else ask
     return f3web.checks(ctx, neither=False) + other

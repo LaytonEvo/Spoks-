@@ -9,7 +9,7 @@ import json
 import pathlib
 import re
 
-from . import builder, design
+from . import evoflows, builder, design
 
 DIR = pathlib.Path(__file__).resolve().parent / "rollouts"
 ROLLOUTS = {"members_b": "Members section Option B (Layton, 23 Nov 2026): small card badge, button after the lede, benefits grid",
@@ -210,10 +210,12 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                                        "f3_e1m", "f3_e2m", "f4_e1m", "f4_e2m", "f9_e1e", "f9_e1en", "f9_e1h", "f9_e1hn", "f9_rem"],
                                       "Layton, 14 Dec 2026: F3/F4 drop the unreachable second 'Become a free member' band; the Annual plan's "
                                       "portal deals are 'exclusive, improved' (no 15%)"),
+            "full_check_14dec": (None, "Full check (Layton, 14 Dec 2026): free members' 5% first-order code (kept in the portal), exclusive "
+                                 "portal deals (no %), one offer band per customer, consistent labels; drafts only emails that changed"),
             "plan_paid_for": (["f1_e4", "f2_fe2", "f2_pe1"], "£360 example: '£36 off: your plan paid for in one go' (Layton, 14 Dec 2026)")}
 
 # Rebuilds Layton can turn into drafts himself from To do (no reviewer token needed). Each shows until it has been drafted once.
-OFFERED = ("free_exclusive_deals", "deals_and_bands_14dec", "plan_paid_for")  # supersedes free_5pct_code and its v2/v3: covers every email they touched
+OFFERED = ("full_check_14dec",)  # replaces the earlier 14 Dec buttons: one press drafts every email whose rebuilt version differs
 
 
 def _done_path():
@@ -238,10 +240,17 @@ def from_build(name, who):
     The rebuild already carries the published fixes; compare before publishing."""
     from . import agents
     keys, note = REBUILDS[name]
+    if keys is None:  # every built email; unchanged ones are skipped below
+        keys = sorted(evoflows.manifest()["templates"])
     out = []
     for key in keys:
         b = builder.base(key)
         cur = builder.live(key)
+        rec0 = builder._load(key)
+        open_ = [x for x in rec0["versions"] if x["status"] in ("draft", "approved")]
+        same = lambda v: v.get("html_t") == b["html_t"] and v.get("subject") == b["subject"] and v.get("preview_text") == b["preview_text"]
+        if same(cur) or (open_ and same(open_[-1])):  # already live or already drafted: don't make a duplicate draft (UX review, 14 Dec)
+            continue
         overrides = cur.get("overrides") or {}
         html = design.render(b["html_t"], design.merge(design.brand(), overrides))
         with builder._lock:

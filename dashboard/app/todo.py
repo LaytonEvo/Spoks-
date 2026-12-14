@@ -45,7 +45,8 @@ def items():
                else "Not live yet, so nobody gets these until the flow goes on.")
         approved = sum(1 for e in es if e["pending"] == "approved")
         out.append({"id": f"publish:{fk}", "group": "now" if live else "next", "rank": 1 if (facts and live) else 2 if live else 5,
-                    "title": f"Publish {len(es)} email{'s' if len(es) > 1 else ''} in {name(fk) if fk else 'new emails'}",
+                    "title": (f"Publish {es[0]['name']} (v{es[0]['pending_n']} {'approved' if es[0]['pending'] == 'approved' else 'draft'})" if len(es) == 1
+                              else f"Publish {len(es)} emails in {name(fk) if fk else 'new emails'}"),
                     "why": why + (f" {approved} already approved, just publish." if approved else ""),
                     "action": {"label": "Review and publish", "href": f"#edit/{es[0]['key']}"},
                     "items": [{"label": f"{e['name']} · v{e['pending_n']} {'approved' if e['pending'] == 'approved' else 'draft'}",
@@ -81,9 +82,19 @@ def items():
     q = agents.latest_qa() or {"findings": []}
     high = [f for f in q["findings"] if f["severity"] == "high" and f.get("check") not in COVERED
             and not str(f.get("check", "")).startswith("engine_flag")]
+    qa_at = q.get("at") or ""
     for f in high[:5]:
-        out.append({"id": f"qa:{f['id']}", "group": "now", "rank": 3, "title": f["detail"],
-                    "why": f"Found by the QA agent in {f['item']}." + (f" Fix: {f['fix']}" if f.get("fix") else ""),
+        # UX review, 14 Dec 2026: a finding about an email that changed after the QA run may already be fixed: say so, don't shout.
+        k = (f.get("where") or "").split("#edit/")[-1] if "#edit/" in (f.get("where") or "") else ""
+        try:
+            vs = builder._load(k)["versions"] if k else []
+        except Exception:
+            vs = []
+        stale = bool(qa_at and vs and (vs[-1].get("at") or "") > qa_at)
+        out.append({"id": f"qa:{f['id']}", "group": "next" if stale else "now", "rank": 3,
+                    "title": ("Checked before your last change, rechecking: " if stale else "") + f["detail"],
+                    "why": f"Found by the QA agent in {f['item']}" + (f" (run {qa_at[8:10]}/{qa_at[5:7]} {qa_at[11:16]})" if qa_at else "") + "."
+                           + (f" Fix: {f['fix']}" if f.get("fix") else ""),
                     "action": {"label": "Open", "href": f.get("where") or "#agents"}})
     if len(high) > 5:
         out.append({"id": "qa:more", "group": "now", "rank": 3, "title": f"{len(high) - 5} more high-priority findings",
@@ -108,7 +119,7 @@ def items():
     # 6. Rebuilt emails ready to become drafts (one button; drafts only, nothing is published).
     from . import rollout
     for n, note in rollout.offered():
-        out.append({"id": f"rebuild:{n}", "group": "now", "rank": 1, "title": "Create drafts for the rebuilt emails",
+        out.append({"id": f"rebuild:{n}", "group": "now", "rank": 1, "title": "Create the drafts from today's full check",
                     "why": note[:300] + ". This only makes drafts; you review and publish each flow as usual.",
                     "action": {"label": "Create the drafts", "post": f"/api/rebuilds/{n}"}})
 

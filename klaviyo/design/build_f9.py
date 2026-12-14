@@ -232,7 +232,7 @@ def rem(ctx):
             + text_row(p("<strong style=\"font-weight:600;color:" + HEAD + ";\">Or start free:</strong> 5% off everything. "
                          + link("Join free", URL["join"]), 15, margin="0"), "24px 48px 0")
             + text_row("", "0 0 8px") + close(ctx))
-    return f1.shell(ctx, body, "Join the annual plan within 14 days of your order and we'll credit the 10% you'd have saved.")
+    return f1.shell(ctx, body, "Join the Annual plan within 14 days of your order and we'll credit the 10% you'd have saved.")
 
 
 # ---------------- Reviews, from Alex ----------------
@@ -282,7 +282,7 @@ EMAILS = [
          preview="Thanks for shopping with us. Here's how to reach us if you need anything.", slots=["P9"]),
     dict(key="rem", fn=rem, name="Membership reminder · 10% back", timing="Non-members, order still inside 14 days · 10 days after dispatch, 09:30",
          sender=BR, subject="Still time to get 10% back on your order",
-         preview="Join the annual plan within 14 days of your order and we'll credit the 10% you'd have saved.", slots=[]),
+         preview="Join the Annual plan within 14 days of your order and we'll credit the 10% you'd have saved.", slots=[]),
     dict(key="rvh", fn=rvh, name="Review · Hardware (from Alex)", timing="Trolleys about 2 weeks, clubs about 4 weeks after delivery, 09:30", sender=ALEX,
          subject="How's it going with the new kit?", preview="A quick, honest review would help the next golfer choosing.", slots=[]),
     dict(key="rve", fn=rve, name="Review · Everything else (from Alex)", timing="About 10 days after delivery, 09:30", sender=ALEX,
