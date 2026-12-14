@@ -838,3 +838,6 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 
 ## 14 Dec 2026 — F2 Free E1 one band
 Layton asked why the Free welcome draft showed three sections. The with/else fallbacks (plain "5% off portal deals" band when no code) showed as two extra bands in the editor. Now one band; only the code box ("Use this code at checkout" + the code) sits inside `{{ with .Tx.Data.event }}{{ with .data }}{{ if .discount_code }}`. The code chip reads "their 5% code". New To do button: rebuild `free_5pct_code_v2` (f2_fe1 only).
+
+## 14 Dec 2026 — F2 Free E1 no code in the email
+Layton: the code lives in the member portal, not in the email. The band now says the code is waiting in the portal under Codes; no code box. Rebuild `free_5pct_code_v3` (f2_fe1).
