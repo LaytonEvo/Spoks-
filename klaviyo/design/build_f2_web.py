@@ -177,7 +177,7 @@ def compare(rows, pad="14px 40px 0"):
 
 # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member (Layton, 14 Dec: no expiry, kept in the
 # portal under Codes; later: Free gets exclusive portal deals, no 5% on them). A paid join swaps an unused 5% code for the 10%.
-COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "Exclusive deals", "15% off"),
+COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "Exclusive", "Exclusive, improved"),
            ("Free shipping", "Over £30", "Over £10"), ("Free returns", "Not included", "Four a year"), ("Giveaway", "Not included", "One entry a month"),
            ("Loyalty points", "1x", "1.25x"), ("Partner perks", "Not included", "Yes"), ("Trade-in bonus", "Not included", "+5% after 60 days"),
            ("Price", "Free", "£36 a year")]
@@ -219,7 +219,7 @@ def fe1(ctx):
 def fe2(ctx):
     body = (head("Meet the Annual plan", "As well as free membership, there's our Annual plan. It's the full membership, and it gives you a lot more.")
             + band("Upgrade to the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
-                   [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
+                   [("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
                    "Upgrade to the Annual plan", JOIN)
             + h2("Free and the Annual plan, side by side")
             + compare(COMPARE)
@@ -228,7 +228,7 @@ def fe2(ctx):
                    "The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0")
             + QUESTIONS
             + END)
-    return shell(ctx, body, "10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.")
+    return shell(ctx, body, "10% off your first order on the plan, then one order every month, plus better exclusive deals in your portal and four free returns a year.")
 
 
 def fe3(ctx):
@@ -237,7 +237,7 @@ def fe3(ctx):
                       "Save it for the bigger buy, like a trolley or new irons, and it goes furthest."),
                      ("Free shipping over £10", "Down from £30 on Free, so smaller orders ship free too."),
                      ("Four free returns a year", "Order two sizes, keep the one that fits and send the other back free."),
-                     ("15% off member portal deals", "Free members see the deals; on the Annual plan, 15% comes off them too."),
+                     ("Better member portal deals", "Free members get exclusive deals in the portal; on the Annual plan they're improved."),
                      ("More points, a monthly giveaway and partner perks",
                       "1.25x loyalty points, one giveaway entry every month, partner perks, and +5% on trade-ins once you've been a member for 60 days.")],
                     "16px 40px 0")
@@ -254,7 +254,7 @@ def fe3(ctx):
 def pe1(ctx):
     body = (head(f"Good call{name(ctx)}. Your Annual plan is live.", "Everything below works from today.")
             + band("As an Annual plan member, you get", "10%", "off your first order on the plan, then one order every month",
-                   [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
+                   [("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10"), ("Free returns", "Four a year")],
                    "Open my member portal", PORTAL)
             + h2("Make the most of it")
             + steps([("Save your first 10% for something big",
@@ -267,19 +267,19 @@ def pe1(ctx):
 
 
 def pe2(ctx):
-    body = (head("The deals only members see", "Your portal has member deals at 15% off, and partner perks. Worth a look before you buy anywhere else.")
-            + band("As an Annual plan member, you get", "15%", "off member portal deals",
+    body = (head("The deals only members see", "Your portal has improved member deals and partner perks. Worth a look before you buy anywhere else.")
+            + band("As an Annual plan member, you get", "Better", "exclusive deals in your member portal",
                    [("Where", "Your member portal"), ("Also there", "Partner perks"), ("Free shipping", "Over £10")],
                    "See the member deals", PORTAL)
             + para("Need to send something back? You get four free returns a year.", "28px 40px 0", TEXT)
             + QUESTIONS + END)
-    return shell(ctx, body, "15% off member portal deals, plus partner perks. Only in your portal.")
+    return shell(ctx, body, "Improved member deals, plus partner perks. Only in your portal.")
 
 
 def pe3(ctx):
     body = (head("A month in", "If there's something bigger on your list this season, this month's 10% is a good place for it. If not, next month brings a new one.")
             + band("This month, as an Annual plan member, you get", "10%", "off one order. It's in your member portal.",
-                   [("Giveaway", "One entry a month"), ("Member portal deals", "15% off")], "Open my member portal", PORTAL)
+                   [("Giveaway", "One entry a month"), ("Member portal deals", "Exclusive, improved")], "Open my member portal", PORTAL)
             + QUESTIONS + END)
     return shell(ctx, body, "This month's 10% is ready. If a bigger buy is coming, this is what it's for.")
 
@@ -287,7 +287,7 @@ def pe3(ctx):
 def pe4(ctx):
     body = (head("Your trade-in bonus starts today", "Trade in your old clubs now and the valuation is 5% higher.")
             + band("After 60 days as a member, you get", "+5%", "on trade-in valuations",
-                   [("This month's 10%", "One order"), ("Member portal deals", "15% off"), ("Giveaway", "One entry a month")],
+                   [("This month's 10%", "One order"), ("Member portal deals", "Exclusive, improved"), ("Giveaway", "One entry a month")],
                    "Value my trade-in", TRADE_IN)
             + QUESTIONS + END)
     return shell(ctx, body, "After 60 days on the Annual plan, trade-ins are valued 5% higher.")
@@ -296,7 +296,7 @@ def pe4(ctx):
 def pem(ctx):
     body = (head("This month's 10% is ready", "One order this month gets 10% off. A new month brings a new one.")
             + band("This month, as an Annual plan member, you get", "10%", "off one order. It's in your member portal.",
-                   [("Giveaway", "One entry a month"), ("Member portal deals", "15% off"), ("Free shipping", "Over £10")],
+                   [("Giveaway", "One entry a month"), ("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10")],
                    "Open my member portal", PORTAL)
             + QUESTIONS + END)
     return shell(ctx, body, "One order this month gets 10% off. Your 10% is in your member portal.")
@@ -308,7 +308,7 @@ def pe5(ctx):
             + para("Happy with it? You don't need to do anything. Want to stop? You can cancel from your member portal before it renews.",
                    "16px 40px 0")
             + band("Your Annual plan includes", "10%", "off one order every month",
-                   [("Member portal deals", "15% off"), ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Loyalty points", "1.25x")],
+                   [("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Loyalty points", "1.25x")],
                    "Manage my membership", PORTAL)
             + QUESTIONS + END)
     return shell(ctx, body, "A reminder before your £36 Annual plan renews. Nothing to do if you're staying.")
@@ -319,13 +319,13 @@ EMAILS = [
     dict(key="fe1", fn=fe1, name="Free E1 · You're in", timing="Free · straight away", sender=BR,
          subject="You're in: your free Evolution Golf membership", preview="Your free membership is live: free shipping over £30, exclusive deals in your member portal and loyalty points. Here's everything it includes.", slots=[]),
     dict(key="fe2", fn=fe2, name="Free E2 · Meet the Annual plan", timing="Free · day 4 · still on Free", sender=BR,
-         subject="Meet the Annual plan", preview="10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.", slots=[]),
+         subject="Meet the Annual plan", preview="10% off your first order on the plan, then one order every month, plus better exclusive deals in your portal and four free returns a year.", slots=[]),
     dict(key="fe3", fn=fe3, name="Free E3 · Upgrade and get more", timing="Free · day 12 · still on Free", sender=BR,
          subject="Upgrade to the Annual plan and get more", preview="10% off one order every month, free shipping over £10, four free returns a year and more.", slots=[]),
     dict(key="pe1", fn=pe1, name="Annual E1 · Welcome", timing="Annual · straight away · smart sending off", sender=BR,
          subject="Welcome to the Annual plan", preview="Your first order on the plan gets 10% off. So does one order every month after.", slots=[]),
     dict(key="pe2", fn=pe2, name="Annual E2 · The deals only members see", timing="Annual · day 3", sender=BR,
-         subject="The deals only members see", preview="15% off member portal deals, plus partner perks. Only in your portal.", slots=[]),
+         subject="The deals only members see", preview="Improved member deals, plus partner perks. Only in your portal.", slots=[]),
     dict(key="pe3", fn=pe3, name="Annual E3 · A month in", timing="Annual · day 30", sender=BR,
          subject="A month in: anything big on the list?", preview="This month's 10% is ready. If a bigger buy is coming, this is what it's for.", slots=[]),
     dict(key="pe4", fn=pe4, name="Annual E4 · Trade-ins are worth more", timing="Annual · day 60", sender=BR,

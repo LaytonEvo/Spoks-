@@ -43,7 +43,7 @@
    "template_name": "EG · F2 Free · Free E2 · Meet the Annual plan",
    "name": "Free E2 · Meet the Annual plan",
    "subject": "Meet the Annual plan",
-   "preview": "10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.",
+   "preview": "10% off your first order on the plan, then one order every month, plus better exclusive deals in your portal and four free returns a year.",
    "when": "Free · day 4 · still on Free",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f2-free/fe2.preview.html"
@@ -172,7 +172,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "Meet the Annual plan",
-       "preview_text": "10% off your first order on the plan, then one order every month, plus 15% off portal deals and four free returns a year.",
+       "preview_text": "10% off your first order on the plan, then one order every month, plus better exclusive deals in your portal and four free returns a year.",
        "template_ref": "fe2",
        "smart_sending_enabled": true,
        "transactional": false,

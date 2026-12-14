@@ -847,3 +847,6 @@ Layton: remove "5% off portal deals"; say exclusive deals in the portal. Free = 
 
 ## 14 Dec 2026 — F3/F4 two 5% bands, not three
 free_band carried its own join band that no one could reach (soft_band already shows non-members theirs); the editor showed it as a third section. Removed. Rebuild `free_join_one_band` (7 emails).
+
+## 14 Dec 2026 — Annual portal deals: exclusive, improved (no 15%)
+Layton: replace the Annual plan's "15% off member portal deals" with exclusive, improved portal deals. F1, F2 (fe2/fe3, all Annual emails; pe2 big figure "Better"), F3/F4 member emails, F9. QA facts updated. Rebuild renamed `deals_and_bands_14dec` (26 emails, includes the F3/F4 band fix).

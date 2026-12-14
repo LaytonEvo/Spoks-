@@ -158,7 +158,7 @@ def annual_band(ctx):
 
 def member_band(ctx):
     return band("As an Annual plan member, you get", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
-                [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL, outline=True)
+                [("Member portal deals", "Exclusive, improved"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL, outline=True)
 
 
 CODE_NOTE = "Your code shows on screen when you join, and stays in your member portal under Codes. One use; it can't be combined with other discounts."
