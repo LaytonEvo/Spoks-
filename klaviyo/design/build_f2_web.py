@@ -184,7 +184,7 @@ COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order ev
 
 
 FREE_ROWS = [("Also", "5% off member portal deals"), ("Free shipping", "Orders over £30"), ("Loyalty points", "On every order"), ("Upgrade", "Any time")]
-CODE_NOTE = "One use, on your first order as a member. It can't be combined with other discounts and it doesn't expire. It's also in your member portal, under Codes."
+CODE_NOTE = "Your code is in your member portal, under Codes. One use, on your first order as a member. It can't be combined with other discounts and it doesn't expire."
 CODE_IF, CODE_END, CODE_VALUE = "<!--EVO_CODE_IF-->", "<!--EVO_CODE_END-->", "<!--EVO_CODE_VALUE-->"
 
 
@@ -197,10 +197,10 @@ def code_box(code):
 
 
 def code_band(ctx):
-    """F2 Free E1 (Luke, 12 Dec 2026): the portal sends the member's own 5% code with the join (event.data.discount_code). One band;
-    only the code box depends on the event (Layton, 14 Dec: the editor showed the old fallback bands as extra sections)."""
-    return band("Your free membership gives you", "5%", "off your first order as a member.",
-                FREE_ROWS, "Open my member portal", PORTAL, note=CODE_NOTE, code=CODE_VALUE if ctx.live else "EVO-SIGNUP-7Q2K")
+    """F2 Free E1: the free join's 5% first-order code (Luke, 12 Dec 2026). Layton, 14 Dec: the code lives in the member portal,
+    not in the email, so the band points there and shows no code."""
+    return band("Your free membership gives you", "5%", "off your first order as a member. Your code is waiting in your member portal.",
+                FREE_ROWS, "Open my member portal", PORTAL, note=CODE_NOTE)
 
 
 # ---------------- Free (Layton, 9 Dec 2026: E1 a full breakdown; E2 and E3 clearly promote the Annual plan, assuming the
