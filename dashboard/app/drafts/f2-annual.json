@@ -58,7 +58,7 @@
    "template_name": "EG · F2 Annual · Annual E2 · The deals only members see",
    "name": "Annual E2 · The deals only members see",
    "subject": "The deals only members see",
-   "preview": "15% off member portal deals, plus partner perks. Only in your portal.",
+   "preview": "Improved member deals, plus partner perks. Only in your portal.",
    "when": "Annual · day 3",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f2-annual/pe2.preview.html"
@@ -206,7 +206,7 @@
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
        "subject_line": "The deals only members see",
-       "preview_text": "15% off member portal deals, plus partner perks. Only in your portal.",
+       "preview_text": "Improved member deals, plus partner perks. Only in your portal.",
        "template_ref": "pe2",
        "smart_sending_enabled": true,
        "transactional": false,

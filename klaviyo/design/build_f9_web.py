@@ -81,7 +81,7 @@ CREDIT = ("Store credit is 10% of the order total, for any order placed in the 1
           "account after you join. " + RENEW)
 PORTAL_LINE = "Members log in to our member portal for member deals and their loyalty points."
 # QA 9 Dec: when selling the plan, show everything it includes, price first
-ANNUAL_ROWS = [("Price", "£36 a year"), ("Then every month", "10% off one order"), ("Member portal deals", "15% off"),
+ANNUAL_ROWS = [("Price", "£36 a year"), ("Then every month", "10% off one order"), ("Member portal deals", "Exclusive, improved"),
                ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"),
                ("Loyalty points", "1.25x points"), ("Partner perks", "Included"), ("Trade-in bonus", "+5% after 60 days")]
 
@@ -102,7 +102,7 @@ def membership(ctx, offer):
     free = band("Upgrade to the Annual plan and get", "10%", "off your first order on the plan, then one order every month",
                 [r for r in ANNUAL_ROWS if r[0] != "Then every month"], "Upgrade to the Annual plan", JOIN, note=RENEW)
     annual = band("As an Annual plan member, you get", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
-                  [("Member portal deals", "15% off"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL)
+                  [("Member portal deals", "Exclusive, improved"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL)
     return tier(ctx, annual, free, none)
 
 

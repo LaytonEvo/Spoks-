@@ -45,7 +45,7 @@ member's "free shipping over £30" is correct; don't flag it.
   Annual membership, £36 a year: 10% off the first order and then one order every month, on anything across the site; \
 free delivery over £10 (normally £50 for non-members); four free returns a year; 48 hours' early access to new \
 products; a monthly prize draw, entered automatically and drawn at the start of the next month; instant daily deals and \
-exclusive member deals in the portal (which tiers get the deals is being confirmed: don't flag either way); members' \
+exclusive, improved member deals in the portal (no percentage: never "15% off portal deals"; Layton, 14 Dec 2026); members' \
 own codes are kept in their portal.
   Describing these, including that they apply across the site, is fine. Flag only a figure that contradicts them.
 - No invented reviews, quotes or testimonials.
