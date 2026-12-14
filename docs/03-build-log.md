@@ -853,3 +853,6 @@ Layton: replace the Annual plan's "15% off member portal deals" with exclusive, 
 
 ## 14 Dec 2026 — editor shows who sees each branch
 Layton: the renewal email's branches ran together in the editor. Control tokens now show as labelled chips ("If it renews automatically:", "Otherwise:", "If the details are missing:", "End"); data checks (`with`) stay hidden. Customers were never affected (Go renders one branch). No new drafts needed.
+
+## 14 Dec 2026 — preview says who gets the email
+Layton previewed F3 E1 as an Annual member and saw the non-member band. Annual members are routed to e1m/e2m by the flow split (flags.is_annual first), so they never get E1. The editor preview now says "Annual members don't get this email" (worked out from the flow files) instead of rendering it.

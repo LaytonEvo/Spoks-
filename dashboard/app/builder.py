@@ -810,12 +810,67 @@ def test(key, n, to, who):
     return {"status": st, "response": res}
 
 
+AUDIENCE_NAME = {"non": "Customers who aren't members", "free": "Free members", "annual": "Annual members"}
+
+
+def audiences(key):
+    """Which preview audiences can actually get this email, from the flow definitions: a split branch on flags.is_annual = true
+    holds the Annual members' emails and its sibling branches go to everyone else; F2 Free/Annual go to their own tier.
+    (Layton, 14 Dec 2026: previewing F3 E1 as an Annual member showed the non-member email, which they never get.)"""
+    k = key.split("__")[0]
+    if k.startswith("f2_fe"):
+        return ["free"]
+    if k.startswith("f2_p"):
+        return ["annual"]
+
+    def walk(steps):
+        for st in steps or []:
+            if st.get("type") == "split":
+                brs = st.get("branches") or []
+                annual = [b for b in brs if (b.get("when") or {}).get("field") == "flags.is_annual" and (b.get("when") or {}).get("eq") is True]
+                for b in brs:
+                    if any(t == k for t in _templates(b.get("steps"))):
+                        if annual:
+                            return ["annual"] if b in annual else ["non", "free"]
+                        return walk(b.get("steps"))
+            elif st.get("type") == "email" and st.get("template") == k:
+                return None
+        return None
+
+    for f in sorted((OUT / "flows").glob("*.json")):
+        try:
+            got = walk(json.loads(f.read_text()).get("steps"))
+        except Exception:
+            got = None
+        if got:
+            return got
+    return ["non", "free", "annual"]
+
+
+def _templates(steps):
+    for st in steps or []:
+        if st.get("type") == "email":
+            yield st.get("template")
+        for b in st.get("branches") or []:
+            yield from _templates(b.get("steps"))
+
+
+def _not_sent(key, audience):
+    who = ", ".join(AUDIENCE_NAME[a] for a in audiences(key))
+    return (f'<!doctype html><html><body style="margin:0;background:#f3f5f4;font:16px/24px Arial,Helvetica,sans-serif;color:#16201b;">'
+            f'<div style="max-width:520px;margin:60px auto;padding:28px 32px;background:#fff;border-radius:16px;">'
+            f'<p style="margin:0;font-weight:700;font-size:18px;">{AUDIENCE_NAME[audience]} don\'t get this email.</p>'
+            f'<p style="margin:10px 0 0;">The flow sends it to: {htmllib.escape(who)}. Pick one of those to preview it.</p></div></body></html>')
+
+
 def preview(key, n=None, audience="non", html_t=None, overrides=None, theme=None, basket="electric"):
     """html_t: tokenised blocks from the editor (with head/tail); theme: a whole theme (brand theme drafts)."""
     if html_t is None:
         rec = _load(key)
         v = live(key) if n is None else (base(key) if n == 0 else _version(rec, n))
         html_t, overrides = _ht(v), v.get("overrides") if overrides is None else overrides
+    if audience in AUDIENCE_NAME and audience not in audiences(key):
+        return _not_sent(key, audience)
     th = design.merge(theme if theme is not None else design.brand(), overrides or {})
     data = sample(audience, basket=basket, path=path_of(key))
     if key in PERSONAL_CODE:  # an example of the member's own code (a real one comes on the membership event)
