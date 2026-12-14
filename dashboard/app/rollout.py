@@ -209,10 +209,11 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                                        "f1_e1", "f1_e4", "f2_fe2", "f2_fe3", "f2_pe1", "f2_pe2", "f2_pe3", "f2_pe4", "f2_pe5", "f2_pem",
                                        "f3_e1m", "f3_e2m", "f4_e1m", "f4_e2m", "f9_e1e", "f9_e1en", "f9_e1h", "f9_e1hn", "f9_rem"],
                                       "Layton, 14 Dec 2026: F3/F4 drop the unreachable second 'Become a free member' band; the Annual plan's "
-                                      "portal deals are 'exclusive, improved' (no 15%)")}
+                                      "portal deals are 'exclusive, improved' (no 15%)"),
+            "plan_paid_for": (["f1_e4", "f2_fe2", "f2_pe1"], "£360 example: '£36 off: your plan paid for in one go' (Layton, 14 Dec 2026)")}
 
 # Rebuilds Layton can turn into drafts himself from To do (no reviewer token needed). Each shows until it has been drafted once.
-OFFERED = ("free_exclusive_deals", "deals_and_bands_14dec")  # supersedes free_5pct_code and its v2/v3: covers every email they touched
+OFFERED = ("free_exclusive_deals", "deals_and_bands_14dec", "plan_paid_for")  # supersedes free_5pct_code and its v2/v3: covers every email they touched
 
 
 def _done_path():

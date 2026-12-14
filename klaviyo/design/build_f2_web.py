@@ -224,7 +224,7 @@ def fe2(ctx):
             + h2("Free and the Annual plan, side by side")
             + compare(COMPARE)
             + para("Got a bigger buy coming up? Upgrade first and your first order on the plan gets 10% off. For example, on a £360 order "
-                   "that's £36 off. Haven't used your 5% first-order code yet? Upgrading swaps it for a 10% code. "
+                   "that's £36 off: your plan paid for in one go. Haven't used your 5% first-order code yet? Upgrading swaps it for a 10% code. "
                    "The Annual plan is £36 a year and renews yearly. Cancel from your member portal.", "24px 40px 0")
             + QUESTIONS
             + END)
@@ -258,7 +258,7 @@ def pe1(ctx):
                    "Open my member portal", PORTAL)
             + h2("Make the most of it")
             + steps([("Save your first 10% for something big",
-                      "For example, on a £360 order that's £36 off."),
+                      "For example, on a £360 order that's £36 off: your plan paid for in one go."),  # Layton, 14 Dec 2026 (replaces the 7 Oct "never claim it pays for itself")
                      ("Then one order every month", "Every month, one order gets 10% off. Your 10% is in your member portal."),
                      ("The rest is yours too", "1.25x loyalty points, one giveaway entry a month, partner perks, and +5% on trade-ins once "
                                               "you've been a member for 60 days.")])
