@@ -835,3 +835,6 @@ Run of 13:07 (old link check): 32 high, 48 medium, 30 low. Verdicts:
 - Drafts: Layton presses "Create the drafts" on To do (rollout.OFFERED `free_5pct_code`; no reviewer token needed), then publishes.
 - Agent QA (60 renders): fixed the F3/F4 free-member band contradiction, F2 E1 preview line, one name ("5% first-order code"),
   F1 Way 2 wording, F4 E1's third "free" line. Go render checked with and without a code.
+
+## 14 Dec 2026 — F2 Free E1 one band
+Layton asked why the Free welcome draft showed three sections. The with/else fallbacks (plain "5% off portal deals" band when no code) showed as two extra bands in the editor. Now one band; only the code box ("Use this code at checkout" + the code) sits inside `{{ with .Tx.Data.event }}{{ with .data }}{{ if .discount_code }}`. The code chip reads "their 5% code". New To do button: rebuild `free_5pct_code_v2` (f2_fe1 only).

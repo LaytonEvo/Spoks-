@@ -252,18 +252,15 @@ def _renewal(key, text):
     return text
 
 
-CODE_BLOCK = re.compile(r"<!--EVO_CODE_IF-->(.*?)<!--EVO_CODE_ELSE-->(.*?)<!--EVO_CODE_END-->", re.S)
+CODE_BLOCK = re.compile(r"<!--EVO_CODE_IF-->(.*?)<!--EVO_CODE_END-->", re.S)
 
 
 def _signup_code(html):
     """F2 Free E1 (Luke, 12 Dec 2026): the portal's membership_changed event carries the free member's own 5% code as
-    data.discount_code. Show the code block when it's there; otherwise the plain band. Each level is checked with `with`, so a missing
-    event, data or code falls back instead of failing the render."""
-    def sub(m):
-        code, plain = m.group(1).replace("<!--EVO_CODE_VALUE-->", "{{ . }}"), m.group(2)
-        return ("{{ with .Tx.Data.event }}{{ with .data }}{{ with .discount_code }}" + code + "{{ else }}" + plain + "{{ end }}"
-                "{{ else }}" + plain + "{{ end }}{{ else }}" + plain + "{{ end }}")
-    html = CODE_BLOCK.sub(sub, html)
+    data.discount_code. The code box shows only when it's there; each level is checked with `with`, so a missing event or data
+    renders nothing instead of failing."""
+    html = CODE_BLOCK.sub(lambda m: "{{ with .Tx.Data.event }}{{ with .data }}{{ if .discount_code }}"
+                          + m.group(1).replace("<!--EVO_CODE_VALUE-->", "{{ .discount_code }}") + "{{ end }}{{ end }}{{ end }}", html)
     if "<!--EVO_CODE" in html:
         raise ValueError("unmatched EVO_CODE marker")
     return html
