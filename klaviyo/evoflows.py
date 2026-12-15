@@ -464,10 +464,11 @@ def f1_flow():
     not_member = {"not": {"field": "flags.is_member", "eq": True}}
     return {
         "key": "f1_welcome", "name": "F1 Welcome", "version": 1,
-        "description": "New subscribers who haven't bought and aren't members. Welcome, the most-asked questions, a note from Alex, "
-                       "then the two ways to pay less (skipped if they joined in the meantime). Leaves when they order.",
+        "description": "New subscribers who haven't bought, members included (Layton, 15 Dec 2026: open to all members; E1 has a "
+                       "version per tier). Welcome, the most-asked questions, a note from Alex, then the two ways to pay less "
+                       "(non-members only). Leaves when they order.",
         # "not > 0" rather than "= 0": a subscriber with no Shopify customer record has no orders_count, and a missing field is false
-        "trigger": {"type": "subscribed", "when": {"all": [{"not": {"field": "customer.orders_count", "gt": 0}}, not_member]}},
+        "trigger": {"type": "subscribed", "when": {"not": {"field": "customer.orders_count", "gt": 0}}},
         "entry": {"one_active_per_contact": True},
         "exit": {"when": {"field": "customer.orders_count", "gt": 0}},
         **COMMON,

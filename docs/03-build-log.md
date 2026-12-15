@@ -862,3 +862,6 @@ Emails: F3/F4 Free band leads "Free members get 5% off a first order as a member
 
 ## 14 Dec 2026 — F1 for new Free members
 Layton: yes, a footer/pop-up sign-up can be a Free member already when F1 starts, and yes, F9's 14-day store-credit offer still runs. F1 E1 now has a Free-member version (no join pitch; code in the portal; Annual as next step); E2e drops the "Membership: Free to join" row. Rebuild `f1_free_member_14dec`.
+
+## 15 Dec 2026 — F1 open to all members
+Layton: open the Welcome flow to all members. Trigger now: subscribed and no orders (member check removed); E4 still non-members only. E1 has three versions (non-member / Free / Annual); E2e shipping row "Over £50 (£30 Free, £10 Annual)"; E1 preheader neutral. Flow change: Layton re-approves F1 on the dashboard (switches it off on Evoflows) and Luke switches it back on. Rebuild `f1_all_members_15dec`.

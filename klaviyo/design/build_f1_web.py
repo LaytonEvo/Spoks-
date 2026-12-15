@@ -60,7 +60,7 @@ def free_band(pad="32px 0 0"):
 def trust_band(pad="32px 0 0"):
     """E2 (QA 9 Dec): don't repeat E1's free-membership band the next day; reassure instead. Trustpilot figures as of 9 Dec 2026."""
     return band("Shop with confidence", f3web.TP_SCORE, f"out of 5 from {f3web.TP_COUNT} reviews on Trustpilot.",
-                [("Reviews", f'<a href="{f3web.TP_URL}" style="color:#a7e3c3;">Read them</a>'), ("Free UK shipping", "Over £50 (£30 for members)")], "Shop now", URL["shop"], pad=pad)
+                [("Reviews", f'<a href="{f3web.TP_URL}" style="color:#a7e3c3;">Read them</a>'), ("Free UK shipping", "Over £50 (£30 Free, £10 Annual)")], "Shop now", URL["shop"], pad=pad)
 
 
 # ---------------- E1 · Welcome (straight away) ----------------
@@ -103,12 +103,32 @@ def free_member_e1():
             + para(link("Upgrade to the Annual plan →", JOIN), "12px 40px 0"))
 
 
+def annual_member_e1():
+    """Layton, 15 Dec 2026: F1 opens to all members, so an Annual member who subscribes gets their own version: no join pitch."""
+    return (para("You're on our mailing list now, so you'll hear from us about new kit and golf advice. You're also on our "
+                 "<b>Annual plan</b>, so your member portal is ready.", "20px 40px 0")
+            + band("As an Annual plan member, you get", "10%", "off one order every month. It's in your member portal.",
+                   [("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10"), ("Free returns", "Four a year"),
+                    ("Giveaway", "One entry a month")],
+                   "Open my member portal", w.PORTAL))
+
+
+def tier(ctx, annual, free, none):
+    """Annual members see `annual`, Free members `free`, everyone else `none` (previews show all three, labelled)."""
+    if ctx.live:
+        return ("{% if person|lookup:'MemberTier' == 'AnnualMember' %}" + annual
+                + "{% elif person|lookup:'MemberTier' == 'Free' %}" + free + "{% else %}" + none + "{% endif %}")
+    lab = lambda t: row(f'<span style="display:inline-block;border:1px dashed {TEXT};border-radius:999px;padding:1px 10px;font:700 11px/18px {S};'
+                        f'color:{TEXT};">{t}</span>', "24px 40px 0")
+    return lab("Not a member") + none + lab("Free members see this instead") + free + lab("Annual plan members see this instead") + annual
+
+
 def e1(ctx):
     body = (head(f"Welcome to Evolution Golf{name(ctx)}.",
                  "We're a golf shop run by people who play, and we'd rather help you into the right trolley than the expensive one.")
-            + f3web.is_free(ctx, free_member_e1(), old_e1_offer())
+            + tier(ctx, annual_member_e1(), free_member_e1(), old_e1_offer())
             + f3web.trust() + QUESTIONS + END)
-    return shell(ctx, body, "Welcome. Membership gets you 5% off your first order as a member, free shipping over £30 and loyalty points.")
+    return shell(ctx, body, "Welcome to Evolution Golf: what to expect from us, and what your membership gets you.")
 
 
 # ---------------- E2 · next day (everyone gets E2 Everything else; E2 Hardware is kept in the builder) ----------------
@@ -182,7 +202,7 @@ BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="e1", fn=e1, name="E1 · Welcome", timing="Straight away", sender=BR,
          subject="Welcome to Evolution Golf: here's what membership gets you",
-         preview="Welcome. Membership gets you 5% off your first order as a member, free shipping over £30 and loyalty points.", slots=[]),
+         preview="Welcome to Evolution Golf: what to expect from us, and what your membership gets you.", slots=[]),
     dict(key="e2h", fn=e2h, name="E2 Hardware · Trolleys and clubs", timing="Day 1 · looked at trolleys or clubs", sender=BR,
          subject="Trolleys and clubs: how we'd help you choose", preview="How to choose a trolley, why we fit clubs first, and the used route in.",
          slots=[]),
