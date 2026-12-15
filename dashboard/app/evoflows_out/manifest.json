@@ -98,7 +98,7 @@
     "Leaves on an order, not yet on starting a checkout (no such field yet)."
    ],
    "name": "F1 Welcome",
-   "summary": "New subscribers who haven't bought and aren't members. Welcome, the most-asked questions, a note from Alex, then the two ways to pay less (skipped if they joined in the meantime). Leaves when they order.",
+   "summary": "New subscribers who haven't bought, members included (Layton, 15 Dec 2026: open to all members; E1 has a version per tier). Welcome, the most-asked questions, a note from Alex, then the two ways to pay less (non-members only). Leaves when they order.",
    "pack_title": "F1 Welcome (v3, new look)",
    "templates": [
     "f1_e1",
@@ -279,7 +279,7 @@
   "f1_e1": {
    "name": "F1 E1 · Welcome",
    "subject": "Welcome to Evolution Golf: here's what membership gets you",
-   "preview_text": "Welcome. Membership gets you 5% off your first order as a member, free shipping over £30 and loyalty points.",
+   "preview_text": "Welcome to Evolution Golf: what to expect from us, and what your membership gets you.",
    "from_name": "⛳ Evolution Golf"
   },
   "f1_e2e": {
