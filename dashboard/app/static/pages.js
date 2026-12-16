@@ -460,7 +460,7 @@ async function renderDraft() {
         <button type="button" class="btn-line" data-evo-validate="${esc(b.key)}">Check with Evoflows</button>${lastPush(b)}</div>
       ${jtPanel(b)}
       <pre id="evo-result" class="muted" style="white-space:pre-wrap;max-height:260px;overflow:auto"></pre>
-      ${b.status === "off" ? `<details class="fix-steps"><summary>Before it goes live</summary><ol><li>Check the test emails.</li><li>Agree the hour with Luke.</li>${(b.replaces || []).map((r) => `<li>At that hour, switch off “${esc(r)}” in Klaviyo.</li>`).join("")}<li>Luke switches it on in Evoflows; watch the first people go through on its Performance page.</li></ol></details>` : ""}
+      ${b.status === "off" ? `<details class="fix-steps"><summary>Before it goes live</summary><ol><li>Check the test emails.</li><li>Agree the hour with Luke.</li>${b.key === "f8_order_confirmation" ? `<li>Luke switches it on in Evoflows and confirms a real order confirmation has gone out.</li>${(b.replaces || []).map((r) => `<li>Only then switch off “${esc(r)}” in Klaviyo: until F8 is sending, it's the only confirmation customers get (Shopify's own is off).</li>`).join("")}</ol></details>` : `${(b.replaces || []).map((r) => `<li>At that hour, switch off “${esc(r)}” in Klaviyo.</li>`).join("")}<li>Luke switches it on in Evoflows; watch the first people go through on its Performance page.</li></ol></details>`}` : ""}
     </div>
     <div class="journey-wrap"><div class="journey">${renderSteps(b.steps)}</div>
       <aside class="pane" aria-label="Email preview">${state.pvId ? `
@@ -499,7 +499,7 @@ function jtPanel(b) {
     <div class="fix-actions"><input id="evo-test-to" type="email" placeholder="you@evolutiongolf.co.uk" style="min-width:260px" aria-label="Send tests to">
       <label class="small"><input type="checkbox" id="jt-drafts" ${JT.drafts ? "checked" : ""}> Use drafts waiting to be published</label>
       <button type="button" class="btn" id="jt-send">Send me these emails</button>
-      <button type="button" class="link-btn small" data-evo-tests="${esc(b.key)}">or every email in the flow (Evoflows' example customer)</button></div>
+      <button type="button" class="link-btn small" data-evo-tests="${esc(b.key)}">${b.key === "f8_order_confirmation" ? "or the confirmation for the newest real web order" : "or every email in the flow (Evoflows' example customer)"}</button></div>
     <p class="muted small">Staff addresses only. Each test's subject starts with [Test · who they are].</p></div>`;
 }
 async function jtLoad() {
@@ -541,10 +541,10 @@ document.addEventListener("click", async (e) => {
   const out = $("#evo-result"), b = draftState.data.builds.find((x) => x.key === (ap || va || te).dataset[ap ? "evoApprove" : va ? "evoValidate" : "evoTests"]);
   if (ap) {
     if (!confirm(b.status === "live"
-      ? `Re-approve “${b.name}”?\n\nIt's LIVE now. Uploading it again switches it OFF on Evoflows (seen 9 Dec 2026), so nobody gets its emails until Luke switches it back on.\n\nOnly do this when Luke can switch it back on straight away. Publish any email drafts first.`
+      ? `Re-approve “${b.name}”?\n\nIt's LIVE now. Uploading it again updates the live flow and it stays switched on (Evoflows, since 9 Dec). Customers get the new version from their next email.\n\nPublish any email drafts first.`
       : `Put “${b.name}” on Evoflows?\n\nUploads ${b.templates.length} emails and the flow, after Evoflows checks it. It stays switched off: nothing sends until Luke switches it on.`)) return;
     ap.disabled = true; out.textContent = "Uploading…";
-    try { const r = await api(`/api/evoflows/approve/${encodeURIComponent(b.key)}`, { method: "POST" }); out.textContent = (r.ok ? "Done: on Evoflows, switched off.\n" : "Stopped:\n") + fmtResults(r); }
+    try { const r = await api(`/api/evoflows/approve/${encodeURIComponent(b.key)}`, { method: "POST" }); out.textContent = (r.ok ? `Done: on Evoflows. Evoflows says it's ${r.enabled === true ? "switched ON (it was live, and stays live)" : r.enabled === false ? "switched off" : "uploaded (on/off not reported: check the flow page)"}.\n` : "Stopped:\n") + fmtResults(r) + (r.note ? "\n" + r.note : ""); }
     catch (err) { out.textContent = err.message; }
     ap.disabled = false; setTimeout(() => { if (state.draftId === b.key) renderDraft(); }, 4000); return;
   }

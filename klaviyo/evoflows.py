@@ -303,7 +303,9 @@ def pack_templates(pack, prefix, skip=()):
         k = f"{prefix}_{t['key']}"
         if prefix in GO_NATIVE:
             out[k] = {"name": f"{prefix.upper()} {t['name']}", "subject": t["subject"], "preview_text": t["preview"],
-                      "html": _go_only(k, html), "from_name": t["sender"]}
+                      "html": _go_only(k, html), "from_name": t["sender"],
+                      # Luke, 16 Dec 2026 (FLOW_API §20): skips the unsubscribe-link check; usable only by a transactional flow
+                      "transactional": True}
             continue
         if k == "f2_pe5":  # every RENEWAL sentence must still be in the email word for word, or the renew/ends swap silently stops
             whole = t["subject"] + t["preview"] + html
@@ -383,7 +385,8 @@ def f4_flow():
 
 def f8_flow():
     """F8 Order confirmation (8 Dec 2026). Transactional (pack §3.8): every web order, straight away, no UTMs, smart sending off.
-    "consent": "transactional" is not in FLOW_API v1: Luke to add (no consent check, no unsubscribe injected, no quiet hours)."""
+    "consent": "transactional" is live on Evoflows since 16 Dec 2026 (FLOW_API §20): only with order_placed / order_fulfilled; no
+    consent check, no quiet hours, no 16-hour cap; hard bounces and complaints are still never mailed. Pushed switched off."""
     return {
         "key": "f8_order_confirmation", "name": "F8 Order confirmation", "version": 1,
         "description": "Every web order, straight away: items, totals, VAT, addresses, what happens next, returns. Transactional.",
@@ -547,8 +550,8 @@ FLOW_META = {
                                "E1 was a plain reminder and its E2 split by value."]},
     "f8_order_confirmation": {"programme": "F8", "pack": "f8-order-confirmation", "replaces": ["Order Confirmation - Standard"],
                               "deviations": ["Built for Evoflows only (Klaviyo ends Dec 2026).",
-                                             "Needs a transactional send on Evoflows (no consent check, no unsubscribe link).",
-                                             "Needs order fields Evoflows doesn't send yet (addresses, totals, VAT, status link).",
+                                             "Transactional send on Evoflows (Luke, 16 Dec 2026): no consent check, no unsubscribe link, no quiet hours.",
+                                             "Totals show order.money.* (2-dp strings); addresses are NULL when absent, so wrapped in with.",
                                              "Pack's Christmas cut-off block not built (no confirmed dates)."]},
     "f9_after_delivery": {"programme": "F9", "pack": "f9-after-delivery-v3", "replaces": ["NEW: Post-Fulfillment"], "deviations": []},
     "f1_welcome": {"programme": "F1", "pack": "f1-welcome-v3", "replaces": ["1. SM: Welcome Sequence"],

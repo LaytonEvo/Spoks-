@@ -159,9 +159,9 @@ def send(flow, customer, to, who, drafts=False):
         html = builder.render(design.render(v["html_t"], design.merge(design.brand(), v.get("overrides") or {})), data)
         subject = f"[Test · {p['label']}] " + builder.render(v["subject"], data)
         tkey = f"draft_{key}"
-        st, r = evoflows._call("PUT", f"/templates/{tkey}", {"name": f"TEST {v['name']}", "subject": subject[:250],
-                                                            "preview_text": builder.render(v["preview_text"], data), "html": html,
-                                                            "from_name": v["from_name"]})
+        st, r = evoflows._call("PUT", f"/templates/{tkey}", builder.tx({"name": f"TEST {v['name']}", "subject": subject[:250],
+                                                                       "preview_text": builder.render(v["preview_text"], data), "html": html,
+                                                                       "from_name": v["from_name"]}, key))
         if st < 400:
             st, r = evoflows._call("POST", f"/templates/{tkey}/test", {"to": to, "sample": evoflows.sample_for(key)})
         res.append({"template": key, "name": e["name"] + (f" (draft v{v['draft_n']})" if v.get("draft_n") else ""), "status": st,

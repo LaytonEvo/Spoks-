@@ -865,3 +865,12 @@ Layton: yes, a footer/pop-up sign-up can be a Free member already when F1 starts
 
 ## 15 Dec 2026 — F1 open to all members
 Layton: open the Welcome flow to all members. Trigger now: subscribed and no orders (member check removed); E4 still non-members only. E1 has three versions (non-member / Free / Annual); E2e shipping row "Over £50 (£30 Free, £10 Annual)"; E1 preheader neutral. Flow change: Layton re-approves F1 on the dashboard (switches it off on Evoflows) and Luke switches it back on. Rebuild `f1_all_members_15dec`.
+
+## 16 Dec 2026: F8 as a transactional flow; re-approve no longer switches flows off (Luke's notes)
+- Luke (FLOW_API §19): since 9 Dec a re-push leaves a live flow ON. The dashboard no longer says re-approving switches a flow off; the approve result reports the engine's own `enabled`. F1 and F2 Annual stayed live on 15 Dec.
+- Luke (FLOW_API §20): `"consent": "transactional"` is live (order_placed / order_fulfilled only). F8 templates are pushed with `"transactional": true` (every PUT: approve, publish, restore, tests). The flow is still pushed switched off; Luke enables it.
+- F8 template: totals read `order.money.*` (2-dp strings; the plain fields are numbers, and comparing a number with "0.00" stopped the render); addresses use `address` (not address1) inside `{{ with }}` (NULL when absent).
+- Approving a flow adds any flag its emails read that Evoflows lacks (F8: is_made_to_order, has_custom_clubs) by reading GET /flags and PUTting it back with only the missing ones added.
+- F8 tests render from the newest real web order (`"order": "latest"`).
+- F8 go-live order (Luke): test, Layton approves, Luke enables and confirms a real confirmation went out, THEN Klaviyo "Order Confirmation - Standard" goes to draft (Shopify's own confirmation is off).
+- To do: F4 and F8 no longer shown as "waiting on Luke".

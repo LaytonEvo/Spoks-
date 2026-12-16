@@ -152,6 +152,9 @@ def push_flow(key, who):
     if not m:
         raise EvoflowsError("Not a built flow")
     results = []
+    fl, note = _missing_flags(m["templates"])
+    if fl:
+        results.append(fl)
     for t in m["templates"]:
         from . import builder  # an email edited and published in the builder replaces the repo build
         st, res = _call("PUT", f"/templates/{t}", builder.template_body(t))
@@ -168,11 +171,40 @@ def push_flow(key, who):
             st, res = _call("PUT", f"/flows/{key}", body)
             results.append({"call": f"PUT /flows/{key}", "status": st, "response": res})
     ok = all(r["status"] < 400 for r in results) and results[-1]["call"].startswith("PUT /flows/")
-    _log({"at": _now(), "by": who, "push": f"approve {key}", "ok": ok,
+    # Since 9 Dec a re-push leaves a live flow on (Luke, FLOW_API §19): report what the engine says, never assume.
+    enabled = (results[-1].get("response") or {}).get("enabled") if ok else None
+    _log({"at": _now(), "by": who, "push": f"approve {key}", "ok": ok, "enabled": enabled,
           "results": [{"call": r["call"], "status": r["status"]} for r in results]})
     with _lock:
         _cache.clear()
-    return {"ok": ok, "results": results}
+    return {"ok": ok, "enabled": enabled, "results": results, "note": note}
+
+
+def _missing_flags(templates):
+    """Add any flag our templates read (e.g. .Tx.Data.is_made_to_order in F8) that Evoflows doesn't define yet. Reads the
+    engine's flags first and PUTs them back with only the missing ones added, so nothing Luke set is changed or dropped."""
+    built = _out("flags.json")
+    used = set()
+    for t in templates:
+        try:
+            html = json.loads((OUT / "templates" / f"{t}.json").read_text())["html"]
+        except Exception:
+            continue
+        used |= {f for f in built if f".Tx.Data.{f} " in html or f".Tx.Data.{f})" in html or f".Tx.Data.{f}}}" in html}
+    if not used:
+        return None, None
+    st, live = _call("GET", "/flags")
+    if isinstance(live, dict) and isinstance(live.get("flags"), dict):
+        live = live["flags"]
+    if st >= 400 or not isinstance(live, dict) or not all(isinstance(x, dict) for x in live.values()):
+        # Not blocking: a missing flag reads as false, so the email shows its standard version. Say so.
+        return None, (f"Couldn't read Evoflows' flags ({st}), so {', '.join(sorted(used))} weren't checked: "
+                      "if they're missing, the standard version shows for every order.")
+    missing = sorted(used - set(live))
+    if not missing:
+        return None, None
+    st, res = _call("PUT", "/flags", {**live, **{f: built[f] for f in missing}})
+    return {"call": f"PUT /flags (added {', '.join(missing)})", "status": st, "response": res}, None
 
 
 def register_webhook(url, who):
@@ -266,11 +298,19 @@ def sample_for(key):
     return "checkout"
 
 
+def test_body(key, to, sample=None):
+    """F8 (order confirmation) tests render from the newest real web order (Luke, 16 Dec 2026: "order": "latest");
+    everything else uses Evoflows' example customer."""
+    if key.startswith("f8_") and not sample:
+        return {"to": to, "order": "latest"}
+    return {"to": to, "sample": sample or sample_for(key)}
+
+
 def test_send(key, to, who, sample=None):
     """Real render to a staff inbox (Evoflows only allows @evolutiongolf.co.uk). Logged with who asked."""
     if not to.lower().endswith("@evolutiongolf.co.uk"):
         raise EvoflowsError("Test sends go to @evolutiongolf.co.uk addresses only.")
-    status, res = _call("POST", f"/templates/{key}/test", {"to": to, "sample": sample or sample_for(key)})
+    status, res = _call("POST", f"/templates/{key}/test", test_body(key, to, sample))
     _log({"at": _now(), "by": who, "push": f"test {key} → {to}", "status": status})
     return status, res
 

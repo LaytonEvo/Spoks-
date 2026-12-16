@@ -53,8 +53,8 @@
    ],
    "deviations": [
     "Built for Evoflows only (Klaviyo ends Dec 2026).",
-    "Needs a transactional send on Evoflows (no consent check, no unsubscribe link).",
-    "Needs order fields Evoflows doesn't send yet (addresses, totals, VAT, status link).",
+    "Transactional send on Evoflows (Luke, 16 Dec 2026): no consent check, no unsubscribe link, no quiet hours.",
+    "Totals show order.money.* (2-dp strings); addresses are NULL when absent, so wrapped in with.",
     "Pack's Christmas cut-off block not built (no confirmed dates)."
    ],
    "name": "F8 Order confirmation",

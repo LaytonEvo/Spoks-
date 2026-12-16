@@ -72,12 +72,14 @@ def totals(ctx):
     rule = f'<tr><td colspan="2" style="padding:6px 0 0;border-top:1px solid {BORDER};font-size:0;line-height:0;">&nbsp;</td></tr>'
     vat = lambda x: f'<tr><td colspan="2" align="right" style="padding:0;font:13px/20px {S};color:{TEXT};">Includes VAT of £{x}</td></tr>'
     if ctx.live:
-        ship = '{{ if eq %s.shipping "0.00" }}Free{{ else }}£{{ %s.shipping }}{{ end }}' % (O, O)
-        out = (line("Subtotal", "£{{ %s.subtotal }}" % O)
-               + '{{ if %s.discount }}{{ if eq %s.discount "0.00" }}{{ else }}' % (O, O) + line("Discount", "−£{{ %s.discount }}" % O) + "{{ end }}{{ end }}"
+        # Luke, 16 Dec 2026: order.subtotal/discount/shipping/tax/total are numbers; order.money.* are the 2-dp strings to show
+        m = O + ".money"
+        ship = '{{ if eq %s.shipping "0.00" }}Free{{ else }}£{{ %s.shipping }}{{ end }}' % (m, m)
+        out = (line("Subtotal", "£{{ %s.subtotal }}" % m)
+               + '{{ if %s.discount }}{{ if eq %s.discount "0.00" }}{{ else }}' % (m, m) + line("Discount", "−£{{ %s.discount }}" % m) + "{{ end }}{{ end }}"
                + line("{{ if %s.pickup }}Collection{{ else }}Delivery{{ if %s.shipping_method }} ({{ %s.shipping_method }}){{ end }}{{ end }}" % (O, O, O), ship)
-               + rule + line("Total", "£{{ %s.total }}" % O, True)
-               + '{{ if %s.tax }}{{ if eq %s.tax "0.00" }}{{ else }}' % (O, O) + vat("{{ %s.tax }}" % O) + "{{ end }}{{ end }}")
+               + rule + line("Total", "£{{ %s.total }}" % m, True)
+               + '{{ if %s.tax }}{{ if eq %s.tax "0.00" }}{{ else }}' % (m, m) + vat("{{ %s.tax }}" % m) + "{{ end }}{{ end }}")
     else:
         out = (line("Subtotal", f"£{SAMPLE['subtotal']}") + line(f"Delivery ({SAMPLE['method']})", "Free")
                + rule + line("Total", f"£{SAMPLE['total']}", True) + vat(SAMPLE["tax"]))
@@ -87,9 +89,9 @@ def totals(ctx):
 def address(ctx, which):
     if not ctx.live:
         return "<br>".join(SAMPLE["addr"])
-    a = f"{O}.{which}"
-    return ("{{ %s.name }}<br>{{ %s.address1 }}<br>{{ if %s.address2 }}{{ %s.address2 }}<br>{{ end }}{{ %s.city }}<br>{{ %s.zip }}<br>{{ %s.country }}"
-            % (a, a, a, a, a, a, a))
+    # Luke, 16 Dec 2026: addresses are { name, address, address2, city, province, zip, country } and NULL when absent
+    return ("{{ with %s.%s }}{{ if .name }}{{ .name }}<br>{{ end }}{{ .address }}<br>{{ if .address2 }}{{ .address2 }}<br>{{ end }}"
+            "{{ .city }}<br>{{ .zip }}<br>{{ .country }}{{ end }}" % (O, which))
 
 
 def facts(heading, rows, pad="36px 40px 0"):
