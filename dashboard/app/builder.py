@@ -264,7 +264,7 @@ SAMPLE_ITEM = {"title": "Motocaddy 2026 M1 DHC Standard Lithium Electric Golf Tr
                "image": "https://cdn.shopify.com/s/files/1/0499/9014/0061/files/2026M1DHCThumbnail.png"}
 
 
-SAMPLE_ADDRESS = {"name": "Sam Golfer", "address1": "12 Fairway Close", "address2": "", "city": "Ringwood", "zip": "BH24 1AA",
+SAMPLE_ADDRESS = {"name": "Sam Golfer", "address": "12 Fairway Close", "address2": None, "province": None, "city": "Ringwood", "zip": "BH24 1AA",
                   "country": "United Kingdom"}
 
 
@@ -305,6 +305,12 @@ def sample(audience="non", name=True, basket="electric", path=None):
     return d
 
 
+def money(total, shipping=0, discount=0):
+    """order.money as Evoflows sends it: 2-dp strings. Subtotal is after discounts (Shopify); VAT is the 20% inside the total."""
+    return {"subtotal": f"{total - shipping:.2f}", "discount": f"{discount:.2f}", "shipping": f"{shipping:.2f}",
+            "tax": f"{total / 6:.2f}", "total": f"{total:.2f}"}
+
+
 def _sample(audience="non", name=True):
     return {"first_name": "Sam" if name else "", "items": [SAMPLE_ITEM], "total": "799.00", "recovery_url": "#",
             "unsubscribe_url": "#", "preferences_url": "", "is_annual": audience == "annual",
@@ -313,8 +319,8 @@ def _sample(audience="non", name=True):
             "has_custom_clubs": False, "is_made_to_order": False,
             "order": {"first_item": {"title": SAMPLE_ITEM["title"], "image": SAMPLE_ITEM["image"], "url": "#"}, "total": "799.00",
                       "age_days": 4, "source": "web", "name": "#10482", "status_url": "#",
-                      "items": [{**SAMPLE_ITEM, "variant": "Black / 18 Hole", "properties": []}], "subtotal": "799.00", "shipping": "0.00",
-                      "tax": "133.17", "shipping_method": "Free Standard Delivery", "payment": "Visa ending 4242", "pickup": False,
+                      "items": [{**SAMPLE_ITEM, "variant": "Black / 18 Hole", "properties": []}], "subtotal": 799, "shipping": 0, "discount": 0,
+                      "tax": 133.17, "money": money(799),  # Evoflows (Luke, 16 Dec 2026): plain amounts are numbers, money.* the 2-dp strings "shipping_method": "Free Standard Delivery", "payment": "Visa ending 4242", "pickup": False,
                       "shipping_address": SAMPLE_ADDRESS, "billing_address": SAMPLE_ADDRESS}}
 
 
@@ -836,6 +842,8 @@ def test(key, n, to, who):
         raise ValueError("Test sends go to @evolutiongolf.co.uk addresses only.")
     rec = _load(key)
     v = base(key) if n == 0 else _version(rec, n)
+    if n and v["status"] == "superseded":  # an old version (e.g. after "Go back to this"): test what customers get now (16 Dec 2026)
+        v = live(key)
     tkey = f"draft_{key}"
     st, res = evoflows._call("PUT", f"/templates/{tkey}", tx({"name": f"DRAFT {base(key)['name']}", "subject": v["subject"],
                                                              "preview_text": v["preview_text"], "html": _final(v), "from_name": v["from_name"]}, key))

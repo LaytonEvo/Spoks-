@@ -70,13 +70,15 @@ def totals(ctx):
         f'<tr><td style="padding:6px 0;font:{("800 18px/26px " + D) if big else ("15px/24px " + S)};color:{INK if big else TEXT};">{label}</td>'
         f'<td align="right" style="padding:6px 0;font:{("800 18px/26px " + D) if big else ("15px/24px " + S)};color:{INK};">{val}</td></tr>')
     rule = f'<tr><td colspan="2" style="padding:6px 0 0;border-top:1px solid {BORDER};font-size:0;line-height:0;">&nbsp;</td></tr>'
+    note = lambda x: f'<tr><td colspan="2" style="padding:0 0 6px;font:13px/20px {S};color:{TEXT};">{x}</td></tr>'
     vat = lambda x: f'<tr><td colspan="2" align="right" style="padding:0;font:13px/20px {S};color:{TEXT};">Includes VAT of £{x}</td></tr>'
     if ctx.live:
         # Luke, 16 Dec 2026: order.subtotal/discount/shipping/tax/total are numbers; order.money.* are the 2-dp strings to show
         m = O + ".money"
         ship = '{{ if eq %s.shipping "0.00" }}Free{{ else }}£{{ %s.shipping }}{{ end }}' % (m, m)
         out = (line("Subtotal", "£{{ %s.subtotal }}" % m)
-               + '{{ if %s.discount }}{{ if eq %s.discount "0.00" }}{{ else }}' % (m, m) + line("Discount", "−£{{ %s.discount }}" % m) + "{{ end }}{{ end }}"
+               # Shopify's subtotal is already after discounts (order #31520, 16 Dec 2026: £149 item, −£20 code, total £149)
+               + '{{ if %s.discount }}{{ if eq %s.discount "0.00" }}{{ else }}' % (m, m) + note("Includes your discount of £{{ %s.discount }}" % m) + "{{ end }}{{ end }}"
                + line("{{ if %s.pickup }}Collection{{ else }}Delivery{{ if %s.shipping_method }} ({{ %s.shipping_method }}){{ end }}{{ end }}" % (O, O, O), ship)
                + rule + line("Total", "£{{ %s.total }}" % m, True)
                + '{{ if %s.tax }}{{ if eq %s.tax "0.00" }}{{ else }}' % (m, m) + vat("{{ %s.tax }}" % m) + "{{ end }}{{ end }}")

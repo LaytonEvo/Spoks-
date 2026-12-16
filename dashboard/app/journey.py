@@ -127,7 +127,9 @@ def _data(c):
              unsubscribe_url="{{ .Tx.Data.unsubscribe_url }}",  # left for Evoflows: it requires the token in every template
              event={"data": {"tier": {"free": "free", "annual": "annual"}.get(c["membership"], ""), "auto_renew": c.get("auto_renew", True),
                              "renews_on": "8 December 2027", "renews_at": "2027-12-08", "billing": "shopify"}},  # F2: the portal's event
-             order={**d["order"], "total": c["value"], "age_days": c["order_age_days"]})
+             order={**d["order"], "total": c["value"], "subtotal": c["value"], "tax": round(c["value"] / 6, 2),
+                    "money": builder.money(c["value"]), "items": [dict(d["order"]["items"][0], price=total, line_total=total)],
+                    "age_days": c["order_age_days"]})
     return d
 
 

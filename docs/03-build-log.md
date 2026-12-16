@@ -874,3 +874,8 @@ Layton: open the Welcome flow to all members. Trigger now: subscribed and no ord
 - F8 tests render from the newest real web order (`"order": "latest"`).
 - F8 go-live order (Luke): test, Layton approves, Luke enables and confirms a real confirmation went out, THEN Klaviyo "Order Confirmation - Standard" goes to draft (Shopify's own confirmation is off).
 - To do: F4 and F8 no longer shown as "waiting on Luke".
+
+## 16 Dec 2026 (later): F8 after the first real-order test
+- Order #31520: Subtotal £149, Discount −£20, Total £149. Shopify's subtotal is already after discounts, so a separate "Discount −£20" line read as if it should come off again. Now a small line under the subtotal: "Includes your discount of £20.00".
+- "Test as a customer" sample orders now match Evoflows: numbers plus order.money strings, and addresses with `address` (were bare "£" and no street).
+- The editor's Send test on an old (superseded) version now sends what customers get now.
