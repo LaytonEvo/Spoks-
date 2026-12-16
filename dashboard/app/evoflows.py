@@ -146,15 +146,18 @@ def validate_flow(key):
 
 
 def push_flow(key, who):
-    """Approve one built flow: push its templates, validate, then push the flow definition. It lands SWITCHED OFF
-    (the engine never enables on PUT, and `enabled` is stripped). Stops at the first failure. Logged with who approved."""
+    """Approve one built flow: push its templates, validate, then push the flow definition. A new flow lands SWITCHED OFF
+    (`enabled` is stripped); a live flow stays live (FLOW_API §19), and the result reports the engine's `enabled`. Stops at the first failure. Logged with who approved."""
     m = manifest()["flows"].get(key)
     if not m:
         raise EvoflowsError("Not a built flow")
     results = []
     fl, note = _missing_flags(m["templates"])
-    if fl:
+    if fl and fl["status"] < 400:
         results.append(fl)
+    elif fl:  # not blocking: a missing flag reads as false, so the email shows its standard version
+        note = (f"Evoflows refused the new flags ({fl['status']}): {json.dumps(fl['response'])[:200]}. "
+                "Until Luke adds them, every order gets the standard version.")
     for t in m["templates"]:
         from . import builder  # an email edited and published in the builder replaces the repo build
         st, res = _call("PUT", f"/templates/{t}", builder.template_body(t))
@@ -203,7 +206,9 @@ def _missing_flags(templates):
     missing = sorted(used - set(live))
     if not missing:
         return None, None
-    st, res = _call("PUT", "/flags", {**live, **{f: built[f] for f in missing}})
+    # Luke, 16 Dec 2026: flags are defined by collections, vendors or product types; keep only those keys
+    add = {f: {k: v for k, v in built[f].items() if k in ("collections", "vendors", "product_types")} for f in missing}
+    st, res = _call("PUT", "/flags", {**live, **{f: d for f, d in add.items() if d}})
     return {"call": f"PUT /flags (added {', '.join(missing)})", "status": st, "response": res}, None
 
 

@@ -38,7 +38,8 @@ _qa_timer = None
 running = {"qa": False, "manager": False}
 
 DEFAULT_CONTEXT = """Evolution Golf is moving its email flows from Klaviyo to Evoflows (self-hosted engine run by Luke).
-- F3 Checkout abandonment, F9 After delivery, F1 Welcome, F2 Free and F2 Annual are built on Evoflows and switched OFF.
+- Live on Evoflows (Dec 2026): F3 Checkout abandonment, F9 After delivery, F4 Cart, F1 Welcome, F2 Annual. F8 Order confirmation is
+  transactional and goes live only after Layton approves a real-order test and Luke switches it on. Re-approving a live flow keeps it live.
 - F3 passed Luke's staff test on 13 Oct; go-live date not set. Before go-live: Luke confirms Klaviyo unsubscribes/bounces are
   blocked in Evoflows (requirements item 1); Layton approves F3 in the dashboard, decides the 16-hour gap and accepts the
   dropped day-2 SMS; Klaviyo's "NEW: Abandoned Checkout (category-routed)" is switched off at the same moment.
