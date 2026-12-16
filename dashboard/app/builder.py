@@ -590,7 +590,7 @@ def live(key):
 def template_body(key):
     """PUT /templates body for a key: the published builder version if there is one (used by flow approvals too)."""
     v = live(key)
-    return {"name": v["name"], "subject": v["subject"], "preview_text": v["preview_text"], "html": v["html"], "from_name": v["from_name"]}
+    return tx({"name": v["name"], "subject": v["subject"], "preview_text": v["preview_text"], "html": v["html"], "from_name": v["from_name"]}, key)
 
 
 def library():
@@ -670,6 +670,12 @@ TRANSACTIONAL = ("f8_",)
 
 def transactional(key):
     return bool(key) and key.startswith(TRANSACTIONAL)
+
+
+def tx(body, key):
+    """Luke, 16 Dec 2026 (FLOW_API §20): a transactional template is pushed with "transactional": true, which skips Evoflows'
+    unsubscribe-link check. Such a template can only be used by a transactional flow."""
+    return {**body, "transactional": True} if transactional(key) else body
 
 
 def checks(html, subject, key=None):
@@ -793,7 +799,7 @@ def publish(key, n, who):
         if v["status"] == "superseded" and not v.get("approved_by"):
             raise ValueError("Approve this version first.")
         v["html"] = _final(v)
-        body = {"name": base(key)["name"], "subject": v["subject"], "preview_text": v["preview_text"], "html": v["html"], "from_name": v["from_name"]}
+        body = tx({"name": base(key)["name"], "subject": v["subject"], "preview_text": v["preview_text"], "html": v["html"], "from_name": v["from_name"]}, key)
         status, res = evoflows._call("PUT", f"/templates/{key}", body)
         if status >= 400:
             raise ValueError(f"Evoflows refused it ({status}): {json.dumps(res)[:300]}")
@@ -810,7 +816,7 @@ def publish(key, n, who):
 def restore_build(key, who):
     """Go back to the approved build from the repo (publishes it)."""
     b = base(key)
-    status, res = evoflows._call("PUT", f"/templates/{key}", {k: b[k] for k in ("name", "subject", "preview_text", "html", "from_name")})
+    status, res = evoflows._call("PUT", f"/templates/{key}", tx({k: b[k] for k in ("name", "subject", "preview_text", "html", "from_name")}, key))
     if status >= 400:
         raise ValueError(f"Evoflows refused it ({status})")
     with _lock:
@@ -831,11 +837,11 @@ def test(key, n, to, who):
     rec = _load(key)
     v = base(key) if n == 0 else _version(rec, n)
     tkey = f"draft_{key}"
-    st, res = evoflows._call("PUT", f"/templates/{tkey}", {"name": f"DRAFT {base(key)['name']}", "subject": v["subject"],
-                                                          "preview_text": v["preview_text"], "html": _final(v), "from_name": v["from_name"]})
+    st, res = evoflows._call("PUT", f"/templates/{tkey}", tx({"name": f"DRAFT {base(key)['name']}", "subject": v["subject"],
+                                                             "preview_text": v["preview_text"], "html": _final(v), "from_name": v["from_name"]}, key))
     if st >= 400:
         raise ValueError(f"Evoflows refused the draft ({st}): {json.dumps(res)[:200]}")
-    st, res = evoflows._call("POST", f"/templates/{tkey}/test", {"to": to, "sample": evoflows.sample_for(key)})
+    st, res = evoflows._call("POST", f"/templates/{tkey}/test", evoflows.test_body(key, to))
     evoflows._log({"at": _now(), "by": who, "push": f"test email {key} v{n} → {to}", "status": st})
     return {"status": st, "response": res}
 
