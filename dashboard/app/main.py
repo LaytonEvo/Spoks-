@@ -1247,11 +1247,11 @@ def _invite_page(body, status=200):
     import html as h
     _ = h
     return HTMLResponse(f"""<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Join Evolution Golf Flows</title><style>body{{margin:0;background:#F4F3EE;font:16px/1.6 Inter,Arial,sans-serif;color:#1d2621}}
-main{{max-width:440px;margin:8vh auto;padding:32px;background:#fff;border:1px solid #DCE1DD}}h1{{font:600 24px/1.3 Montserrat,Arial,sans-serif;color:#0F3B2A;margin:0 0 8px}}
-label{{display:block;margin:16px 0 4px;font-weight:600}}input{{width:100%;box-sizing:border-box;padding:10px;border:1px solid #9aa5a0;font:inherit}}
-button,a.btn{{display:inline-block;margin-top:20px;background:#0F3B2A;color:#fff;border:0;padding:12px 22px;font:500 15px Inter,Arial,sans-serif;text-decoration:none;cursor:pointer}}
-.err{{background:#fbeaea;color:#7a1f1f;padding:10px 12px;margin:12px 0}}.muted{{color:#5E6B64;font-size:14px}}</style></head><body><main>{body}</main></body></html>""",
+<title>Join Evolution Golf Flows</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap"><style>body{{margin:0;background:#f3f5f4;font:16px/1.5 "Atkinson Hyperlegible",Arial,sans-serif;color:#16201b}}
+main{{max-width:440px;margin:8vh auto;padding:32px;background:#fff;border:1px solid #e3e8e5;border-radius:20px}}h1{{font:800 28px/1.1 "Schibsted Grotesk",Arial,sans-serif;letter-spacing:-.03em;color:#16201b;margin:0 0 8px}}
+label{{display:block;margin:16px 0 4px;font-weight:700}}input{{width:100%;box-sizing:border-box;padding:10px 14px;min-height:44px;border:1px solid #cbd3ce;border-radius:12px;font:inherit}}
+button,a.btn{{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;background:#0a3a28;color:#fff;border:0;border-radius:999px;padding:0 22px;font:700 15px "Atkinson Hyperlegible",Arial,sans-serif;text-decoration:none;cursor:pointer}}
+.err{{background:#fdecea;color:#b42318;border-radius:12px;padding:10px 14px;margin:12px 0}}.muted{{color:#56605b;font-size:14px}}</style></head><body><main>{body}</main></body></html>""",
                         status_code=status, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
