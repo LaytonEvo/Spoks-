@@ -2,7 +2,7 @@
 // Trends, comparisons, programme tracker, A/B tests and the Monday summary.
 // Shares helpers and state with app.js (loaded first).
 
-const SERIES = { now: "#128A5E", before: "#C08A2E" }; // validated pair (light surface); text never wears these
+const SERIES = { now: "#0a3a28", before: "#7c8680" }; // validated pair (light surface); text never wears these
 const TF_WEEKS = { last_30_days: 4, last_90_days: 13, last_365_days: 26 };
 const WEEK_LABEL = { 4: "previous 4 weeks", 13: "previous 13 weeks", 26: "previous 26 weeks" };
 
