@@ -117,18 +117,20 @@ def h2(text, pad="40px 40px 0"):
     return row(f'<h2 style="margin:0;font:800 26px/30px {D};letter-spacing:-.025em;color:{INK};">{text}</h2>', pad)
 
 
-def table(items, on_green=False):
+def table(items, on_green=False, plain=False):
+    """plain: the right column in regular body text, for sentences rather than short values (Layton, 21 Dec 2026)."""
     out = ""
     for i, (a, b) in enumerate(items):
         top = "" if i == 0 else f"border-top:1px solid {ON_LINE if on_green else BORDER};"
         ca, cb = ("#ffffff", FERN) if on_green else (INK, GREEN)
         out += (f'<tr><td width="48%" style="width:48%;padding:11px 8px 11px 0;{top}font:16px/22px {S};color:{ca};">{a}</td>'
-                f'<td align="right" style="padding:11px 0 11px 12px;{top}font:800 17px/22px {D};color:{cb};">{b}</td></tr>')
+                + (f'<td align="right" style="padding:11px 0 11px 12px;{top}font:15px/22px {S};color:{TEXT};">{b}</td></tr>' if plain else
+                f'<td align="right" style="padding:11px 0 11px 12px;{top}font:800 17px/22px {D};color:{cb};">{b}</td></tr>'))
     return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>'
 
 
-def facts(items, pad="14px 40px 0"):
-    return row(table(items), pad)
+def facts(items, pad="14px 40px 0", plain=False):
+    return row(table(items, plain=plain), pad)
 
 
 def band(kicker, big, side, items, label, href, note=None, pad="32px 0 0", outline=False, code=None):
@@ -218,7 +220,7 @@ def fe1(ctx):
             + facts([(look("Member deals", PORTAL + "/member-deals"), "Prices you only see when you're signed in."),
                      (look("Your codes", PORTAL + "/account/codes"), "Your 5% first-order code stays here until you use it."),
                      (look("Instant deals and giveaways", JOIN), "Part of the Annual plan: limited-number deals for a short time, "
-                                                                 "and an entry into the giveaway every month.")])
+                                                                 "and an entry into the giveaway every month.")], plain=True)
             + para(f'The <b>Annual plan</b> also gives you 10% off your first order on the plan, then one order every month, and free shipping over £10. '
                    f'<a href="{JOIN}" style="color:{GREEN};font-weight:700;">See the Annual plan</a>',
                    "28px 40px 0", TEXT, 15)
