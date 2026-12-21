@@ -9,7 +9,7 @@ const WEEK_LABEL = { 4: "previous 4 weeks", 13: "previous 13 weeks", 26: "previo
 // ---------- weekly data ----------
 function lastWeekIdx() {
   const w = state.snap.weeks || [];
-  const gen = new Date(state.snap.generated_at);
+  const gen = new Date(); // a week counts as finished once it has ended, whenever the data was read (21 Dec 2026)
   for (let i = w.length - 1; i >= 0; i -= 1) if (new Date(w[i]).getTime() + 7 * 864e5 <= gen.getTime()) return i;
   return w.length ? w.length - 1 : null;
 }
@@ -672,13 +672,21 @@ document.addEventListener("click", async (e) => {
 });
 
 // ---------------- To do: everything that needs you, in priority order, one action each (Layton, 9 Dec 2026) ----------------
+// Layton, 21 Dec 2026: "too much text". One short line shows; anything longer opens on request.
+function todoWhy(t) {
+  t = t || "";
+  if (t.length <= 140) return `<p class="small muted">${esc(t)}</p>`;
+  const cut = t.slice(0, 140).replace(/\s+\S*$/, "");
+  return `<details class="todo-more"><summary class="small muted">${esc(cut)}… <span class="link-btn small">More</span></summary><p class="small muted">${esc(t)}</p></details>`;
+}
 async function renderTodo() {
   $("#main").innerHTML = `<p class="muted">Loading…</p>`;
   let d;
   try { d = await api("/api/todo"); } catch (err) { $("#main").innerHTML = `<h1>To do</h1><p class="flag high">${esc(err.message)}</p>`; return; }
   if (state.todoN !== d.counts.now) { state.todoN = d.counts.now; renderSidebar(); }
   const card = (i) => `<article class="panel todo-item todo-${i.group}">
-      <div class="todo-main"><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p>
+      <div class="todo-main"><h3>${esc(i.title)}</h3>${todoWhy(i.why)}
+        ${i.points && i.points.length ? `<ul class="todo-points">${i.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${i.items && i.items.length > 1 ? `<details><summary class="small">The ${i.items.length} emails</summary><ul class="small">${i.items.map((x) => `<li><a href="${esc(x.href)}">${esc(x.label)}</a></li>`).join("")}</ul></details>` : ""}</div>
       ${i.action && i.action.post ? `<button type="button" class="btn todo-act" data-todo-post="${esc(i.action.post)}">${esc(i.action.label)}</button>`
         : i.action ? `<a class="${i.group === "now" ? "btn" : "btn-line"} todo-act" href="${esc(i.action.href)}">${esc(i.action.label)}</a>` : ""}</article>`;

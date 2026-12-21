@@ -56,6 +56,7 @@ async function loadBuilder(key) {
   if (!B.audience || (d.audiences && !d.audiences.includes(B.audience))) B.audience = (d.audiences || ["non"])[0];
   bTheme();
   try { B.comments = (await api(`/api/builder/${encodeURIComponent(key)}/comments`)).comments; } catch (err) { B.comments = []; }
+  try { B.sugg = await api(`/api/builder/${encodeURIComponent(key)}/suggestions`); } catch (err) { B.sugg = null; }
 }
 // ---- settings wrapper (mirrors builder.wrap on the server, which rebuilds it on save) ----
 const DEF_SET = { pt: 0, pb: 0, al: "l", bg: "w" };
@@ -123,6 +124,7 @@ function drawBuilder() {
     <div class="b-wrap">
       <div class="b-canvas" id="b-canvas" style="max-width:${B.width}px"></div>
       <aside class="b-side">
+        ${bSuggestionsPanel()}
         ${checks.errors.length || checks.warnings.length || qc.length ? `<div class="panel"><h3>Checks <span class="muted small">on v${ed.n || "build"} (${B.dirty ? "your unsaved changes" : esc(st[1].toLowerCase())})</span></h3>${checks.errors.map((x) => `<div class="flag high">${esc(x)}</div>`).join("")}${[...new Set([...checks.warnings, ...qc])].map((x) => `<div class="flag medium">${esc(x)}</div>`).join("")}</div>` : ""}
         <div id="b-setp">${bSettingsPanel()}</div>
         <div id="b-aip">${bAiPanel()}</div>
@@ -303,6 +305,20 @@ function bSettingsPanel() {
     <div class="b-set-row"><label>Align <select data-bset="al"><option value="l" ${s.al === "l" ? "selected" : ""}>Left</option><option value="c" ${s.al === "c" ? "selected" : ""}>Centre</option></select></label>
       <label>Background <select data-bset="bg"><option value="w" ${s.bg === "w" ? "selected" : ""}>White</option><option value="s" ${s.bg === "s" ? "selected" : ""}>Stone panel (one per email)</option></select></label></div>
     <p class="muted small">Preview as a member or non-member to check who sees what.</p></div>`;
+}
+// Layton, 21 Dec 2026: the To do item links here, so show what the QA agent found and what it suggests changing.
+function bSuggestionsPanel() {
+  const fs = (B.sugg && B.sugg.findings) || [];
+  if (!fs.length) return "";
+  const at = B.sugg.at ? new Date(B.sugg.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const top = fs.filter((f) => f.severity === "high"), rest = fs.filter((f) => f.severity !== "high");
+  const item = (f) => `<li class="sugg-item"><span class="stat ${f.severity === "high" ? "high" : f.severity === "medium" ? "todo" : "skip"}">${f.severity === "high" ? "Fix" : f.severity === "medium" ? "Check" : "Minor"}</span>
+      <b>${esc(f.headline)}</b>${f.fix ? `<p class="small"><b>Suggested change:</b> ${esc(f.fix)}</p>` : ""}
+      <details><summary class="small muted">What it found</summary><p class="small muted">${esc(f.detail)}</p></details></li>`;
+  return `<div class="panel b-sugg"><h3>Suggested changes <span class="muted small">QA agent${at ? `, ${esc(at)}` : ""}</span></h3>
+    <ul class="sugg-list">${top.map(item).join("")}</ul>
+    ${rest.length ? `<details><summary class="small">${rest.length} smaller point${rest.length > 1 ? "s" : ""}</summary><ul class="sugg-list">${rest.map(item).join("")}</ul></details>` : ""}
+    <p class="small muted">Suggestions only. Make a change in the editor, save and approve as usual; the agent re-checks after you publish.</p></div>`;
 }
 function bCommentsPanel() {
   const roots = B.comments.filter((c) => !c.reply_to && (B.showResolved || !c.resolved));

@@ -535,6 +535,13 @@ def api_builder(key: str, user=Depends(auth)):
     return _b(builder.doc, _tpl_key(key))
 
 
+@app.get("/api/builder/{key}/suggestions")
+def api_builder_suggestions(key: str, user=Depends(auth)):
+    """The QA agent's findings for this email, with its suggested changes (Layton, 21 Dec 2026)."""
+    from . import todo
+    return todo.findings_for(_tpl_key(key))
+
+
 # ---------- AI copy assistant (suggestions only; applying them is an edit like any other) ----------
 def _ai(fn, *a):
     try:

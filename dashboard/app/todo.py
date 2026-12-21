@@ -4,6 +4,7 @@ know what actions to take"). Read-only: it only gathers what the other pages alr
 Groups: "now" (customers are affected, or a live flow is behind), "next" (ready when you are), "waiting" (on someone else).
 """
 import datetime as dt
+import re
 
 from . import agents, builder, evoflows, snapshot
 
@@ -11,6 +12,29 @@ from . import agents, builder, evoflows, snapshot
 BLOCKED = {}
 # QA findings the flow items below already cover (or that belong to Luke): not repeated as their own to-dos.
 COVERED = {"template_missing", "not_pushed", "differs", "consent_build", "consent"}
+
+
+def short(detail):
+    """A finding in one readable line: its rule plus the first sentence of what it found, without a "Requested by" prefix."""
+    parts = [x.strip() for x in re.sub(r"\s*\(“.*$", "", detail or "").split(": ") if x.strip()]
+    if parts and parts[0].lower().startswith("requested by"):
+        parts = parts[1:]
+    if not parts:
+        return (detail or "")[:100]
+    head = parts[0]
+    rest = re.split(r"(?<=[.!?])\s", ": ".join(parts[1:]), 1)[0] if len(parts) > 1 else ""
+    line = f"{head}: {rest}" if rest else head
+    return line if len(line) <= 110 else line[:107].rstrip() + "…"
+
+
+def findings_for(key):
+    """Every open QA finding about one email, in full, for its page (high first)."""
+    q = agents.latest_qa() or {"findings": []}
+    order = {"high": 0, "medium": 1, "low": 2, "info": 3}
+    fs = [f for f in q["findings"] if f.get("item") == key or (f.get("where") or "").endswith(f"#edit/{key}")]
+    fs.sort(key=lambda f: order.get(f["severity"], 4))
+    return {"at": q.get("at"), "findings": [{"severity": f["severity"], "headline": short(f["detail"]), "detail": f["detail"],
+                                             "fix": f.get("fix") or ""} for f in fs]}
 
 
 def _flows():
@@ -75,21 +99,33 @@ def items():
     high = [f for f in q["findings"] if f["severity"] == "high" and f.get("check") not in COVERED
             and not str(f.get("check", "")).startswith("engine_flag")]
     qa_at = q.get("at") or ""
-    for f in high[:5]:
-        # UX review, 14 Dec 2026: a finding about an email that changed after the QA run may already be fixed: say so, don't shout.
-        k = (f.get("where") or "").split("#edit/")[-1] if "#edit/" in (f.get("where") or "") else ""
+    # Layton, 21 Dec 2026: "too much text and difficult to read". One item per email, a short line per finding; the full
+    # wording and the suggested change are on the email's own page (Suggested changes panel).
+    by_email, other = {}, []
+    for f in high:
+        if "#edit/" in (f.get("where") or ""):
+            by_email.setdefault(f["where"].split("#edit/")[-1], []).append(f)
+        else:
+            other.append(f)
+    for f in other[:3]:  # not about one email (e.g. a connection): its own item, linking where the finding points
+        out.append({"id": f"qa:{f['id']}", "group": "now", "rank": 3, "title": short(f["detail"]),
+                    "why": f.get("fix") or "", "action": {"label": "Open", "href": f.get("where") or "#agents"}})
+    for k, fs in list(by_email.items())[:6]:
         try:
             vs = builder._load(k)["versions"] if k else []
+            nm = builder.live(k)["name"]
         except Exception:
-            vs = []
+            vs, nm = [], k
         stale = bool(qa_at and vs and (vs[-1].get("at") or "") > qa_at)
-        out.append({"id": f"qa:{f['id']}", "group": "next" if stale else "now", "rank": 3,
-                    "title": ("Checked before your last change, rechecking: " if stale else "") + f["detail"],
-                    "why": f"Found by the QA agent in {f['item']}" + (f" (run {qa_at[8:10]}/{qa_at[5:7]} {qa_at[11:16]})" if qa_at else "") + "."
-                           + (f" Fix: {f['fix']}" if f.get("fix") else ""),
-                    "action": {"label": "Open", "href": f.get("where") or "#agents"}})
-    if len(high) > 5:
-        out.append({"id": "qa:more", "group": "now", "rank": 3, "title": f"{len(high) - 5} more high-priority findings",
+        n = len(fs)
+        out.append({"id": f"qa:{k}", "group": "next" if stale else "now", "rank": 3,
+                    "title": f"{nm}: {n} thing{'s' if n > 1 else ''} to check" + (" (changed since, rechecking)" if stale else ""),
+                    "why": "The QA agent's suggested change is on the email's page.",
+                    "points": list(dict.fromkeys(short(f["detail"]) for f in fs)),
+                    "action": {"label": "See suggested changes", "href": f"#edit/{k}"}})
+    if len(by_email) > 6 or len(other) > 3:
+        n = sum(len(v) for v in list(by_email.values())[6:]) + max(0, len(other) - 3)
+        out.append({"id": "qa:more", "group": "now", "rank": 3, "title": f"{n} more high-priority finding{'s' if n > 1 else ''}",
                     "why": "On the Advice page.", "action": {"label": "Open Advice", "href": "#agents"}})
 
     # 4. The manager's recommendations you haven't decided.

@@ -292,11 +292,14 @@ def _template_drift(keys, out):
         time.sleep(0.3)
 
 
-CHECK_VERSION = "6"  # bump when the copy check's instructions change, so every email is read again
+CHECK_VERSION = "7"  # bump when the copy check's instructions change, so every email is read again
 FLOW_AUDIENCE = {
     "f3_checkout": "People who left a checkout without buying (opted-in customers, soft opt-in). Paths by basket value (£300+ / under £300) and annual membership.",
     "f9_after_delivery": "Customers whose order was delivered. Paths by what they bought (trolleys, clubs, used clubs, other) and membership.",
-    "f1_welcome": "New newsletter subscribers who are not members and haven't ordered (members and customers are excluded).",
+    "f1_welcome": "New newsletter subscribers who haven't ordered, members included (15 Dec 2026). E1 has a version per tier; E4 is for non-members only.",
+    "f4_cart": "Baskets worth £30+ with no checkout started. Annual members are routed to their own emails (E1 Members, E2 Members: their monthly 10%). "
+               "Everyone else (non-members and Free members) gets E1/E2: free membership, 5% off a first order as a member (code in the portal), exclusive portal deals.",
+    "f8_order_confirmation": "Every web order (transactional). Totals, addresses, what happens next.",
     "f2_free": "New Free members only (tier 'free').",
     "f2_annual": "New annual (£36 a year) members only, through their membership year, including the renewal reminder.",
 }
@@ -335,8 +338,18 @@ def _context(key):
     if not flow:
         return {"flow": "not in a flow yet (a new email or a test version)"}
     m = man["flows"][flow]
-    return {"flow": m.get("name", flow), "who_gets_this_flow": FLOW_AUDIENCE.get(flow, m.get("summary", "")),
-            "email": builder.live(key)["name"], "sender": builder.live(key)["from_name"]}
+    ctx = {"flow": m.get("name", flow), "who_gets_this_flow": FLOW_AUDIENCE.get(flow, m.get("summary", "")),
+           "email": builder.live(key)["name"], "sender": builder.live(key)["from_name"]}
+    # 21 Dec 2026: the QA agent flagged F4 E1 for Annual members, who are routed to their own email (E1 Members) by the flow.
+    # Say who actually gets this email, so an "otherwise" version isn't judged against an audience that never sees it.
+    aud = builder.audiences(key)
+    if aud:
+        ctx["who_gets_this_email"] = ", ".join(builder.AUDIENCE_NAME[a] for a in aud)
+        never = [builder.AUDIENCE_NAME[a] for a in builder.AUDIENCE_NAME if a not in aud]
+        if never:
+            ctx["never_sent_to"] = (", ".join(never) + ": the flow sends them a different email, so don't flag wording "
+                                    "for them in this one")
+    return ctx
 
 
 def _ai_copy(keys, out, state, cap=12):

@@ -878,6 +878,9 @@ def audiences(key):
                             return ["annual"] if b in annual else ["non", "free"]
                         return walk(b.get("steps"))
             elif st.get("type") == "email" and st.get("template") == k:
+                w_ = st.get("when") or {}
+                if w_ == {"not": {"field": "flags.is_member", "eq": True}}:  # e.g. F1 E4: non-members only
+                    return ["non"]
                 return None
         return None
 

@@ -463,20 +463,48 @@ def _norm(s):
     return re.sub(r"[\s—–-]+", " ", (s or "").lower()).strip()
 
 
-def _align(weekly, axis):
-    """Put an Evoflows flow's weekly figures (Monday-dated) onto the dashboard's week axis."""
+def _align(weekly, axis, dates=None):
+    """Put weekly figures onto the dashboard's Monday week axis. Evoflows' weeks are Monday-dated; Klaviyo's buckets start on
+    whatever weekday it last refreshed (pass them as `dates`), so each bucket goes to the Monday week its start falls in.
+    Every series is kept (opens and clicks too: Compare reads them). 21 Dec 2026: the old Klaviyo-anchored axis put last
+    week's figures one bar back and treated this part-week as finished, so the dashboard looked a week behind."""
     if not weekly or not axis:
         return None
     starts = [dt.date.fromisoformat(a[:10]) for a in axis]
-    out = {k: [0] * len(axis) for k in ("recipients", "conversion_value", "conversions")}
-    for i, wk in enumerate(weekly.get("weeks") or []):
-        d = dt.date.fromisoformat(wk)
+    if dates is None:
+        dates = weekly.get("weeks") or []
+    keys = [k for k, v in weekly.items() if k != "weeks" and isinstance(v, list)]
+    out = {k: [0] * len(axis) for k in keys}
+    klaviyo = dates is not weekly.get("weeks")
+    for i, wk in enumerate(dates):
+        d = dt.date.fromisoformat(str(wk)[:10])
+        if klaviyo:  # a Klaviyo bucket runs 7 days from its start: file it under the Monday week holding most of it
+            d += dt.timedelta(days=3)
         for j, a in enumerate(starts):
             if a <= d < a + dt.timedelta(days=7) or (j == len(starts) - 1 and d >= a):
-                for k in out:
-                    out[k][j] += (weekly.get(k) or [0])[i] or 0
+                for k in keys:
+                    vals = weekly.get(k) or []
+                    out[k][j] += (vals[i] if i < len(vals) else 0) or 0
                 break
     return out
+
+
+def monday_axis(today=None):
+    """52 Mondays, ending with the Monday of this (unfinished) week."""
+    today = today or dt.date.today()
+    monday = today - dt.timedelta(days=today.weekday())
+    return [(monday - dt.timedelta(weeks=51 - i)).isoformat() for i in range(52)]
+
+
+def _realign_klaviyo(f, kweeks, axis):
+    """Move a Klaviyo flow's per-message weekly arrays (on Klaviyo's own buckets) onto the Monday axis."""
+    def fix(o):
+        if isinstance(o, dict):
+            return {k: (_align(v, axis, kweeks) if k == "weekly" and isinstance(v, dict) else fix(v)) for k, v in o.items()}
+        if isinstance(o, list):
+            return [fix(x) for x in o]
+        return o
+    return fix(f)
 
 
 def merged():
@@ -485,10 +513,8 @@ def merged():
     from . import evosnap
     k = (load() if config.SHOW_KLAVIYO else None) or {"flows": [], "weeks": [], "timeframes": [], "generated_at": None, "source": "none"}
     e = evosnap.load() or {"flows": [], "generated_at": None}
-    axis = list(k.get("weeks") or [])
-    if not axis:  # Klaviyo gone (or no series yet): a 52-week axis of Mondays ending this week
-        monday = dt.date.today() - dt.timedelta(days=dt.date.today().weekday())
-        axis = [(monday - dt.timedelta(weeks=51 - i)).isoformat() for i in range(52)]
+    kweeks = list(k.get("weeks") or [])
+    axis = monday_axis()  # always Mondays: Klaviyo's weeks are moved onto it below
     replaced_by = {}
     evo = []
     for f in e["flows"]:
@@ -503,10 +529,12 @@ def merged():
         if f.get("status") == "draft":
             continue
         f = dict(f, platform="klaviyo")
+        if kweeks:
+            f = _realign_klaviyo(f, kweeks, axis)
         if replaced_by.get(_norm(f["name"])):
             f["replaced_by"] = replaced_by[_norm(f["name"])]
         legacy.append(f)
     return {**k, "schema": k.get("schema", SCHEMA), "weeks": axis, "flows": evo + legacy,
             "timeframes": sorted(set(k.get("timeframes") or []) | set(config.TIMEFRAMES), key=config.TIMEFRAMES.index),
             "klaviyo_generated_at": k.get("generated_at"), "evoflows_generated_at": e.get("generated_at"),
-            "generated_at": k.get("generated_at") or e.get("generated_at"), "engine_only": e.get("engine_only", [])}
+            "generated_at": max(filter(None, [k.get("generated_at"), e.get("generated_at")]), default=None), "engine_only": e.get("engine_only", [])}

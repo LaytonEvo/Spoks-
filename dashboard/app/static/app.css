@@ -619,3 +619,12 @@ main select, main input:not([type=checkbox]):not([type=radio]):not([type=file]):
   .refreshed { display: none; }
   .sidebar { top: 0; }
 }
+
+/* To do points and the email page's suggested changes (21 Dec 2026) */
+.todo-points { margin: 6px 0 0; padding-left: 18px; font-size: 15px; line-height: 22px; }
+.todo-more summary { cursor: pointer; list-style: none; }
+.sugg-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.sugg-item { padding: 10px 0; border-top: 1px solid var(--border, #dfe4e1); }
+.sugg-item:first-child { border-top: 0; }
+.sugg-item .stat { margin-right: 6px; }
+.sugg-item p { margin: 6px 0 0; }
