@@ -879,3 +879,11 @@ Layton: open the Welcome flow to all members. Trigger now: subscribed and no ord
 - Order #31520: Subtotal £149, Discount −£20, Total £149. Shopify's subtotal is already after discounts, so a separate "Discount −£20" line read as if it should come off again. Now a small line under the subtotal: "Includes your discount of £20.00".
 - "Test as a customer" sample orders now match Evoflows: numbers plus order.money strings, and addresses with `address` (were bare "£" and no street).
 - The editor's Send test on an old (superseded) version now sends what customers get now.
+
+## 21 Dec 2026: reporting dates, F1/F2 content, To do page (Layton's batch)
+- Performance "a week behind": the week axis came from Klaviyo's buckets (anchored to the weekday of its last refresh), so Evoflows' Monday weeks were filed one bar back and this part-week counted as finished. Now: always a Monday axis ending this week, Klaviyo buckets moved onto it, a week counts as finished once it has ended (not by the data's read time), and opens/clicks are kept (Compare showed "–" for Evoflows). Review: /mnt/project-files/email-flows/reporting-review-21dec.md.
+- F1 E1: the 5% "Way 1" band is gone for non-members and Free members (they saw the offer when signing up). The green band is now "Start with what we know best": electric trolleys, fitting, Approved Used, trade-in. Annual version unchanged.
+- F2 Free E1: a tour of the member portal (member deals, instant deals, giveaways, codes) with direct links. Live deals can't be listed until the portal sends them to Evoflows.
+- To do: QA findings grouped per email with one short line each; the full finding and suggested change show on the email's page ("Suggested changes").
+- QA agent told who gets each email (F4 E1's Annual-member warnings were false: the flow sends Annual members E1 Members). Copy check version 7, so every email is re-read.
+- One drafts button: portal_and_start_21dec.

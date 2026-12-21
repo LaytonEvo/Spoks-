@@ -13,6 +13,22 @@ BLOCKED = {}
 COVERED = {"template_missing", "not_pushed", "differs", "consent_build", "consent"}
 
 
+def short(detail):
+    """A finding's headline: the rule before its first colon ("Audience mismatch: Annual members: ..." -> "Audience mismatch")."""
+    head = (detail or "").split(": ", 1)[0].strip()
+    return head if 3 <= len(head) <= 70 else (detail or "")[:70].rstrip() + "…"
+
+
+def findings_for(key):
+    """Every open QA finding about one email, in full, for its page (high first)."""
+    q = agents.latest_qa() or {"findings": []}
+    order = {"high": 0, "medium": 1, "low": 2, "info": 3}
+    fs = [f for f in q["findings"] if f.get("item") == key or (f.get("where") or "").endswith(f"#edit/{key}")]
+    fs.sort(key=lambda f: order.get(f["severity"], 4))
+    return {"at": q.get("at"), "findings": [{"severity": f["severity"], "headline": short(f["detail"]), "detail": f["detail"],
+                                             "fix": f.get("fix") or ""} for f in fs]}
+
+
 def _flows():
     man = evoflows.manifest()["flows"]
     snap = {f["id"]: f for f in snapshot.merged()["flows"] if f.get("platform") == "evoflows"}
@@ -75,22 +91,25 @@ def items():
     high = [f for f in q["findings"] if f["severity"] == "high" and f.get("check") not in COVERED
             and not str(f.get("check", "")).startswith("engine_flag")]
     qa_at = q.get("at") or ""
-    for f in high[:5]:
-        # UX review, 14 Dec 2026: a finding about an email that changed after the QA run may already be fixed: say so, don't shout.
+    # Layton, 21 Dec 2026: "too much text and difficult to read". One item per email, a short line per finding; the full
+    # wording and the suggested change are on the email's own page (Suggested changes panel).
+    by_email = {}
+    for f in high:
         k = (f.get("where") or "").split("#edit/")[-1] if "#edit/" in (f.get("where") or "") else ""
+        by_email.setdefault(k or f["item"], []).append(f)
+    for k, fs in list(by_email.items())[:6]:
         try:
             vs = builder._load(k)["versions"] if k else []
+            nm = builder.live(k)["name"]
         except Exception:
-            vs = []
+            vs, nm = [], k
         stale = bool(qa_at and vs and (vs[-1].get("at") or "") > qa_at)
-        out.append({"id": f"qa:{f['id']}", "group": "next" if stale else "now", "rank": 3,
-                    "title": ("Checked before your last change, rechecking: " if stale else "") + f["detail"],
-                    "why": f"Found by the QA agent in {f['item']}" + (f" (run {qa_at[8:10]}/{qa_at[5:7]} {qa_at[11:16]})" if qa_at else "") + "."
-                           + (f" Fix: {f['fix']}" if f.get("fix") else ""),
-                    "action": {"label": "Open", "href": f.get("where") or "#agents"}})
-    if len(high) > 5:
-        out.append({"id": "qa:more", "group": "now", "rank": 3, "title": f"{len(high) - 5} more high-priority findings",
-                    "why": "On the Advice page.", "action": {"label": "Open Advice", "href": "#agents"}})
+        n = len(fs)
+        out.append({"id": f"qa:{k}", "group": "next" if stale else "now", "rank": 3,
+                    "title": f"{nm}: {n} thing{'s' if n > 1 else ''} to check" + (" (changed since, rechecking)" if stale else ""),
+                    "why": "The QA agent's suggested change is on the email's page.",
+                    "points": [short(f["detail"]) for f in fs],
+                    "action": {"label": "See suggested changes", "href": f"#edit/{k}" if k else "#agents"}})
 
     # 4. The manager's recommendations you haven't decided.
     b = agents.briefs()

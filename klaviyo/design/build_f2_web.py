@@ -206,14 +206,26 @@ def code_band(ctx):
 # ---------------- Free (Layton, 9 Dec 2026: E1 a full breakdown; E2 and E3 clearly promote the Annual plan, assuming the
 # reader doesn't know it exists or how much more it gives; call it "the Annual plan" and don't lead with the price) ----------------
 def fe1(ctx):
-    body = (head(f"You're in{name(ctx)}.", "Your free Evolution Golf membership is live. Here's everything it gives you, from today.")
-            + code_band(ctx)
-            + para(f'We also have an <b>Annual plan</b>, our full membership: 10% off your first order on the plan, then one order every month, '
-                   f'free shipping over £10 and four free returns a year. <a href="{JOIN}" style="color:{GREEN};font-weight:700;">See the Annual plan</a>',
+    """Layton, 21 Dec 2026: "I don't think this email is useful. Change it to highlight the members portal": what's in there
+    (member deals, instant deals, giveaways), each with a link straight to it. Live deals can't be listed yet: Evoflows only
+    has what the portal sends in its membership event (Luke could add the current instant deals to it)."""
+    look = lambda label, href: f'<a href="{href}" style="color:{GREEN};font-weight:700;">{label} →</a>'
+    body = (head(f"You're in{name(ctx)}.", "Your free membership is live. Here's what's waiting for you in your member portal.")
+            + band("In your member portal", "5%", "off your first order as a member. Your code is under Codes.",
+                   [("Member deals", "Exclusive prices"), ("Instant deals", "Limited numbers, for a short time"),
+                    ("Giveaways", "A prize every month"), ("Loyalty points", "On every order")],
+                   "Open my member portal", PORTAL, note=CODE_NOTE)
+            + h2("Have a look around")
+            + facts([(look("Member deals", PORTAL + "/member-deals"), "Prices you only see when you're signed in."),
+                     (look("Instant deals", PORTAL + "/instant-deals"), "A set number at a lower price, for a short time. When they're gone, they're gone."),
+                     (look("Giveaways", PORTAL + "/giveaway"), "This month's prize, and the winners so far. Annual plan members get an entry every month."),
+                     (look("Your codes", PORTAL + "/account/codes"), "Your 5% first-order code lives here until you use it.")])
+            + para(f'Free shipping on orders over £30 and loyalty points on every order come with it too. Want more? Our <b>Annual plan</b> adds '
+                   f'10% off your first order on the plan, then one order every month. <a href="{JOIN}" style="color:{GREEN};font-weight:700;">See the Annual plan</a>',
                    "28px 40px 0", TEXT, 15)
             + QUESTIONS
             + END)
-    return shell(ctx, body, "Your free membership is live: free shipping over £30, exclusive deals in your member portal and loyalty points. Here's everything it includes.")
+    return shell(ctx, body, "Your free membership is live. Here's what's in your member portal: member deals, instant deals and giveaways.")
 
 
 def fe2(ctx):
@@ -317,7 +329,7 @@ def pe5(ctx):
 BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="fe1", fn=fe1, name="Free E1 · You're in", timing="Free · straight away", sender=BR,
-         subject="You're in: your free Evolution Golf membership", preview="Your free membership is live: free shipping over £30, exclusive deals in your member portal and loyalty points. Here's everything it includes.", slots=[]),
+         subject="You're in: here's your member portal", preview="Your free membership is live. Here's what's in your member portal: member deals, instant deals and giveaways.", slots=[]),
     dict(key="fe2", fn=fe2, name="Free E2 · Meet the Annual plan", timing="Free · day 4 · still on Free", sender=BR,
          subject="Meet the Annual plan", preview="10% off your first order on the plan, then one order every month, plus better exclusive deals in your portal and four free returns a year.", slots=[]),
     dict(key="fe3", fn=fe3, name="Free E3 · Upgrade and get more", timing="Free · day 12 · still on Free", sender=BR,
