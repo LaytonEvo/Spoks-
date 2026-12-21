@@ -2,7 +2,7 @@
  "key": "f1_welcome",
  "name": "F1 Welcome",
  "version": 1,
- "description": "New subscribers who haven't bought, members included (Layton, 15 Dec 2026: open to all members; E1 has a version per tier). Welcome, the most-asked questions, a note from Alex, then the two ways to pay less (non-members only). Leaves when they order.",
+ "description": "New subscribers who haven't bought, members included (Layton, 15 Dec 2026: open to all members; E1 has a version per tier). Welcome, a tour of the member portal (day 1), then the two ways to pay less (non-members only, day 6). Leaves when they order.",
  "trigger": {
   "type": "subscribed",
   "when": {
@@ -61,23 +61,10 @@
    "template": "f1_e2e"
   },
   {
-   "id": "w2",
-   "type": "wait",
-   "for": {
-    "days": 2
-   },
-   "until_time": "09:30"
-  },
-  {
-   "id": "e3",
-   "type": "email",
-   "template": "f1_e3"
-  },
-  {
    "id": "w3",
    "type": "wait",
    "for": {
-    "days": 3
+    "days": 5
    },
    "until_time": "17:30"
   },

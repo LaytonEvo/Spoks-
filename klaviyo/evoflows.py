@@ -468,16 +468,17 @@ def f1_flow():
     return {
         "key": "f1_welcome", "name": "F1 Welcome", "version": 1,
         "description": "New subscribers who haven't bought, members included (Layton, 15 Dec 2026: open to all members; E1 has a "
-                       "version per tier). Welcome, the most-asked questions, a note from Alex, then the two ways to pay less "
-                       "(non-members only). Leaves when they order.",
+                       "version per tier). Welcome, a tour of the member portal (day 1), then the two ways to pay less "
+                       "(non-members only, day 6). Leaves when they order.",
         # "not > 0" rather than "= 0": a subscriber with no Shopify customer record has no orders_count, and a missing field is false
         "trigger": {"type": "subscribed", "when": {"not": {"field": "customer.orders_count", "gt": 0}}},
         "entry": {"one_active_per_contact": True},
         "exit": {"when": {"field": "customer.orders_count", "gt": 0}},
         **COMMON,
         "utm": {"source": "evolutiongolf-email", "medium": "flow", "campaign": "f1-welcome"},
-        "steps": [E1("e1"), W("w1h", hours=1), W("w1d", days=1, at="09:30"), E1("e2e"), W("w2", days=2, at="09:30"), E1("e3"),
-                  W("w3", days=3, at="17:30"), E1("e4", when=not_member)],
+        "steps": [E1("e1"), W("w1h", hours=1), W("w1d", days=1, at="09:30"), E1("e2e"),
+                  # Layton, 21 Dec 2026: "Remove Flow 1 E3" (the note from Alex). E4 keeps its day (day 6, 17:30).
+                  W("w3", days=5, at="17:30"), E1("e4", when=not_member)],
     }
 
 
@@ -570,7 +571,7 @@ FLOWS = {"f3_checkout": (lambda: pack_templates("f3-checkout", "f3"), lambda: f3
          "f4_cart": (lambda: pack_templates("f4-cart", "f4"), lambda: f4_flow()),
          "f8_order_confirmation": (lambda: pack_templates("f8-order-confirmation", "f8"), lambda: f8_flow()),
          "f9_after_delivery": (lambda: pack_templates("f9-after-delivery-v3", "f9"), lambda: f9_flow()),
-         "f1_welcome": (lambda: pack_templates("f1-welcome-v3", "f1", skip=("e2h", "e1b")), lambda: f1_flow()),
+         "f1_welcome": (lambda: pack_templates("f1-welcome-v3", "f1", skip=("e2h", "e1b", "e3")), lambda: f1_flow()),
          "f2_free": (lambda: pack_templates("f2-free", "f2"), lambda: f2_free_flow()),
          "f2_annual": (lambda: pack_templates("f2-annual", "f2"), lambda: f2_annual_flow())}
 

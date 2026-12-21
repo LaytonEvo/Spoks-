@@ -64,10 +64,10 @@
   {
    "key": "e2e",
    "file": "f1-welcome-v3/e2e.html",
-   "template_name": "EG · F1 v3 · E2 · Six ways we help",
-   "name": "E2 · Six ways we help",
-   "subject": "Six ways we help you buy well",
-   "preview": "Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.",
+   "template_name": "EG · F1 v3 · E2 · The member portal",
+   "name": "E2 · The member portal",
+   "subject": "What's in the member portal",
+   "preview": "Member deals, your codes and more: here's what's in the member portal.",
    "when": "Day 1 · everyone else",
    "sender": "⛳ Evolution Golf",
    "preview_file": "f1-welcome-v3/e2e.preview.html"
@@ -825,13 +825,13 @@
        "from_email": "info@evolutiongolf.co.uk",
        "from_label": "⛳ Evolution Golf",
        "reply_to_email": "info@evolutiongolf.co.uk",
-       "subject_line": "Six ways we help you buy well",
-       "preview_text": "Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.",
+       "subject_line": "What's in the member portal",
+       "preview_text": "Member deals, your codes and more: here's what's in the member portal.",
        "template_ref": "e2e",
        "smart_sending_enabled": true,
        "transactional": false,
        "add_tracking_params": true,
-       "name": "F1 E2 · Six ways we help"
+       "name": "F1 E2 · The member portal"
       }
      }
     },

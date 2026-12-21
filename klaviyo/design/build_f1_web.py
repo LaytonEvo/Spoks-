@@ -152,21 +152,41 @@ def e2h(ctx):
 
 
 def e2e(ctx):
-    """Layton (9 Dec): the shoes/jacket/ball E2 "doesn't offer any value". Now: what you get shopping with us, member or not
-    (each point is already in emails Layton approved: advice, price match, Ringwood fitting, trade-in, used clubs, Klarna)."""
-    body = (head("Buying golf kit? Here's how we help", "Member or not, here's what you get when you shop with Evolution Golf.")
-            + qa([("Advice from golfers",
-                   f"Not sure what to buy? Call us on {PHONE} and a real golfer will answer. If something cheaper would do the job, "
-                   "we'll say so.", "Contact us", URL["contact"]),
-                  ("Seen it cheaper?", "Tell us where, and we'll see if we can match a lower price.", "Ask about a price match", URL["contact"]),
-                  ("Custom fitting", "Near Ringwood? A fitting on our launch monitor sorts out shaft, length, lie and grip before you commit.",
-                   "Book a fitting", URL["fitting"]),
-                  ("Trade in your old clubs", "Get a trade-in value for the clubs you're replacing.", "Value my trade-in", URL["trade_in"]),
-                  ("Approved used clubs", "A cheaper way into better clubs.", "See approved used clubs", URL["used"]),
-                  ("Spread the cost", "Pay in 3 interest-free instalments with Klarna at checkout.", "How Klarna works", URL["klarna"])])
-            + trust_band()
-            + END)
-    return shell(ctx, body, "Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.")
+    """Layton, 21 Dec 2026: "I don't think this email is useful. Can we change it to highlight the members portal. Maybe shows a
+    few of the instant deals and giveaways." A version per tier: in Luke's portal instant deals and giveaways open from the paid
+    tiers, so Annual members get the full tour, Free members their part plus what the Annual plan adds, and non-members what's
+    inside and how to get in. Live deals can't be listed yet: Evoflows has no portal data (Luke could add it)."""
+    look = lambda label, href: f'<a href="{href}" style="color:{GREEN};font-weight:700;">{label} →</a>'
+    P = w.PORTAL
+    annual = (band("Your member portal", "Deals", "Instant deals and the monthly giveaway are open to you.",
+                   [("Instant deals", "Limited numbers, for a short time"), ("Giveaway", "One entry a month"),
+                    ("Member deals", "Exclusive, improved"), ("Your 10%", "First order, then one a month")],
+                   "Open my member portal", P)
+              + h2("Have a look around")
+              + w.facts([(look("Instant deals", P + "/instant-deals"), "A set number at a lower price, for a short time."),
+                         (look("Giveaway", P + "/giveaway"), "This month's prize, and the winners so far."),
+                         (look("Member deals", P + "/member-deals"), "Prices you only see when you're signed in."),
+                         (look("Your codes", P + "/account/codes"), "Your 10% codes are kept here.")], plain=True))
+    free = (band("Your member portal", "Deals", "Exclusive member prices, waiting when you sign in.",
+                 [("Member deals", "Exclusive, in your portal"), ("Your 5% code", "Under Codes"), ("Free shipping", "Over £30")],
+                 "Open my member portal", P)
+            + h2("Have a look around")
+            + w.facts([(look("Member deals", P + "/member-deals"), "Prices you only see when you're signed in."),
+                       (look("Your codes", P + "/account/codes"), "Your 5% first-order code stays here until you use it."),
+                       (look("Instant deals and giveaways", JOIN), "Part of the Annual plan: limited-number deals for a short time, "
+                                                                   "and an entry into the giveaway every month.")], plain=True))
+    none = (band("Inside the member portal", "Deals", "Members sign in to prices you won't see on the site.",
+                 [("Member deals", "Exclusive, in the portal"), ("Instant deals", "On the Annual plan"), ("Giveaway", "On the Annual plan"),
+                  ("Joining fee", "Free")],
+                 "Join free", JOIN, note="Free membership also gives you 5% off your first order as a member and free shipping over £30.")
+            + h2("Want more? The Annual plan")
+            + para("Instant deals (a set number at a lower price, for a short time), an entry into the giveaway every month, and 10% off "
+                   "one order every month. £36 a year.", "10px 40px 0")
+            + para(link("See the Annual plan →", JOIN), "12px 40px 0"))
+    body = (head("What's in the member portal", "Here's what members find when they sign in.")
+            + tier(ctx, annual, free, none)
+            + QUESTIONS + END)
+    return shell(ctx, body, "Member deals, your codes and more: here's what's in the member portal.")
 
 
 # ---------------- E3 · From Alex (a plain letter: no header, no band) ----------------
@@ -210,8 +230,8 @@ EMAILS = [
     dict(key="e2h", fn=e2h, name="E2 Hardware · Trolleys and clubs", timing="Day 1 · looked at trolleys or clubs", sender=BR,
          subject="Trolleys and clubs: how we'd help you choose", preview="How to choose a trolley, why we fit clubs first, and the used route in.",
          slots=[]),
-    dict(key="e2e", fn=e2e, name="E2 · Six ways we help", timing="Day 1 · everyone else", sender=BR,
-         subject="Six ways we help you buy well", preview="Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.", slots=[]),
+    dict(key="e2e", fn=e2e, name="E2 · The member portal", timing="Day 1 · everyone else", sender=BR,
+         subject="What's in the member portal", preview="Member deals, your codes and more: here's what's in the member portal.", slots=[]),
     dict(key="e3", fn=e3, name="E3 · From Alex", timing="Day 3", sender="Alex at Evolution Golf",
          subject="Buying something? Ask me first", preview="Tell me what you're looking at and how you'll use it, and I'll give you an honest recommendation.", slots=[]),
     dict(key="e4", fn=e4, name="E4 · Two ways to pay less", timing="Day 6 · not a member yet", sender=BR,
