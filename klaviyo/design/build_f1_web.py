@@ -75,8 +75,8 @@ def start_band():
     """Layton, 21 Dec 2026: drop the 5% membership band from E1 ("the customer is aware of this whilst they signed up": the
     sign-up form promises it and shows the code). The one green band now says where to start, led by our core category."""
     return band("New here? Start with what we know best", "Trolleys", "Electric trolleys are our speciality.",
-                [("Brands", f'<a href="{URL["electric"]}" style="color:#a7e3c3;">Motocaddy, PowaKaddy and more</a>'),
-                 ("Custom fitting", f'<a href="{URL["fitting"]}" style="color:#a7e3c3;">At our Ringwood shop</a>'),
+                [("Electric trolleys", f'<a href="{URL["electric"]}" style="color:#a7e3c3;">Shop the range</a>'),
+                 ("Custom fitting", f'<a href="{URL["fitting"]}" style="color:#a7e3c3;">Book a fitting</a>'),
                  ("Approved used clubs", f'<a href="{URL["used"]}" style="color:#a7e3c3;">See what\'s in</a>'),
                  ("Trade-in", f'<a href="{URL["trade_in"]}" style="color:#a7e3c3;">Your old clubs towards new</a>')],
                 "Shop electric trolleys", URL["electric"])
