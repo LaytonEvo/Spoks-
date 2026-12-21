@@ -887,3 +887,9 @@ Layton: open the Welcome flow to all members. Trigger now: subscribed and no ord
 - To do: QA findings grouped per email with one short line each; the full finding and suggested change show on the email's page ("Suggested changes").
 - QA agent told who gets each email (F4 E1's Annual-member warnings were false: the flow sends Annual members E1 Members). Copy check version 7, so every email is re-read.
 - One drafts button: portal_and_start_21dec.
+
+## 21 Dec 2026 (pm): F1 E2 member portal, E3 removed (Layton)
+- F1 E2 is now "What's in the member portal", one version per audience: Annual (instant deals, giveaway, member deals, this month's 10%), Free (member deals, 5% code under Codes, instant deals and giveaways shown as Annual extras), not yet members (what the portal holds, join free, the Annual plan).
+- F1 E3 taken out of the flow (template no longer built). The flow is now E1, E2 a day later, E4 five days after that (non-members only).
+- Real live deals can't be listed in the email until the portal sends them to Evoflows.
+- Drafts button: f1_e2_portal_21dec. Then re-approve F1 Welcome on New flows so Evoflows gets the flow without E3 (it stays live).

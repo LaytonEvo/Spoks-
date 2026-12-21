@@ -221,10 +221,11 @@ REBUILDS = {"f2_renewal": (["f2_pe5"], "F2 Annual renewal reminder (Luke, 8 Dec 
                                        "(member deals, instant deals, giveaways); drafts only emails that changed"),
             "f2_fe1_plain_21dec": (["f2_fe1"], "F2 Free welcome: the 'Have a look around' descriptions in regular text, not bold (Layton, 21 Dec 2026)"),
             "f1_generic_band_21dec": (["f1_e1"], "F1 Welcome E1: the green band's rows made generic (no brand names; 'Book a fitting') (Layton, 21 Dec 2026)"),
+            "f1_e2_portal_21dec": (["f1_e2e"], "F1 Welcome E2 rewritten as a member-portal email (deals, instant deals, giveaway, codes per tier); E3 taken out of the flow (Layton, 21 Dec 2026)"),
             "plan_paid_for": (["f1_e4", "f2_fe2", "f2_pe1"], "£360 example: '£36 off: your plan paid for in one go' (Layton, 14 Dec 2026)")}
 
 # Rebuilds Layton can turn into drafts himself from To do (no reviewer token needed). Each shows until it has been drafted once.
-OFFERED = ("full_check_14dec", "f1_free_member_14dec", "f1_all_members_15dec", "portal_and_start_21dec", "f2_fe1_plain_21dec", "f1_generic_band_21dec")  # replaces the earlier 14 Dec buttons: one press drafts every email whose rebuilt version differs
+OFFERED = ("full_check_14dec", "f1_free_member_14dec", "f1_all_members_15dec", "portal_and_start_21dec", "f2_fe1_plain_21dec", "f1_generic_band_21dec", "f1_e2_portal_21dec")  # replaces the earlier 14 Dec buttons: one press drafts every email whose rebuilt version differs
 
 
 def _done_path():

@@ -98,12 +98,11 @@
     "Leaves on an order, not yet on starting a checkout (no such field yet)."
    ],
    "name": "F1 Welcome",
-   "summary": "New subscribers who haven't bought, members included (Layton, 15 Dec 2026: open to all members; E1 has a version per tier). Welcome, the most-asked questions, a note from Alex, then the two ways to pay less (non-members only). Leaves when they order.",
+   "summary": "New subscribers who haven't bought, members included (Layton, 15 Dec 2026: open to all members; E1 has a version per tier). Welcome, a tour of the member portal (day 1), then the two ways to pay less (non-members only, day 6). Leaves when they order.",
    "pack_title": "F1 Welcome (v3, new look)",
    "templates": [
     "f1_e1",
     "f1_e2e",
-    "f1_e3",
     "f1_e4"
    ]
   },
@@ -283,16 +282,10 @@
    "from_name": "⛳ Evolution Golf"
   },
   "f1_e2e": {
-   "name": "F1 E2 · Six ways we help",
-   "subject": "Six ways we help you buy well",
-   "preview_text": "Advice from golfers, price matching, fitting, trade-ins, used clubs and Klarna.",
+   "name": "F1 E2 · The member portal",
+   "subject": "What's in the member portal",
+   "preview_text": "Member deals, your codes and more: here's what's in the member portal.",
    "from_name": "⛳ Evolution Golf"
-  },
-  "f1_e3": {
-   "name": "F1 E3 · From Alex",
-   "subject": "Buying something? Ask me first",
-   "preview_text": "Tell me what you're looking at and how you'll use it, and I'll give you an honest recommendation.",
-   "from_name": "Alex at Evolution Golf"
   },
   "f1_e4": {
    "name": "F1 E4 · Two ways to pay less",
