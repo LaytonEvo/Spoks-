@@ -4,6 +4,7 @@ know what actions to take"). Read-only: it only gathers what the other pages alr
 Groups: "now" (customers are affected, or a live flow is behind), "next" (ready when you are), "waiting" (on someone else).
 """
 import datetime as dt
+import re
 
 from . import agents, builder, evoflows, snapshot
 
@@ -14,9 +15,16 @@ COVERED = {"template_missing", "not_pushed", "differs", "consent_build", "consen
 
 
 def short(detail):
-    """A finding's headline: the rule before its first colon ("Audience mismatch: Annual members: ..." -> "Audience mismatch")."""
-    head = (detail or "").split(": ", 1)[0].strip()
-    return head if 3 <= len(head) <= 70 else (detail or "")[:70].rstrip() + "…"
+    """A finding in one readable line: its rule plus the first sentence of what it found, without a "Requested by" prefix."""
+    parts = [x.strip() for x in re.sub(r"\s*\(“.*$", "", detail or "").split(": ") if x.strip()]
+    if parts and parts[0].lower().startswith("requested by"):
+        parts = parts[1:]
+    if not parts:
+        return (detail or "")[:100]
+    head = parts[0]
+    rest = re.split(r"(?<=[.!?])\s", ": ".join(parts[1:]), 1)[0] if len(parts) > 1 else ""
+    line = f"{head}: {rest}" if rest else head
+    return line if len(line) <= 110 else line[:107].rstrip() + "…"
 
 
 def findings_for(key):
@@ -93,10 +101,15 @@ def items():
     qa_at = q.get("at") or ""
     # Layton, 21 Dec 2026: "too much text and difficult to read". One item per email, a short line per finding; the full
     # wording and the suggested change are on the email's own page (Suggested changes panel).
-    by_email = {}
+    by_email, other = {}, []
     for f in high:
-        k = (f.get("where") or "").split("#edit/")[-1] if "#edit/" in (f.get("where") or "") else ""
-        by_email.setdefault(k or f["item"], []).append(f)
+        if "#edit/" in (f.get("where") or ""):
+            by_email.setdefault(f["where"].split("#edit/")[-1], []).append(f)
+        else:
+            other.append(f)
+    for f in other[:3]:  # not about one email (e.g. a connection): its own item, linking where the finding points
+        out.append({"id": f"qa:{f['id']}", "group": "now", "rank": 3, "title": short(f["detail"]),
+                    "why": f.get("fix") or "", "action": {"label": "Open", "href": f.get("where") or "#agents"}})
     for k, fs in list(by_email.items())[:6]:
         try:
             vs = builder._load(k)["versions"] if k else []
@@ -108,8 +121,12 @@ def items():
         out.append({"id": f"qa:{k}", "group": "next" if stale else "now", "rank": 3,
                     "title": f"{nm}: {n} thing{'s' if n > 1 else ''} to check" + (" (changed since, rechecking)" if stale else ""),
                     "why": "The QA agent's suggested change is on the email's page.",
-                    "points": [short(f["detail"]) for f in fs],
-                    "action": {"label": "See suggested changes", "href": f"#edit/{k}" if k else "#agents"}})
+                    "points": list(dict.fromkeys(short(f["detail"]) for f in fs)),
+                    "action": {"label": "See suggested changes", "href": f"#edit/{k}"}})
+    if len(by_email) > 6 or len(other) > 3:
+        n = sum(len(v) for v in list(by_email.values())[6:]) + max(0, len(other) - 3)
+        out.append({"id": "qa:more", "group": "now", "rank": 3, "title": f"{n} more high-priority finding{'s' if n > 1 else ''}",
+                    "why": "On the Advice page.", "action": {"label": "Open Advice", "href": "#agents"}})
 
     # 4. The manager's recommendations you haven't decided.
     b = agents.briefs()

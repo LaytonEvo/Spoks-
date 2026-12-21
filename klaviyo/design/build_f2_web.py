@@ -211,21 +211,20 @@ def fe1(ctx):
     has what the portal sends in its membership event (Luke could add the current instant deals to it)."""
     look = lambda label, href: f'<a href="{href}" style="color:{GREEN};font-weight:700;">{label} →</a>'
     body = (head(f"You're in{name(ctx)}.", "Your free membership is live. Here's what's waiting for you in your member portal.")
-            + band("In your member portal", "5%", "off your first order as a member. Your code is under Codes.",
-                   [("Member deals", "Exclusive prices"), ("Instant deals", "Limited numbers, for a short time"),
-                    ("Giveaways", "A prize every month"), ("Loyalty points", "On every order")],
+            + band("In your member portal", "5%", "off your first order as a member. Your code is waiting there.",
+                   [("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")],
                    "Open my member portal", PORTAL, note=CODE_NOTE)
             + h2("Have a look around")
             + facts([(look("Member deals", PORTAL + "/member-deals"), "Prices you only see when you're signed in."),
-                     (look("Instant deals", PORTAL + "/instant-deals"), "A set number at a lower price, for a short time. When they're gone, they're gone."),
-                     (look("Giveaways", PORTAL + "/giveaway"), "This month's prize, and the winners so far. Annual plan members get an entry every month."),
-                     (look("Your codes", PORTAL + "/account/codes"), "Your 5% first-order code lives here until you use it.")])
-            + para(f'Free shipping on orders over £30 and loyalty points on every order come with it too. Want more? Our <b>Annual plan</b> adds '
-                   f'10% off your first order on the plan, then one order every month. <a href="{JOIN}" style="color:{GREEN};font-weight:700;">See the Annual plan</a>',
+                     (look("Your codes", PORTAL + "/account/codes"), "Your 5% first-order code stays here until you use it."),
+                     (look("Instant deals and giveaways", JOIN), "Part of the Annual plan: limited-number deals for a short time, "
+                                                                 "and an entry into the giveaway every month.")])
+            + para(f'The <b>Annual plan</b> also gives you 10% off your first order on the plan, then one order every month, and free shipping over £10. '
+                   f'<a href="{JOIN}" style="color:{GREEN};font-weight:700;">See the Annual plan</a>',
                    "28px 40px 0", TEXT, 15)
             + QUESTIONS
             + END)
-    return shell(ctx, body, "Your free membership is live. Here's what's in your member portal: member deals, instant deals and giveaways.")
+    return shell(ctx, body, "Your free membership is live. Here's what's in your member portal, and what the Annual plan adds.")
 
 
 def fe2(ctx):
@@ -329,7 +328,7 @@ def pe5(ctx):
 BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="fe1", fn=fe1, name="Free E1 · You're in", timing="Free · straight away", sender=BR,
-         subject="You're in: here's your member portal", preview="Your free membership is live. Here's what's in your member portal: member deals, instant deals and giveaways.", slots=[]),
+         subject="You're in: here's your member portal", preview="Your free membership is live. Here's what's in your member portal, and what the Annual plan adds.", slots=[]),
     dict(key="fe2", fn=fe2, name="Free E2 · Meet the Annual plan", timing="Free · day 4 · still on Free", sender=BR,
          subject="Meet the Annual plan", preview="10% off your first order on the plan, then one order every month, plus better exclusive deals in your portal and four free returns a year.", slots=[]),
     dict(key="fe3", fn=fe3, name="Free E3 · Upgrade and get more", timing="Free · day 12 · still on Free", sender=BR,

@@ -278,7 +278,7 @@
   },
   "f1_e1": {
    "name": "F1 E1 · Welcome",
-   "subject": "Welcome to Evolution Golf: here's what membership gets you",
+   "subject": "Welcome to Evolution Golf: where to start",
    "preview_text": "Welcome to Evolution Golf: what to expect from us, and where to start.",
    "from_name": "⛳ Evolution Golf"
   },
@@ -303,7 +303,7 @@
   "f2_fe1": {
    "name": "F2 Free E1 · You're in",
    "subject": "You're in: here's your member portal",
-   "preview_text": "Your free membership is live. Here's what's in your member portal: member deals, instant deals and giveaways.",
+   "preview_text": "Your free membership is live. Here's what's in your member portal, and what the Annual plan adds.",
    "from_name": "⛳ Evolution Golf"
   },
   "f2_fe2": {

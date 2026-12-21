@@ -75,9 +75,9 @@ def start_band():
     """Layton, 21 Dec 2026: drop the 5% membership band from E1 ("the customer is aware of this whilst they signed up": the
     sign-up form promises it and shows the code). The one green band now says where to start, led by our core category."""
     return band("New here? Start with what we know best", "Trolleys", "Electric trolleys are our speciality.",
-                [("Electric trolleys", f'<a href="{URL["electric"]}" style="color:#a7e3c3;">Motocaddy, PowaKaddy and more</a>'),
+                [("Brands", f'<a href="{URL["electric"]}" style="color:#a7e3c3;">Motocaddy, PowaKaddy and more</a>'),
                  ("Custom fitting", f'<a href="{URL["fitting"]}" style="color:#a7e3c3;">At our Ringwood shop</a>'),
-                 ("Approved Used clubs", f'<a href="{URL["used"]}" style="color:#a7e3c3;">See what\'s in</a>'),
+                 ("Approved used clubs", f'<a href="{URL["used"]}" style="color:#a7e3c3;">See what\'s in</a>'),
                  ("Trade-in", f'<a href="{URL["trade_in"]}" style="color:#a7e3c3;">Your old clubs towards new</a>')],
                 "Shop electric trolleys", URL["electric"])
 
@@ -205,7 +205,7 @@ def e4(ctx):
 BR = "⛳ Evolution Golf"
 EMAILS = [
     dict(key="e1", fn=e1, name="E1 · Welcome", timing="Straight away", sender=BR,
-         subject="Welcome to Evolution Golf: here's what membership gets you",
+         subject="Welcome to Evolution Golf: where to start",
          preview="Welcome to Evolution Golf: what to expect from us, and where to start.", slots=[]),
     dict(key="e2h", fn=e2h, name="E2 Hardware · Trolleys and clubs", timing="Day 1 · looked at trolleys or clubs", sender=BR,
          subject="Trolleys and clubs: how we'd help you choose", preview="How to choose a trolley, why we fit clubs first, and the used route in.",

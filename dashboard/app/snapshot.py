@@ -471,11 +471,15 @@ def _align(weekly, axis, dates=None):
     if not weekly or not axis:
         return None
     starts = [dt.date.fromisoformat(a[:10]) for a in axis]
-    dates = dates if dates is not None else weekly.get("weeks") or []
+    if dates is None:
+        dates = weekly.get("weeks") or []
     keys = [k for k, v in weekly.items() if k != "weeks" and isinstance(v, list)]
     out = {k: [0] * len(axis) for k in keys}
+    klaviyo = dates is not weekly.get("weeks")
     for i, wk in enumerate(dates):
         d = dt.date.fromisoformat(str(wk)[:10])
+        if klaviyo:  # a Klaviyo bucket runs 7 days from its start: file it under the Monday week holding most of it
+            d += dt.timedelta(days=3)
         for j, a in enumerate(starts):
             if a <= d < a + dt.timedelta(days=7) or (j == len(starts) - 1 and d >= a):
                 for k in keys:
