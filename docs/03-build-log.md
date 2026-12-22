@@ -893,3 +893,12 @@ Layton: open the Welcome flow to all members. Trigger now: subscribed and no ord
 - F1 E3 taken out of the flow (template no longer built). The flow is now E1, E2 a day later, E4 five days after that (non-members only).
 - Real live deals can't be listed in the email until the portal sends them to Evoflows.
 - Drafts button: f1_e2_portal_21dec. Then re-approve F1 Welcome on New flows so Evoflows gets the flow without E3 (it stays live).
+
+## 22 Dec 2026: copy check batch (new Claude key; independent agents, since this session can't read the dashboard's list)
+- Giveaway row "One entry a month" -> "Entered every month" (entry counts differ by tier in the portal) in F1, F2, F3/F4, F9.
+- Join band code note: "Your code shows on screen when you join" (unconfirmed) -> "Once you've joined, your code is in your member portal under Codes."
+- F3 Annual E1/E2 preview: "If you haven't used this month's 10% yet, it can go on this basket."
+- F3/F4 non-member join band: "Free shipping / Over £30 as a member" (sat next to "free UK delivery over £50").
+- F2 Free E1 band: dropped the repeated "Your code is waiting there."
+- Dashboard: preview renderer's `or`/`and` follow Go (F4 "Back to my basket" previewed with link "True"); preview audiences read "not a member" inside `all` (F9 reminder offered Annual/Free previews, and the QA agent was told Annual members get it).
+- Drafts button: copy_check_22dec.

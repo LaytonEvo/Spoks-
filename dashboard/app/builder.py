@@ -350,8 +350,12 @@ def _eval(expr, data, dot):
         return str(_lookup(m.group(1), data, dot)) == m.group(2)
     m = re.fullmatch(r"(or|and) (.+)", e)
     if m:
-        vals = [_eval(p, data, dot) for p in re.findall(r"\([^()]*\)|\.[\w.]+", m.group(2))]
-        return any(vals) if m.group(1) == "or" else all(vals)
+        # Go semantics: or = the first true value (else the last), and = the first false value (else the last); "…" literals allowed
+        vals = [p[1:-1] if p.startswith('"') else _eval(p, data, dot) for p in re.findall(r'\([^()]*\)|\.[\w.]+|"[^"]*"', m.group(2))]
+        for v in vals:
+            if bool(v) == (m.group(1) == "or"):
+                return v
+        return vals[-1] if vals else None
     return _lookup(e, data, dot)
 
 
@@ -858,6 +862,9 @@ def test(key, n, to, who):
 AUDIENCE_NAME = {"non": "Customers who aren't members", "free": "Free members", "annual": "Annual members"}
 
 
+NOT_MEMBER = {"not": {"field": "flags.is_member", "eq": True}}
+
+
 def audiences(key):
     """Which preview audiences can actually get this email, from the flow definitions: a split branch on flags.is_annual = true
     holds the Annual members' emails and its sibling branches go to everyone else; F2 Free/Annual go to their own tier.
@@ -877,10 +884,13 @@ def audiences(key):
                     if any(t == k for t in _templates(b.get("steps"))):
                         if annual:
                             return ["annual"] if b in annual else ["non", "free"]
+                        w = b.get("when") or {}
+                        if NOT_MEMBER in [w] + list(w.get("all") or []):  # e.g. F9 reminder: non-members only (22 Dec: preview offered Annual/Free)
+                            return ["non"]
                         return walk(b.get("steps"))
             elif st.get("type") == "email" and st.get("template") == k:
                 w_ = st.get("when") or {}
-                if w_ == {"not": {"field": "flags.is_member", "eq": True}}:  # e.g. F1 E4: non-members only
+                if w_ == NOT_MEMBER or NOT_MEMBER in (w_.get("all") or []):  # e.g. F1 E4: non-members only
                     return ["non"]
                 return None
         return None

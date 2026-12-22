@@ -180,7 +180,7 @@ def compare(rows, pad="14px 40px 0"):
 # Luke, 12 Dec 2026: a free join gets a one-use 5% code for the first order as a member (Layton, 14 Dec: no expiry, kept in the
 # portal under Codes; later: Free gets exclusive portal deals, no 5% on them). A paid join swaps an unused 5% code for the 10%.
 COMPARE = [("Off your first order as a member", "5%", "10%"), ("Off one order every month", "Not included", "10%"), ("Member portal deals", "Exclusive", "Exclusive, improved"),
-           ("Free shipping", "Over £30", "Over £10"), ("Free returns", "Not included", "Four a year"), ("Giveaway", "Not included", "One entry a month"),
+           ("Free shipping", "Over £30", "Over £10"), ("Free returns", "Not included", "Four a year"), ("Giveaway", "Not included", "Entered every month"),
            ("Loyalty points", "1x", "1.25x"), ("Partner perks", "Not included", "Included"), ("Trade-in bonus", "Not included", "+5% after 60 days"),
            ("Price", "Free", "£36 a year")]
 
@@ -213,7 +213,7 @@ def fe1(ctx):
     has what the portal sends in its membership event (Luke could add the current instant deals to it)."""
     look = lambda label, href: f'<a href="{href}" style="color:{GREEN};font-weight:700;">{label} →</a>'
     body = (head(f"You're in{name(ctx)}.", "Your free membership is live. Here's what's waiting for you in your member portal.")
-            + band("In your member portal", "5%", "off your first order as a member. Your code is waiting there.",
+            + band("In your member portal", "5%", "off your first order as a member.",
                    [("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30"), ("Loyalty points", "On every order")],
                    "Open my member portal", PORTAL, note=CODE_NOTE)
             + h2("Have a look around")
@@ -292,7 +292,7 @@ def pe2(ctx):
 def pe3(ctx):
     body = (head("A month in", "If there's something bigger on your list this season, this month's 10% is a good place for it. If not, next month brings a new one.")
             + band("This month, as an Annual plan member, you get", "10%", "off one order. It's in your member portal.",
-                   [("Giveaway", "One entry a month"), ("Member portal deals", "Exclusive, improved")], "Open my member portal", PORTAL)
+                   [("Giveaway", "Entered every month"), ("Member portal deals", "Exclusive, improved")], "Open my member portal", PORTAL)
             + QUESTIONS + END)
     return shell(ctx, body, "This month's 10% is ready. If a bigger buy is coming, this is what it's for.")
 
@@ -300,7 +300,7 @@ def pe3(ctx):
 def pe4(ctx):
     body = (head("Your trade-in bonus starts today", "Trade in your old clubs now and the valuation is 5% higher.")
             + band("After 60 days as a member, you get", "+5%", "on trade-in valuations",
-                   [("This month's 10%", "One order"), ("Member portal deals", "Exclusive, improved"), ("Giveaway", "One entry a month")],
+                   [("This month's 10%", "One order"), ("Member portal deals", "Exclusive, improved"), ("Giveaway", "Entered every month")],
                    "Value my trade-in", TRADE_IN)
             + QUESTIONS + END)
     return shell(ctx, body, "After 60 days on the Annual plan, trade-ins are valued 5% higher.")
@@ -309,7 +309,7 @@ def pe4(ctx):
 def pem(ctx):
     body = (head("This month's 10% is ready", "One order this month gets 10% off. A new month brings a new one.")
             + band("This month, as an Annual plan member, you get", "10%", "off one order. It's in your member portal.",
-                   [("Giveaway", "One entry a month"), ("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10")],
+                   [("Giveaway", "Entered every month"), ("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10")],
                    "Open my member portal", PORTAL)
             + QUESTIONS + END)
     return shell(ctx, body, "One order this month gets 10% off. Your 10% is in your member portal.")

@@ -158,10 +158,10 @@ def annual_band(ctx):
 
 def member_band(ctx):
     return band("As an Annual plan member, you get", "10%", "off one order this month, if you haven't used it yet. It's in your member portal.",
-                [("Member portal deals", "Exclusive, improved"), ("Giveaway", "One entry a month")], "Open my member portal", PORTAL, outline=True)
+                [("Member portal deals", "Exclusive, improved"), ("Giveaway", "Entered every month")], "Open my member portal", PORTAL, outline=True)
 
 
-CODE_NOTE = "Your code shows on screen when you join, and stays in your member portal under Codes. One use; it can't be combined with other discounts."
+CODE_NOTE = "Once you've joined, your code is in your member portal under Codes. One use; it can't be combined with other discounts."
 
 
 def free_band(ctx):
@@ -181,7 +181,7 @@ def soft_band(ctx, kicker="It's free to join. Become a member and get"):
     (F2 Free) convinces them to go Annual." Every non-Annual basket, any value (F3 and F4). Free members see free_band's own version.
     14 Dec 2026: the 5% is now the new member's first-order code (Luke, 12 Dec), so it can go on the basket they left."""
     join = band(kicker, "5%", "off your first order as a member. It can go on this basket.",
-                [("Joining fee", "Free"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30")],
+                [("Joining fee", "Free"), ("Member deals", "Exclusive, in your portal"), ("Free shipping", "Over £30 as a member")],
                 "Join free, then check out", JOIN, outline=True, note=CODE_NOTE)
     return is_free(ctx, free_band(ctx), join)
 
@@ -190,13 +190,13 @@ def soft_band(ctx, kicker="It's free to join. Become a member and get"):
 def e1m(ctx):
     body = (head(f"Your basket's saved{name(ctx)}", "It's ready when you are.")
             + basket_button(ctx) + member_band(ctx) + good_to_know(member=True) + w.END)
-    return shell(ctx, body, "It's ready when you are. If this month's 10% is unused, it can go on it.", members=True)
+    return shell(ctx, body, "It's ready when you are. If you haven't used this month's 10% yet, it can go on this basket.", members=True)
 
 
 def e2m(ctx):
     body = (head(f"Any questions{name(ctx)}?", "Your basket's below, and we're happy to help you choose.")
             + basket_button(ctx, big=False) + checks(ctx) + member_band(ctx) + good_to_know(member=True, lead=False) + w.END)
-    return shell(ctx, body, "We're happy to help you choose. And if this month's 10% is unused, it can go on it.", members=True)
+    return shell(ctx, body, "We're happy to help you choose. If you haven't used this month's 10% yet, it can go on this basket.", members=True)
 
 
 # ---------------- Non-members, £300+ ----------------
@@ -258,9 +258,9 @@ BR, ALEX = "⛳ Evolution Golf", "Alex at Evolution Golf"
 SAVED = "Your basket's saved{% if person.first_name %}, {{ person.first_name }}{% endif %}"
 EMAILS = [
     dict(key="e1m", fn=e1m, name="E1 Members · Your basket's saved", timing="Annual members · 1 hour after checkout", sender=BR,
-         subject=SAVED, preview="It's ready when you are. If this month's 10% is unused, it can go on it.", slots=[]),
+         subject=SAVED, preview="It's ready when you are. If you haven't used this month's 10% yet, it can go on this basket.", slots=[]),
     dict(key="e2m", fn=e2m, name="E2 Members · Any questions?", timing="Annual members · next day 09:30", sender=BR,
-         subject="Any questions about your basket?", preview="We're happy to help you choose. And if this month's 10% is unused, it can go on it.", slots=[]),
+         subject="Any questions about your basket?", preview="We're happy to help you choose. If you haven't used this month's 10% yet, it can go on this basket.", slots=[]),
     dict(key="e1hi", fn=e1hi, name="E1 £300+ · Your basket's saved", timing="Non-members, basket £300+ · 1 hour after checkout", sender=BR,
          subject=SAVED, preview="It's ready when you are, and here's what membership gets you.", slots=[]),
     dict(key="e2hi", fn=e2hi, name="E2 £300+ · Any questions?", timing="Non-members, basket £300+ · next day 09:30", sender=BR,

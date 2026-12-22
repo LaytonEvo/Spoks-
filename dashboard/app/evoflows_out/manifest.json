@@ -152,13 +152,13 @@
   "f3_e1m": {
    "name": "F3 E1 Members · Your basket's saved",
    "subject": "Your basket's saved{{ if .Tx.Data.first_name }}, {{ .Tx.Data.first_name }}{{ end }}",
-   "preview_text": "It's ready when you are. If this month's 10% is unused, it can go on it.",
+   "preview_text": "It's ready when you are. If you haven't used this month's 10% yet, it can go on this basket.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e2m": {
    "name": "F3 E2 Members · Any questions?",
    "subject": "Any questions about your basket?",
-   "preview_text": "We're happy to help you choose. And if this month's 10% is unused, it can go on it.",
+   "preview_text": "We're happy to help you choose. If you haven't used this month's 10% yet, it can go on this basket.",
    "from_name": "⛳ Evolution Golf"
   },
   "f3_e1hi": {
