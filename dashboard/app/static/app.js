@@ -516,7 +516,7 @@ function previewNote(m) {
 // drafts waiting to be published, so flow pages can show them next to the live email
 async function loadPending() {
   if (state.pendingAt && Date.now() - state.pendingAt < 20000) return;
-  try { const rows = (await api("/api/emails")).emails; state.pending = Object.fromEntries(rows.filter((r) => r.pending).map((r) => [r.key, r.pending_n])); state.pendingAt = Date.now(); }
+  try { const rows = (await api("/api/emails")).emails; state.pending = Object.fromEntries(rows.filter((r) => r.pending).map((r) => [r.key, r.pending_n])); state.pendingSubj = Object.fromEntries(rows.filter((r) => r.pending).map((r) => [r.key, r.pending_subject])); state.pendingAt = Date.now(); }
   catch (e) { state.pending = state.pending || {}; state.pendingAt = Date.now(); }
 }
 const pendingN = (id) => (state.pending || {})[id];
@@ -528,7 +528,7 @@ const isEvoKey = (id) => /^f\d+_/.test(id || "");
 const AUD_LABEL = { non: "Not a member", free: "Free", annual: "Annual" };
 function audFor(id) {
   if (/^f2_fe/.test(id)) return ["free"];
-  if (/^f1_/.test(id) || /^f9_(e1h|e1e|rem)$/.test(id)) return ["non"];  // F1: non-members only; F9 offer emails and reminder: non-members only
+  if (/^f1_e4$/.test(id) || /^f9_(e1h|e1e|rem)$/.test(id)) return ["non"];  // F1 E4, F9 offer emails and reminder: non-members only (F1 E1/E2 have a version per tier since 15/21 Dec)
   if (/^f2_p/.test(id) || /^f[34]_e\dm$/.test(id)) return ["annual"];
   if (/^f[34]_e\d(hi|lo|h)$/.test(id)) return ["non", "free"];  // the non-annual paths (Free members included)
   return ["non", "free", "annual"];
@@ -547,7 +547,7 @@ function showInPane(messageId) {
   state.pvId = messageId;
   document.querySelectorAll(".msg[data-pick]").forEach((c) => c.classList.toggle("selected", c.dataset.pick === messageId));
   $("#pane-name").textContent = m.name;
-  $("#pane-subject").textContent = m.subject || "(no subject)";
+  $("#pane-subject").textContent = (showDraft(messageId) && (state.pendingSubj || {})[messageId]) || m.subject || "(no subject)";  // the draft's own subject when the draft is shown (Layton, 22 Dec)
   $("#pane-note").textContent = previewNote(m);
   const dn = pendingN(messageId), sw = $("#pane-draft");
   if (sw) sw.innerHTML = dn ? `<div class="seg seg-light"><button type="button" data-pvdraft="1" aria-pressed="${showDraft(messageId)}">New version · draft v${dn}</button><button type="button" data-pvdraft="0" aria-pressed="${!showDraft(messageId)}">Live now</button></div>
@@ -573,7 +573,7 @@ function openPreview(messageId) {
   const [f, m] = findMessage(messageId);
   if (!m) return;
   $("#pv-eyebrow").textContent = f.name;
-  $("#pv-title").textContent = m.subject || m.name;
+  $("#pv-title").textContent = (showDraft(messageId) && (state.pendingSubj || {})[messageId]) || m.subject || m.name;
   $("#pv-sub").textContent = [m.from_label && `From ${m.from_label}`, m.preview_text].filter(Boolean).join(" · ");
   $("#pv-note").textContent = previewNote(m);
   $("#pv-frame").src = previewSrc(m, messageId);
