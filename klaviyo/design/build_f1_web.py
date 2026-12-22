@@ -45,7 +45,7 @@ def qa(items, pad="8px 40px 0"):
     return row(f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{out}</table>', pad)
 
 
-CODE_NOTE = "Your code shows on screen when you join, and stays in your member portal under Codes. One use; it can't be combined with other discounts."
+CODE_NOTE = "Once you've joined, your code is in your member portal under Codes. One use; it can't be combined with other discounts."
 
 
 def free_band(pad="32px 0 0"):
@@ -67,7 +67,7 @@ def trust_band(pad="32px 0 0"):
 # Layton (9 Dec): "welcome then 'join' appears contradicting without context that we have a members portal ... The full list of
 # benefits should be promoted too." So: say what membership is first, then both ways in, each with its full list (plans page facts).
 ANNUAL_ROWS = [("Off your first order on the plan", "10%"), ("Then one order every month", "10% off"), ("Member portal deals", "Exclusive, improved"),
-               ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "One entry a month"), ("Loyalty points", "1.25x points"),
+               ("Free shipping", "Over £10"), ("Free returns", "Four a year"), ("Giveaway", "Entered every month"), ("Loyalty points", "1.25x points"),
                ("Partner perks", "Included"), ("Trade-in bonus", "+5% after 60 days"), ("Price", "£36 a year")]
 
 
@@ -113,7 +113,7 @@ def annual_member_e1():
                  "<b>Annual plan</b>, so your member portal is ready.", "20px 40px 0")
             + band("As an Annual plan member, you get", "10%", "off one order every month. It's in your member portal.",
                    [("Member portal deals", "Exclusive, improved"), ("Free shipping", "Over £10"), ("Free returns", "Four a year"),
-                    ("Giveaway", "One entry a month")],
+                    ("Giveaway", "Entered every month")],
                    "Open my member portal", w.PORTAL))
 
 
@@ -159,7 +159,7 @@ def e2e(ctx):
     look = lambda label, href: f'<a href="{href}" style="color:{GREEN};font-weight:700;">{label} →</a>'
     P = w.PORTAL
     annual = (band("Your member portal", "Deals", "Instant deals and the monthly giveaway are open to you.",
-                   [("Instant deals", "Limited numbers, for a short time"), ("Giveaway", "One entry a month"),
+                   [("Instant deals", "Limited numbers, for a short time"), ("Giveaway", "Entered every month"),
                     ("Member deals", "Exclusive, improved"), ("Your 10%", "First order, then one a month")],
                    "Open my member portal", P)
               + h2("Have a look around")
