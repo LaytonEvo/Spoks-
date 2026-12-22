@@ -152,4 +152,6 @@ def items():
                     "action": {"label": "Create the drafts", "post": f"/api/rebuilds/{n}"}})
 
     out.sort(key=lambda i: ({"now": 0, "next": 1, "waiting": 2}[i["group"]], i["rank"]))
-    return {"items": out, "counts": {g: sum(1 for i in out if i["group"] == g) for g in ("now", "next", "waiting")}}
+    # every waiting draft in a flow, for the one "Publish all" button (Layton, 22 Dec 2026: "there has got to be a way of just publishing all")
+    pub_all = [{"key": e["key"], "n": e["pending_n"], "flow": name(fk)} for fk, es in by_flow.items() if fk for e in es]
+    return {"items": out, "publish_all": pub_all, "counts": {g: sum(1 for i in out if i["group"] == g) for g in ("now", "next", "waiting")}}

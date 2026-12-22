@@ -697,9 +697,24 @@ async function renderTodo() {
   };
   $("#main").innerHTML = `<p class="eyebrow">To do</p><h1>${d.counts.now ? `${d.counts.now} thing${d.counts.now > 1 ? "s" : ""} to do now` : "Nothing urgent"}</h1>
     <p class="muted" style="max-width:80ch">Everything that needs you, most important first. Each has one button. Nothing here sends, switches a flow on or changes an email until you approve and publish it.</p>
+    ${(d.publish_all || []).length > 1 ? `<section class="panel todo-item todo-now"><div class="todo-main"><h3>Publish every new version at once</h3>
+      <p class="small muted">${d.publish_all.length} emails across ${new Set(d.publish_all.map((x) => x.flow)).size} flows. Each gets the same checks as publishing it on its own; one failing doesn't stop the rest. Nothing switches a flow on or off.</p></div>
+      <button type="button" class="btn todo-act" id="todo-pub-all">Publish all ${d.publish_all.length}</button></section>` : ""}
     ${group("now", "Do now", "Customers are affected, or a live flow is behind what you approved.")}
     ${group("next", "Next", "Ready when you are.")}
     ${group("waiting", "Waiting on others", "Nothing for you to do until these land.")}`;
+  const pa = $("#todo-pub-all");
+  if (pa) pa.addEventListener("click", async () => {
+    pa.disabled = true; pa.textContent = "Publishing…";
+    try {
+      const r = (await api("/api/builder/publish-many", { method: "POST", body: JSON.stringify({ items: d.publish_all.map(({ key, n }) => ({ key, n })) }) })).results;
+      const bad = r.filter((x) => !x.ok);
+      pa.textContent = `${r.length - bad.length} published${bad.length ? `, ${bad.length} not` : ""}`;
+      if (bad.length) pa.insertAdjacentHTML("afterend", `<ul class="small">${bad.map((x) => `<li><a href="#edit/${esc(x.key)}">${esc(x.key)}</a>: ${esc(x.error)}</li>`).join("")}</ul>`);
+      state.pendingAt = 0;
+      setTimeout(renderTodo, bad.length ? 8000 : 2500);
+    } catch (err) { pa.disabled = false; pa.textContent = err.message; }
+  });
   document.querySelectorAll("[data-todo-post]").forEach((bt) => bt.addEventListener("click", async () => {
     bt.disabled = true; bt.textContent = "Creating drafts…";
     try { const r = await api(bt.dataset.todoPost, { method: "POST" }); bt.textContent = `${(r.drafts || []).length} drafts made`; setTimeout(renderTodo, 1500); }
