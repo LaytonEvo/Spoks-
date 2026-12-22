@@ -266,6 +266,7 @@ function metricRow(m) {
     cells.push(["Click rate", pct(s.click_rate)], ["Orders", n(s.conversions)], ["Revenue", gbp(s.conversion_value)],
       ["Per send", gbp(s.revenue_per_recipient, 2)], ["Unsub rate", pct(s.unsubscribe_rate), (s.unsubscribe_rate || 0) > 0.005]);
   }
+  if (m.platform === "evoflows" && (s.skipped || s.errors)) cells.push(["Not sent", `${n(s.skipped || 0)} skipped${s.errors ? `, ${n(s.errors)} errors` : ""}`, !!s.errors]);
   return `<div class="metrics">${cells.map(([l, v, bad]) => `<div class="metric"><div class="l">${l}</div><div class="v ${bad ? "bad" : ""}">${v}</div></div>`).join("")}</div>`;
 }
 function abTable(m) {
@@ -306,6 +307,24 @@ function pathSummary(steps) {
   const rev = ms.reduce((a, m) => a + ((mstats(m) || {}).conversion_value || 0), 0);
   return `<span class="muted num">${ms.length} message${ms.length === 1 ? "" : "s"} · ${n(sends)} sends · ${gbp(rev)}</span>`;
 }
+// Each path's results side by side (Layton, 22 Dec 2026: more detail per flow, e.g. Annual members against everyone else).
+// Sums the path's own email figures for the chosen period; rates only over tracked sends.
+function pathResults(paths) {
+  const rows = paths.map((p) => {
+    const ms = [...messages(p.steps)].filter((m) => m.kind === "email");
+    const sum = (k) => ms.reduce((a, m) => a + ((mstats(m) || {})[k] || 0), 0);
+    const sends = sum("recipients"), rev = sum("conversion_value"), tr = sum("tracked_sends"), ctr = sum("click_tracked");
+    return { name: p.name, emails: ms.length, sends, orders: sum("conversions"), rev, rps: sends ? rev / sends : null,
+             open: tr ? sum("opens") / tr : null, click: ctr ? sum("clicks") / ctr : null, unsub: sends ? sum("unsubscribed") / sends : null };
+  });
+  if (!rows.some((r) => r.sends)) return "";
+  const best = Math.max(...rows.filter((r) => r.sends >= 100).map((r) => r.rps || 0));
+  return `<details class="path-results"><summary>Results by path, ${esc(TF_LABEL[state.tf].toLowerCase())}</summary><div class="table-wrap"><table>
+    <thead><tr><th>Path</th><th>Sends</th><th>Clicks</th><th>Orders</th><th>Revenue</th><th>Per send</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td>${esc(r.name)}${r.emails ? "" : ' <span class="muted small">(no emails)</span>'}</td><td>${n(r.sends)}</td><td>${r.click == null ? "n/a" : pct(r.click)}</td>
+      <td>${n(r.orders)}</td><td>${gbp(r.rev)}</td><td${r.sends >= 100 && r.rps && r.rps === best && rows.filter((x) => x.sends >= 100).length > 1 ? ' class="best"' : ""}>${r.rps == null ? "–" : gbp(r.rps, 2)}</td></tr>`).join("")}
+    </tbody></table></div><p class="muted small">Each path's own emails added up. Under 100 sends a path is a hint, not a result. Clicks is the click rate over tracked sends. Orders and revenue add up each email's “orders after”, so an order can count under more than one email.</p></details>`;
+}
 function flattenChain(split) {
   // A chain of yes/no splits of the same kind ("Trolleys? else Clubs? else Bags? ...") becomes named paths.
   const out = [];
@@ -338,7 +357,7 @@ function renderSteps(steps) {
     const first = Math.max(0, paths.findIndex((p) => [...messages(p.steps)].length));  // first path that sends something
     const on = (state.pathTab || {})[key] ?? first;
     const showCond = s.split_type === "trigger-split" || s.split_type === "evoflows";
-    return `<div class="split" data-split="${esc(key)}"><p class="split-label">${intro}</p>
+    return `<div class="split" data-split="${esc(key)}"><p class="split-label">${intro}</p>${s.split_type === "evoflows" && !state.draftId ? pathResults(paths) : ""}
       <div class="path-tabs" role="tablist">${paths.map((p, i) => `<button type="button" role="tab" class="path-tab" data-ptab="${i}" aria-selected="${i === on}">
         <span class="path-name">${esc(p.name)}</span><span class="path-meta">${pathSummary(p.steps)}</span></button>`).join("")}</div>
       ${paths.map((p, i) => `<div class="path-pane" role="tabpanel" data-ppane="${i}" ${i === on ? "" : "hidden"}>

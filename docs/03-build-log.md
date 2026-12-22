@@ -902,3 +902,7 @@ Layton: open the Welcome flow to all members. Trigger now: subscribed and no ord
 - F2 Free E1 band: dropped the repeated "Your code is waiting there."
 - Dashboard: preview renderer's `or`/`and` follow Go (F4 "Back to my basket" previewed with link "True"); preview audiences read "not a member" inside `all` (F9 reminder offered Annual/Free previews, and the QA agent was told Annual members get it).
 - Drafts button: copy_check_22dec.
+
+## 22 Dec 2026: reporting detail (Layton chose dashboard-only items + a Luke message)
+- Flow page: "Last week" panel (Mon-Sun dates, against the week before, this week so far); open/click rate weekly charts; "Results by path" table under each Evoflows split; "Not sent: N skipped" on email cards.
+- Message for Luke (per-email weekly figures, 7-day period, exit reasons, by=day, people per branch, live portal deals, F8 first name): /mnt/project-files/email-flows/message-to-luke-reporting.md

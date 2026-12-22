@@ -236,7 +236,7 @@ def _engagement(t, sent):
             return t[num] / t[den]
         return None
     return {"open_rate": rate("open_rate", "opened", "open_tracked_sent"), "click_rate": rate("click_rate", "clicked", "click_tracked_sent"),
-            "opens": t.get("opened"), "clicks": t.get("clicked"), "tracked_sends": t.get("open_tracked_sent")}
+            "opens": t.get("opened"), "clicks": t.get("clicked"), "tracked_sends": t.get("open_tracked_sent"), "click_tracked": t.get("click_tracked_sent")}
 
 
 def _emails_differ(keys):

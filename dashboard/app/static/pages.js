@@ -119,13 +119,34 @@ function flowTrendPanel(f) {
   const partial = lastWeekIdx() !== last;
   const sl = (k) => w[k].slice(from), wk = weeks.slice(from);
   const tr = (k, up = true) => chip(trendFor(w, k), up);
-  return `<div class="panel trend-panel"><div class="trend-head"><h3>Week by week</h3>
+  const rate = (num, den) => w[num] && w[den] ? sl(num).map((v, i) => (sl(den)[i] ? v / sl(den)[i] : null)) : null;
+  const opens = rate("opens_unique", "open_tracked"), clicks = rate("clicks_unique", "click_tracked");
+  return `${lastWeekPanel(w, weeks)}<div class="panel trend-panel"><div class="trend-head"><h3>Week by week</h3>
       <p class="muted">Change compares the last ${N} full weeks with the ${N} before. ${partial ? "The lightest column is the current week so far." : ""}</p></div>
     <div class="trend-grid">
       <div><div class="trend-kpi">Sends ${tr("recipients")}</div>${columns(sl("recipients"), wk, { title: "Sends per week", partialLast: partial })}</div>
       <div><div class="trend-kpi">Revenue ${tr("conversion_value")}</div>${columns(sl("conversion_value"), wk, { fmt: (v) => gbp(v), title: "Revenue per week", partialLast: partial })}</div>
       <div><div class="trend-kpi">Revenue per send ${tr("rps")}</div>${columns(sl("recipients").map((s, i) => (s ? sl("conversion_value")[i] / s : 0)), wk, { fmt: (v) => gbp(v, 2), title: "Revenue per send, per week", partialLast: partial })}</div>
+      ${opens && opens.some((v) => v) ? `<div><div class="trend-kpi">Open rate</div>${columns(opens, wk, { fmt: (v) => pct(v), title: "Open rate per week (tracked sends)", partialLast: partial })}</div>` : ""}
+      ${clicks && clicks.some((v) => v) ? `<div><div class="trend-kpi">Click rate</div>${columns(clicks, wk, { fmt: (v) => pct(v), title: "Click rate per week (tracked sends)", partialLast: partial })}</div>` : ""}
     </div></div>`;
+}
+// The last full week (Monday to Sunday) against the week before, with its dates (Layton, 22 Dec 2026: a "last week" view).
+function lastWeekPanel(w, weeks) {
+  const i = lastWeekIdx();
+  if (i == null || i < 1 || !w || !w.recipients) return "";
+  const d0 = new Date(weeks[i]), d1 = new Date(d0.getTime() + 6 * 864e5);
+  const fmtD = (d, m) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", ...(m ? { month: "short" } : {}) });
+  const v = (k, j) => (w[k] ? w[k][j] || 0 : 0);
+  const r = (num, den, j) => (v(den, j) ? v(num, j) / v(den, j) : null);
+  const cell = (label, cur, prev, fmt, up = true) => `<div class="kpi"><div class="label">${label}</div><div class="value">${cur == null ? "n/a" : fmt(cur)}</div>
+    <div class="kpi-sub">${prev == null || cur == null ? "week before: n/a" : `week before ${fmt(prev)} ${chip({ ...change(cur, prev), weeks: 4 }, up, "against the week before")}`}</div></div>`;
+  const now = weeks.length - 1 > i ? `<p class="muted small">This week so far (from ${fmtD(new Date(weeks[i + 1]), true)}): ${n(v("recipients", i + 1))} sends, ${gbp(v("conversion_value", i + 1))}.</p>` : "";
+  return `<div class="panel trend-panel"><div class="trend-head"><h3>Last week: ${esc(fmtD(d0, d0.getMonth() !== d1.getMonth()))} to ${esc(fmtD(d1, true))}</h3>
+      <p class="muted">Monday to Sunday, against the week before.</p></div>
+    <div class="kpis">${cell("Sends", v("recipients", i), v("recipients", i - 1), n)}${w.open_tracked ? cell("Open rate", r("opens_unique", "open_tracked", i), r("opens_unique", "open_tracked", i - 1), pct) : ""}
+      ${w.click_tracked ? cell("Click rate", r("clicks_unique", "click_tracked", i), r("clicks_unique", "click_tracked", i - 1), pct) : ""}${cell("Orders after an email", v("conversions", i), v("conversions", i - 1), n)}
+      ${cell("Revenue", v("conversion_value", i), v("conversion_value", i - 1), (x) => gbp(x))}</div>${now}</div>`;
 }
 function messageTrend(m) {
   if (!m.weekly) return "";

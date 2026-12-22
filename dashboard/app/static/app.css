@@ -628,3 +628,10 @@ main select, main input:not([type=checkbox]):not([type=radio]):not([type=file]):
 .sugg-item:first-child { border-top: 0; }
 .sugg-item .stat { margin-right: 6px; }
 .sugg-item p { margin: 6px 0 0; }
+
+/* results by path under an Evoflows split (22 Dec 2026) */
+.path-results{margin:4px 0 12px}
+.path-results summary{cursor:pointer;font-weight:600;font-size:14px}
+.path-results table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+.path-results th,.path-results td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line,#e3e8e5)}
+.path-results td.best{font-weight:700;color:#0a3a28}
